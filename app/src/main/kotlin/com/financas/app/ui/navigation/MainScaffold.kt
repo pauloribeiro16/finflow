@@ -164,7 +164,8 @@ fun MainScaffold(
             categoryDao = container.categoryDao,
             smartPrefillEngine = container.smartPrefillEngine,
             contextTagsStore = container.contextTagsStore,
-            investmentAssetDao = container.investmentAssetDao
+            investmentAssetDao = container.investmentAssetDao,
+            tripDao = container.tripDao
         )
     )
 

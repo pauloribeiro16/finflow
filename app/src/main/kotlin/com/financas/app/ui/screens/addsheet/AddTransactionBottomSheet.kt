@@ -847,6 +847,16 @@ fun AddTransactionBottomSheet(
                         )
                     }
 
+                    if (uiState.type.equals("EXPENSE", ignoreCase = true) && (uiState.trips.isNotEmpty() || uiState.tripId != null)) {
+                        AddSheetTripChooser(
+                            trips = uiState.trips,
+                            suggested = uiState.suggestedTrips(),
+                            selectedTripId = uiState.tripId,
+                            onSelect = { viewModel.onTripSelected(it) },
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+
                     // Primary Button: (✓) Guardar Despesa + Eliminar (só em edição)
                     val isEditing = uiState.editingTransactionId != null
                     Row(

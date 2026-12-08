@@ -17,11 +17,28 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.10.0"
-    const val CURRENT_BUILD = 32
+    const val CURRENT_VERSION = "2.11.0"
+    const val CURRENT_BUILD = 33
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "2.11.0",
+            buildCode = 33,
+            date = "8 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Viagens Mais Completas",
+            description = "Cada viagem mostra onde gastaste por subcategoria, os gastos de cada dia e o orçamento por dia; dá para comparar viagens e partilhar um resumo.",
+            changes = listOf(
+                "Onde gastaste: as tuas subcategorias (alojamento, museus, lembranças…) em vez só da categoria-mãe; tocar numa mostra os gastos.",
+                "Dia a dia: tocar num dia mostra os gastos desse dia; lista de gastos agrupada por dia, com o total e se foi antes ou depois da viagem.",
+                "Gasto por dia conta só o que foi gasto durante a viagem; a comparação entre viagens usa esse valor e mostra onde gastaste mais.",
+                "Orçamento: durante a viagem, quanto podes gastar por dia até ao fim.",
+                "Partilhar um resumo em texto (com o modo privacidade, os montantes vão escondidos).",
+                "Ao registar ou editar uma despesa, escolhes a viagem; se a data cair numa viagem, ela aparece sugerida, sem ficar escolhida.",
+                "Corrigido: editar um movimento que estava numa viagem tirava-o da viagem."
+            )
+        ),
         AppRelease(
             version = "2.10.0",
             buildCode = 32,

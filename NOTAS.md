@@ -78,3 +78,8 @@ A Análise tinha 8 separadores com blocos repetidos (12 meses e média mensal em
 Gotcha: `selectAnnualYear` chamava `observeYearTransactions(ano)`, que trocava `cachedYearTransactions` e estragava a média mensal do mês global quando os anos diferiam; agora o Ano usa `cachedAllTransactions` (`buildMonthlyBars`).
 Gotcha: rodar o ecrã recria a `MainActivity`, e o `onCreate` bloqueava sempre. Agora `onPause` com `isChangingConfigurations` marca uma passagem única (`SessionBackgroundClock.onUnlockedConfigurationChange`, janela de 5 s) consumida no `onCreate`; morte do processo continua a bloquear. O modelo `formal/tla/SessionLockAuth.tla` não cobre a rotação.
 Fonte: `contracts/CONTRACT-phase-18.md`.
+
+## 2026-12-08 — Viagens mais completas (fase 19)
+`TripSummary` ganhou `byLeafCategory` (a categoria do próprio movimento), `duringPerDayCents` (só "durante" ÷ dias), `topDay` e `dayGroups` (com fase); `TripSummaryCalculator` ganhou `dailyBudgetLeftCents`, `suggestTripsForDay`, `compare` e `shareText`. Decisão: repartir pelas subcategorias tal como existem, sem agrupar por nomes (o utilizador tem subcategorias próprias de viagem e não se adivinha a que grupo pertencem).
+Bug: `AddTransactionViewModel.saveTransaction` criava o `TransactionEntity` sem `tripId`, por isso editar um movimento tirava-o da viagem. Agora o estado do registo tem `tripId`/`trips` e a sugestão de viagem nunca é escolhida automaticamente.
+Fonte: `contracts/CONTRACT-phase-19.md`.

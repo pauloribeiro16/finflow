@@ -9,6 +9,7 @@ import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.data.entity.TripEntity
+import com.financas.app.domain.model.TripComparisonRow
 import com.financas.app.domain.model.TripSummary
 import com.financas.app.domain.usecase.TripSummaryCalculator
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,8 @@ import java.time.LocalDate
 
 data class TripWithSummary(
     val trip: TripEntity,
-    val summary: TripSummary
+    val summary: TripSummary,
+    val dailyBudgetLeftCents: Long? = null
 )
 
 data class TripsUiState(
@@ -31,6 +33,7 @@ data class TripsUiState(
     val expenses: List<TransactionEntity> = emptyList(),
     val categories: Map<String, CategoryEntity> = emptyMap(),
     val selectedTripId: String? = null,
+    val comparison: List<TripComparisonRow> = emptyList(),
     val isLoaded: Boolean = false
 ) {
     val selected: TripWithSummary? get() = trips.firstOrNull { it.trip.id == selectedTripId }
@@ -53,17 +56,27 @@ class TripsViewModel(
         categoryDao.getAll(),
         selectedTripId
     ) { trips, transactions, categories, selected ->
-        val summaries = trips.map { TripWithSummary(it, calculator.summarize(it, transactions, categories)) }
+        val now = today()
+        val summaries = trips.map { trip ->
+            val summary = calculator.summarize(trip, transactions, categories)
+            TripWithSummary(trip, summary, calculator.dailyBudgetLeftCents(trip, summary, now))
+        }
         TripsUiState(
             trips = summaries,
             expenses = transactions.filter { it.type.equals("EXPENSE", ignoreCase = true) },
             categories = categories.associateBy { it.id },
             selectedTripId = selected?.takeIf { id -> trips.any { it.id == id } },
+            comparison = calculator.compare(trips, summaries.map { it.summary }),
             isLoaded = true
         )
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripsUiState())
+
+    fun shareText(tripId: String, masked: Boolean): String? {
+        val item = uiState.value.trips.firstOrNull { it.trip.id == tripId } ?: return null
+        return calculator.shareText(item.trip, item.summary, masked)
+    }
 
     fun openTrip(id: String?) {
         selectedTripId.value = id

@@ -3,10 +3,13 @@ package com.financas.app.domain
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.data.entity.TripEntity
+import com.financas.app.domain.model.MoneyCents
 import com.financas.app.domain.model.TripDayTotal
+import com.financas.app.domain.model.TripPhase
 import com.financas.app.domain.usecase.TripSummaryCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -183,5 +186,180 @@ class TripSummaryCalculatorTest {
         assertEquals(listOf("tripB", "tripA", "tripC"), ranked.map { it.tripId })
         assertEquals(0L, ranked.last().totalCents)
         assertEquals(0, ranked.last().expenseCount)
+    }
+
+    @Test
+    fun leafBreakdown_usesTheMovementsOwnCategory_andSumsToTotal() {
+        val all = listOf(
+            tx(1, 6_000, 101, category = "exp_travel_food"),
+            tx(2, 3_000, 101, category = "exp_travel_museums"),
+            tx(3, 1_000, 102, category = "exp_travel"),
+            tx(4, 1_000, 103, category = "exp_transport"),
+            tx(5, 500, 103, category = "missing")
+        )
+
+        val s = calculator.summarize(tripA, all, categories)
+
+        assertEquals(
+            listOf("exp_travel_food", "exp_travel_museums", "exp_transport", "exp_travel", TripSummaryCalculator.UNKNOWN_CATEGORY_ID),
+            s.byLeafCategory.map { it.categoryId }
+        )
+        assertEquals(s.totalCents, s.byLeafCategory.sumOf { it.amountCents })
+        assertEquals("Museus", s.byLeafCategory[1].name)
+        assertEquals("Outros", s.byLeafCategory.last().name)
+        assertEquals(6_000.0 / 11_500.0 * 100.0, s.byLeafCategory.first().percentage, 1e-9)
+    }
+
+    @Test
+    fun duringPerDay_ignoresBeforeAndAfter_andTopDayPrefersEarliestOnTie() {
+        val all = listOf(
+            tx(1, 40_000, 50),
+            tx(2, 2_000, 101),
+            tx(3, 3_000, 102),
+            tx(4, 3_000, 103),
+            tx(5, 900, 120)
+        )
+
+        val s = calculator.summarize(tripA, all, categories)
+
+        assertEquals(8_000L, s.duringCents)
+        assertEquals(1_600L, s.duringPerDayCents)
+        assertEquals(TripDayTotal(102, 3_000), s.topDay)
+    }
+
+    @Test
+    fun withoutDates_noPerDay_topDayFromExpenses_allGroupsDuring() {
+        val undated = tripA.copy(startEpochDay = null, endEpochDay = null)
+        val all = listOf(tx(1, 1_000, 10), tx(2, 4_000, 12), tx(3, 500, 12))
+
+        val s = calculator.summarize(undated, all, categories)
+
+        assertNull(s.duringPerDayCents)
+        assertEquals(TripDayTotal(12, 4_500), s.topDay)
+        assertEquals(listOf(10L, 12L), s.dayGroups.map { it.epochDay })
+        assertTrue(s.dayGroups.all { it.phase == TripPhase.DURING })
+        assertEquals(listOf(2L, 3L), s.dayGroups[1].expenses.map { it.id })
+    }
+
+    @Test
+    fun noExpenses_hasNoTopDayNorGroups() {
+        val s = calculator.summarize(tripA, emptyList(), categories)
+
+        assertNull(s.topDay)
+        assertTrue(s.dayGroups.isEmpty())
+        assertTrue(s.byLeafCategory.isEmpty())
+        assertEquals(0L, s.duringPerDayCents)
+    }
+
+    @Test
+    fun dayGroups_markPhaseAndDayTotals() {
+        val all = listOf(tx(1, 30_000, 40), tx(2, 1_000, 100), tx(3, 2_000, 100), tx(4, 500, 110))
+
+        val s = calculator.summarize(tripA, all, categories)
+
+        assertEquals(listOf(40L, 100L, 110L), s.dayGroups.map { it.epochDay })
+        assertEquals(listOf(TripPhase.BEFORE, TripPhase.DURING, TripPhase.AFTER), s.dayGroups.map { it.phase })
+        assertEquals(listOf(30_000L, 3_000L, 500L), s.dayGroups.map { it.totalCents })
+    }
+
+    @Test
+    fun phaseOf_handlesOpenEndedDates() {
+        val onlyStart = tripA.copy(endEpochDay = null)
+        assertEquals(TripPhase.BEFORE, calculator.phaseOf(onlyStart, 99))
+        assertEquals(TripPhase.DURING, calculator.phaseOf(onlyStart, 500))
+        val onlyEnd = tripA.copy(startEpochDay = null)
+        assertEquals(TripPhase.DURING, calculator.phaseOf(onlyEnd, 1))
+        assertEquals(TripPhase.AFTER, calculator.phaseOf(onlyEnd, 105))
+    }
+
+    @Test
+    fun dailyBudgetLeft_onlyWhileTripIsOngoing_withBudgetAndDates() {
+        val budgeted = tripA.copy(budgetCents = 50_000)
+        val s = calculator.summarize(budgeted, listOf(tx(1, 20_000, 100), tx(2, 4_000, 101)), categories)
+
+        assertEquals(8_666L, calculator.dailyBudgetLeftCents(budgeted, s, 102))
+        assertEquals(26_000L, calculator.dailyBudgetLeftCents(budgeted, s, 104))
+        assertNull(calculator.dailyBudgetLeftCents(budgeted, s, 99))
+        assertNull(calculator.dailyBudgetLeftCents(budgeted, s, 105))
+        assertNull(calculator.dailyBudgetLeftCents(tripA, s, 102))
+        assertNull(calculator.dailyBudgetLeftCents(budgeted.copy(startEpochDay = null), s, 102))
+        assertNull(calculator.dailyBudgetLeftCents(budgeted.copy(endEpochDay = null), s, 102))
+
+        val over = calculator.summarize(budgeted, listOf(tx(1, 60_000, 100)), categories)
+        assertEquals(-3_333L, calculator.dailyBudgetLeftCents(budgeted, over, 102))
+    }
+
+    @Test
+    fun suggestTripsForDay_onlyDatedActiveTripsContainingTheDay() {
+        val trips = listOf(
+            tripA,
+            TripEntity(id = "b", name = "B", startEpochDay = 104, endEpochDay = 110, createdEpochDay = 1),
+            TripEntity(id = "arch", name = "Arq", startEpochDay = 100, endEpochDay = 110, archived = true, createdEpochDay = 1),
+            TripEntity(id = "nodates", name = "Sem", createdEpochDay = 1),
+            TripEntity(id = "half", name = "Meia", startEpochDay = 100, createdEpochDay = 1)
+        )
+
+        assertEquals(listOf("tripA", "b"), calculator.suggestTripsForDay(104, trips).map { it.id })
+        assertEquals(listOf("tripA"), calculator.suggestTripsForDay(100, trips).map { it.id })
+        assertTrue(calculator.suggestTripsForDay(111, trips).isEmpty())
+    }
+
+    @Test
+    fun compare_ranksByTotal_withPerDayAndTopLeaf_skippingUnknownTrips() {
+        val tripB = TripEntity(id = "tripB", name = "Viagem B", createdEpochDay = 1)
+        val all = listOf(
+            tx(1, 5_000, 101, category = "exp_travel_museums"),
+            tx(2, 1_000, 102),
+            tx(3, 9_000, 10, trip = "tripB", category = "exp_transport")
+        )
+        val sA = calculator.summarize(tripA, all, categories)
+        val sB = calculator.summarize(tripB, all, categories)
+        val orphan = sA.copy(tripId = "gone")
+
+        val rows = calculator.compare(listOf(tripA, tripB), listOf(sA, sB, orphan))
+
+        assertEquals(listOf("tripB", "tripA"), rows.map { it.tripId })
+        assertNull(rows[0].duringPerDayCents)
+        assertEquals("Transportes", rows[0].topLeafName)
+        assertEquals(1_200L, rows[1].duringPerDayCents)
+        assertEquals(5, rows[1].days)
+        assertEquals("Museus", rows[1].topLeafName)
+        assertEquals(5_000.0 / 6_000.0 * 100.0, rows[1].topLeafPercent!!, 1e-9)
+
+        val empty = calculator.compare(listOf(tripA), listOf(calculator.summarize(tripA, emptyList(), categories)))
+        assertNull(empty.single().topLeafName)
+        assertNull(empty.single().topLeafPercent)
+    }
+
+    @Test
+    fun shareText_listsTotalsAndTopLeaves_andMasksAmountsInPrivacyMode() {
+        val budgeted = tripA.copy(budgetCents = 100_000)
+        val all = listOf(tx(1, 30_000, 40), tx(2, 12_345, 101, category = "exp_travel_museums"), tx(3, 500, 110))
+        val s = calculator.summarize(budgeted, all, categories)
+
+        val text = calculator.shareText(budgeted, s, masked = false)
+        assertTrue(text.startsWith("Viagem A\n"))
+        assertTrue(text.contains("5 dias"))
+        assertTrue(text.contains("Total: 428,45 €"))
+        assertTrue(text.contains("Por dia: 24,69 €"))
+        assertTrue(text.contains("Antes: 300,00 €"))
+        assertTrue(text.contains("Depois: 5,00 €"))
+        assertTrue(text.contains("Orçamento: 1.000,00 €"))
+        assertTrue(text.contains("• Museus: 123,45 €"))
+        assertFalse(text.contains("tripA"))
+
+        val masked = calculator.shareText(budgeted, s, masked = true)
+        assertTrue(masked.contains(MoneyCents.MASKED_STRING))
+        assertFalse(masked.contains("428,45"))
+        assertFalse(masked.contains("123,45"))
+
+        val plain = calculator.summarize(tripA.copy(startEpochDay = null, endEpochDay = null), listOf(tx(1, 100, 5)), categories)
+        val plainText = calculator.shareText(tripA.copy(startEpochDay = null, endEpochDay = null), plain, masked = false)
+        assertFalse(plainText.contains("dias"))
+        assertFalse(plainText.contains("Por dia"))
+        assertFalse(plainText.contains("Antes"))
+        assertFalse(plainText.contains("Orçamento"))
+        val noExpenses = calculator.shareText(tripA, calculator.summarize(tripA, emptyList(), categories), masked = false)
+        assertFalse(noExpenses.contains("•"))
     }
 }

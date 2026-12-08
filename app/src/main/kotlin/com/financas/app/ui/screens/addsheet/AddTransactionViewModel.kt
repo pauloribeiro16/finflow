@@ -8,12 +8,15 @@ import com.financas.app.data.db.InvestmentAssetDao
 import com.financas.app.data.repository.InvestmentTransferService
 import com.financas.app.domain.usecase.InvestmentTransferRules
 import com.financas.app.data.db.TransactionDao
+import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.InvestmentAssetEntity
 import com.financas.app.data.entity.PendingTransactionEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.entity.TripEntity
 import com.financas.app.data.prefs.ContextTagsStore
 import com.financas.app.domain.usecase.SmartPrefillEngine
+import com.financas.app.domain.usecase.TripSummaryCalculator
 import com.financas.app.ui.components.CalculatorNumpadEvaluator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +42,8 @@ data class AddTransactionUiState(
     val hasLinkedRefunds: Boolean = false,
     val investmentAssetId: String? = null,
     val investmentAssets: List<InvestmentAssetEntity> = emptyList(),
+    val tripId: String? = null,
+    val trips: List<TripEntity> = emptyList(),
     val recentExpenses: List<TransactionEntity> = emptyList(),
     val recentMerchants: List<String> = emptyList(),
     val customContextTags: Set<String> = emptySet(),
@@ -57,6 +62,11 @@ fun AddTransactionUiState.requiresInvestmentDestination(): Boolean {
         (isInvestCategory || isInvestPlatform)
 }
 
+private val tripCalculator = TripSummaryCalculator()
+
+fun AddTransactionUiState.suggestedTrips(): List<TripEntity> =
+    tripCalculator.suggestTripsForDay(epochDay, trips)
+
 fun AddTransactionUiState.effectiveInvestmentAssetId(): String? =
     investmentAssetId ?: InvestmentTransferRules.matchMonthlyAsset(amountCents, null, investmentAssets)
 
@@ -65,7 +75,8 @@ class AddTransactionViewModel(
     private val categoryDao: CategoryDao,
     private val smartPrefillEngine: SmartPrefillEngine = SmartPrefillEngine(transactionDao),
     private val contextTagsStore: ContextTagsStore,
-    private val investmentAssetDao: InvestmentAssetDao? = null
+    private val investmentAssetDao: InvestmentAssetDao? = null,
+    private val tripDao: TripDao? = null
 ) : ViewModel() {
 
     private val transferService: InvestmentTransferService? =
@@ -82,6 +93,20 @@ class AddTransactionViewModel(
         loadCategories()
         loadHistory()
         loadInvestmentAssets()
+        loadTrips()
+    }
+
+    private fun loadTrips() {
+        val dao = tripDao ?: return
+        viewModelScope.launch {
+            dao.getAll().collect { trips ->
+                _uiState.update { it.copy(trips = trips) }
+            }
+        }
+    }
+
+    fun onTripSelected(tripId: String?) {
+        _uiState.update { it.copy(tripId = tripId) }
     }
 
     private fun loadCustomContextTags() {
@@ -375,6 +400,7 @@ class AddTransactionViewModel(
                 isRefund = isRefund,
                 linkedTransactionId = tx.linkedTransactionId,
                 investmentAssetId = tx.investmentAssetId,
+                tripId = tx.tripId,
                 hasLinkedRefunds = hasRefunds,
                 parentCategories = parents,
                 subcategories = subs
@@ -396,6 +422,7 @@ class AddTransactionViewModel(
                 recentMerchants = current.recentMerchants,
                 recentExpenses = current.recentExpenses,
                 customContextTags = current.customContextTags,
+                trips = current.trips,
                 allCategories = categories,
                 parentCategories = parents,
                 subcategories = subs,
@@ -437,6 +464,7 @@ class AddTransactionViewModel(
                 isRefund = false,
                 linkedTransactionId = null,
                 investmentAssetId = null,
+                tripId = null,
                 hasLinkedRefunds = false,
                 parentCategories = parents,
                 subcategories = subs
@@ -472,7 +500,8 @@ class AddTransactionViewModel(
             paymentMethod = state.selectedPaymentMethod,
             isFixed = state.isFixed,
             linkedTransactionId = linkedId,
-            investmentAssetId = state.investmentAssetId
+            investmentAssetId = state.investmentAssetId,
+            tripId = state.tripId
         )
 
         viewModelScope.launch {
@@ -535,11 +564,12 @@ class AddTransactionViewModel(
             categoryDao: CategoryDao,
             smartPrefillEngine: SmartPrefillEngine,
             contextTagsStore: ContextTagsStore,
-            investmentAssetDao: InvestmentAssetDao? = null
+            investmentAssetDao: InvestmentAssetDao? = null,
+            tripDao: TripDao? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return AddTransactionViewModel(transactionDao, categoryDao, smartPrefillEngine, contextTagsStore, investmentAssetDao) as T
+                return AddTransactionViewModel(transactionDao, categoryDao, smartPrefillEngine, contextTagsStore, investmentAssetDao, tripDao) as T
             }
         }
     }

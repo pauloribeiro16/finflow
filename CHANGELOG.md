@@ -9,6 +9,15 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [2.11.0] — 2026-12-08 (Minor Release)
+### Adicionado
+- **Viagens mais completas:** repartição pelas subcategorias do utilizador; dias tocáveis com os gastos do dia; lista agrupada por dia com total e fase (antes / durante / depois); dia mais caro; orçamento por dia que falta enquanto a viagem decorre; partilhar resumo em texto (mascarado no modo privacidade).
+- **Comparar viagens** pelo gasto por dia durante a viagem e pela subcategoria com mais gasto.
+- **Viagem no registo:** escolher a viagem ao registar ou editar uma despesa; a viagem cujas datas contêm o dia aparece sugerida, nunca escolhida automaticamente.
+
+### Corrigido
+- Editar um movimento que estava numa viagem tirava-o da viagem (`tripId` perdido ao gravar).
+
 ## [2.10.0] — 2026-12-08 (Minor Release)
 ### Alterado
 - **Análise em 3 separadores** (Mês, Ano, Viagens) em vez de 8. O Comparar passa a estar embutido no resumo do mês e em cada categoria; Visão Anual e Evolução juntam-se em Ano; Onde, Como e Calendário passam a secções do Mês.

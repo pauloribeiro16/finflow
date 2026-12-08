@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,7 +55,10 @@ import androidx.compose.ui.window.DialogProperties
 import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.domain.model.MoneyCents
+import com.financas.app.domain.model.TripDayGroup
 import com.financas.app.domain.model.TripDayTotal
+import com.financas.app.domain.model.TripPhase
+import com.financas.app.domain.usecase.TripSummaryCalculator
 import com.financas.app.ui.components.DonutSlice
 import com.financas.app.ui.components.HorizontalParetoBars
 import com.financas.app.ui.components.InteractiveDonutCanvas
@@ -78,7 +82,8 @@ internal fun TripDetailDialog(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onApplySelection: (Set<Long>) -> Unit,
-    onRemoveExpense: (Long) -> Unit
+    onRemoveExpense: (Long) -> Unit,
+    onShare: () -> Unit
 ) {
     val isPrivacy = LocalPrivacyMode.current
     val s = item.summary
@@ -105,6 +110,11 @@ internal fun TripDetailDialog(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (s.expenseCount > 0) {
+                    IconButton(onClick = onShare) {
+                        Icon(Icons.Default.Share, contentDescription = tr("Partilhar resumo", "Share summary"), tint = TextSecondary)
+                    }
+                }
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = tr("Editar viagem", "Edit trip"), tint = TextSecondary)
                 }
@@ -127,9 +137,9 @@ internal fun TripDetailDialog(
                         KpiTile(tr("Total", "Total"), MoneyCents.formatCents(s.totalCents, isPrivacy), Modifier.weight(1f))
                         KpiTile(
                             tr("Por dia", "Per day"),
-                            s.perDayCents?.let { MoneyCents.formatCents(it, isPrivacy) } ?: "—",
+                            s.duringPerDayCents?.let { MoneyCents.formatCents(it, isPrivacy) } ?: "—",
                             Modifier.weight(1f),
-                            hint = s.days?.let { tr("$it dias", "$it days") } ?: tr("define as datas", "set the dates")
+                            hint = s.days?.let { tr("$it dias, só durante", "$it days, during only") } ?: tr("define as datas", "set the dates")
                         )
                         KpiTile(tr("Gastos", "Expenses"), s.expenseCount.toString(), Modifier.weight(0.7f))
                     }
@@ -154,6 +164,18 @@ internal fun TripDetailDialog(
                                 fontSize = 12.sp,
                                 color = TextSecondary
                             )
+                            item.dailyBudgetLeftCents?.let { left ->
+                                Text(
+                                    if (left >= 0) {
+                                        tr("Até ao fim da viagem podes gastar ${MoneyCents.formatCents(left, isPrivacy)} por dia", "Until the end of the trip you can spend ${MoneyCents.formatCents(left, isPrivacy)} a day")
+                                    } else {
+                                        tr("Já passaste o orçamento; cada dia que falta aumenta a diferença", "You are over budget; every remaining day adds to it")
+                                    },
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (left >= 0) TextPrimary else AccentCoral
+                                )
+                            }
                         }
                     }
                 }
@@ -183,13 +205,13 @@ internal fun TripDetailDialog(
                     }
                 }
 
-                if (s.byCategory.isNotEmpty()) {
+                if (s.byLeafCategory.isNotEmpty()) {
                     item {
-                        TripCard(title = tr("Onde gastaste mais", "Where the money went")) {
-                            val slices = s.byCategory.map {
+                        TripCard(title = tr("Onde gastaste", "Where the money went")) {
+                            val slices = s.byLeafCategory.map {
                                 DonutSlice(it.categoryId, it.name, it.amountCents, it.percentage, Color(it.colorHex))
                             }.let { recolorDuplicates(it) }
-                            val active = s.byCategory.firstOrNull { it.categoryId == selectedSlice }
+                            val active = s.byLeafCategory.firstOrNull { it.categoryId == selectedSlice }
                             InteractiveDonutCanvas(
                                 slices = slices,
                                 selectedSliceId = selectedSlice,
@@ -199,23 +221,25 @@ internal fun TripDetailDialog(
                                 centerSubtitle = active?.let { MoneyCents.formatPercent(it.percentage) },
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            val detail = active?.subcategories ?: s.byCategory
                             HorizontalParetoBars(
-                                items = detail.mapIndexed { index, share ->
+                                items = s.byLeafCategory.mapIndexed { index, share ->
                                     ParetoBarItem(
                                         id = share.categoryId,
                                         label = share.name,
                                         amountCents = share.amountCents,
                                         formattedValue = MoneyCents.formatCents(share.amountCents, isPrivacy),
                                         percentage = share.percentage,
-                                        color = if (active == null) slices.getOrNull(index)?.color ?: tripColor(index) else tripColor(index)
+                                        color = slices.getOrNull(index)?.color ?: tripColor(index)
                                     )
                                 },
-                                onItemClick = if (active == null) { id -> selectedSlice = id } else null
+                                onItemClick = { id -> selectedSlice = if (selectedSlice == id) null else id }
                             )
                             if (active != null) {
+                                s.expenses.filter { (it.categoryId.takeIf { id -> state.categories.containsKey(id) } ?: TripSummaryCalculator.UNKNOWN_CATEGORY_ID) == active.categoryId }
+                                    .sortedByDescending { it.amountCents }
+                                    .forEach { tx -> ExpenseLine(tx, state, onRemove = null) }
                                 TextButton(onClick = { selectedSlice = null }) {
-                                    Text(tr("Ver todas as categorias", "Show all categories"), color = AccentBlue)
+                                    Text(tr("Ver todas", "Show all"), color = AccentBlue)
                                 }
                             }
                         }
@@ -225,20 +249,30 @@ internal fun TripDetailDialog(
                 if (s.daily.size >= 2) {
                     item {
                         TripCard(title = tr("Dia a dia", "Day by day")) {
-                            val peak = s.daily.maxByOrNull { it.amountCents }
                             DailyBars(
                                 days = s.daily,
                                 selectedDay = selectedDay,
                                 onSelectDay = { selectedDay = if (selectedDay == it) null else it }
                             )
-                            val focus = s.daily.firstOrNull { it.epochDay == selectedDay } ?: peak
-                            if (focus != null) {
-                                Text(
-                                    if (focus == peak && selectedDay == null) {
-                                        tr("Dia mais caro: ${formatDay(focus.epochDay)} · ${MoneyCents.formatCents(focus.amountCents, isPrivacy)}", "Most expensive day: ${formatDay(focus.epochDay)} · ${MoneyCents.formatCents(focus.amountCents, isPrivacy)}")
-                                    } else {
-                                        "${formatDay(focus.epochDay)} · ${MoneyCents.formatCents(focus.amountCents, isPrivacy)}"
-                                    },
+                            val day = selectedDay
+                            val group = s.dayGroups.firstOrNull { it.epochDay == day }
+                            when {
+                                group != null -> {
+                                    Text(
+                                        "${formatDay(group.epochDay)} · ${MoneyCents.formatCents(group.totalCents, isPrivacy)}",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TextPrimary
+                                    )
+                                    group.expenses.forEach { tx -> ExpenseLine(tx, state, onRemove = null) }
+                                }
+                                day != null -> Text(
+                                    tr("${formatDay(day)} · sem gastos", "${formatDay(day)} · no expenses"),
+                                    fontSize = 12.sp,
+                                    color = TextSecondary
+                                )
+                                s.topDay != null -> Text(
+                                    tr("Dia mais caro: ${formatDay(s.topDay.epochDay)} · ${MoneyCents.formatCents(s.topDay.amountCents, isPrivacy)}. Toca num dia para ver os gastos.", "Most expensive day: ${formatDay(s.topDay.epochDay)} · ${MoneyCents.formatCents(s.topDay.amountCents, isPrivacy)}. Tap a day to see its expenses."),
                                     fontSize = 12.sp,
                                     color = TextSecondary
                                 )
@@ -262,23 +296,19 @@ internal fun TripDetailDialog(
                     }
                 }
 
-                if (s.expenses.isNotEmpty()) {
-                    item {
-                        TripCard(title = tr("Maiores gastos", "Biggest expenses")) {
-                            s.expenses.sortedByDescending { it.amountCents }.take(5).forEach { tx ->
-                                ExpenseLine(tx, state, onRemove = null)
-                            }
-                        }
-                    }
+                if (s.dayGroups.isNotEmpty()) {
                     item {
                         Text(
-                            tr("Todos os gastos (${s.expenseCount})", "All expenses (${s.expenseCount})"),
+                            tr("Gastos por dia (${s.expenseCount})", "Expenses by day (${s.expenseCount})"),
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                     }
-                    items(s.expenses.sortedByDescending { it.epochDay }, key = { it.id }) { tx ->
-                        ExpenseLine(tx, state, onRemove = { onRemoveExpense(tx.id) })
+                    s.dayGroups.forEach { group ->
+                        item(key = "day-${group.epochDay}") { DayHeader(group) }
+                        items(group.expenses, key = { it.id }) { tx ->
+                            ExpenseLine(tx, state, onRemove = { onRemoveExpense(tx.id) })
+                        }
                     }
                 }
             }
@@ -343,6 +373,29 @@ private fun KpiTile(label: String, value: String, modifier: Modifier = Modifier,
 }
 
 @Composable
+private fun DayHeader(group: TripDayGroup) {
+    val isPrivacy = LocalPrivacyMode.current
+    val phase = when (group.phase) {
+        TripPhase.BEFORE -> tr("antes da viagem", "before the trip")
+        TripPhase.AFTER -> tr("depois da viagem", "after the trip")
+        TripPhase.DURING -> null
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            listOfNotNull(formatDay(group.epochDay, withYear = true), phase).joinToString(" · "),
+            modifier = Modifier.weight(1f),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (group.phase == TripPhase.DURING) TextSecondary else AccentAmber
+        )
+        Text(MoneyCents.formatCents(group.totalCents, isPrivacy), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+    }
+}
+
+@Composable
 private fun ExpenseLine(tx: TransactionEntity, state: TripsUiState, onRemove: (() -> Unit)?) {
     val isPrivacy = LocalPrivacyMode.current
     val category = state.categories[tx.categoryId]
@@ -356,7 +409,7 @@ private fun ExpenseLine(tx: TransactionEntity, state: TripsUiState, onRemove: ((
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(tx.merchant.ifBlank { category?.name ?: "—" }, fontSize = 14.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${formatDay(tx.epochDay, withYear = true)} · ${category?.name ?: ""}", fontSize = 11.sp, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(category?.name ?: "", fontSize = 11.sp, color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(MoneyCents.formatCents(tx.amountCents, isPrivacy), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
         if (onRemove != null) {

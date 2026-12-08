@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ import com.financas.app.ui.components.ParetoBarItem
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalPrivacyMode
+import com.financas.app.ui.util.shareText
 import com.financas.app.ui.theme.AccentBlue
 import com.financas.app.ui.theme.AccentCoral
 import com.financas.app.ui.theme.AccentEmerald
@@ -64,6 +66,7 @@ import java.util.Locale
 fun TripsView(viewModel: TripsViewModel) {
     val state by viewModel.uiState.collectAsState()
     val isPrivacy = LocalPrivacyMode.current
+    val context = LocalContext.current
     var editing by remember { mutableStateOf<TripEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
 
@@ -84,28 +87,38 @@ fun TripsView(viewModel: TripsViewModel) {
             item { EmptyTripsCard(onCreate = { creating = true }) }
         }
 
-        if (state.trips.size >= 2) {
+        if (state.comparison.size >= 2) {
             item {
-                val ranked = state.trips.sortedByDescending { it.summary.totalCents }
-                val max = ranked.first().summary.totalCents
-                val grand = ranked.sumOf { it.summary.totalCents }
+                val rows = state.comparison
+                val max = rows.first().totalCents
+                val grand = rows.sumOf { it.totalCents }
+                val emojis = state.trips.associate { it.trip.id to it.trip.emoji }
                 TripCard(title = tr("Comparar viagens", "Compare trips")) {
                     HorizontalParetoBars(
-                        items = ranked.mapIndexed { index, t ->
+                        items = rows.mapIndexed { index, row ->
+                            val perDay = row.duringPerDayCents?.let { cents ->
+                                tr("${row.days} dias · ${MoneyCents.formatCents(cents, isPrivacy)}/dia", "${row.days} days · ${MoneyCents.formatCents(cents, isPrivacy)}/day")
+                            }
+                            val top = row.topLeafName?.let { name ->
+                                tr("mais em $name (${MoneyCents.formatPercent(row.topLeafPercent ?: 0.0)})", "most on $name (${MoneyCents.formatPercent(row.topLeafPercent ?: 0.0)})")
+                            }
                             ParetoBarItem(
-                                id = t.trip.id,
-                                label = "${t.trip.emoji} ${t.trip.name}",
-                                amountCents = t.summary.totalCents,
-                                formattedValue = MoneyCents.formatCents(t.summary.totalCents, isPrivacy),
-                                percentage = if (grand > 0) t.summary.totalCents * 100.0 / grand else 0.0,
+                                id = row.tripId,
+                                label = "${emojis[row.tripId].orEmpty()} ${row.name}".trim(),
+                                amountCents = row.totalCents,
+                                formattedValue = MoneyCents.formatCents(row.totalCents, isPrivacy),
+                                percentage = if (grand > 0) row.totalCents * 100.0 / grand else 0.0,
                                 color = tripColor(index),
-                                secondaryText = t.summary.perDayCents?.let { perDay ->
-                                    tr("${t.summary.days} dias · ${MoneyCents.formatCents(perDay, isPrivacy)}/dia", "${t.summary.days} days · ${MoneyCents.formatCents(perDay, isPrivacy)}/day")
-                                }
+                                secondaryText = listOfNotNull(perDay, top).joinToString(" · ").ifEmpty { null }
                             )
                         },
                         maxAmountCents = max,
                         onItemClick = { viewModel.openTrip(it) }
+                    )
+                    Text(
+                        tr("O valor por dia conta só os gastos feitos durante a viagem.", "The per-day value only counts spending during the trip."),
+                        fontSize = 11.sp,
+                        color = TextMuted
                     )
                 }
             }
@@ -124,7 +137,12 @@ fun TripsView(viewModel: TripsViewModel) {
             onEdit = { editing = selected.trip },
             onDelete = { viewModel.deleteTrip(selected.trip.id) },
             onApplySelection = { ids -> viewModel.applySelection(selected.trip.id, ids) },
-            onRemoveExpense = { txId -> viewModel.removeFromTrip(selected.trip.id, txId) }
+            onRemoveExpense = { txId -> viewModel.removeFromTrip(selected.trip.id, txId) },
+            onShare = {
+                viewModel.shareText(selected.trip.id, isPrivacy)?.let { text ->
+                    shareText(context, text, tr("Partilhar viagem", "Share trip"), "text/plain")
+                }
+            }
         )
     }
 
