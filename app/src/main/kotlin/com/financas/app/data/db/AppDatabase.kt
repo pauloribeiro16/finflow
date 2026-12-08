@@ -13,6 +13,7 @@ import com.financas.app.data.entity.GoalEntity
 import com.financas.app.data.entity.InvestmentAssetEntity
 import com.financas.app.data.entity.PendingTransactionEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.entity.TripEntity
 
 @Database(
     entities = [
@@ -21,9 +22,10 @@ import com.financas.app.data.entity.TransactionEntity
         BudgetEntity::class,
         GoalEntity::class,
         PendingTransactionEntity::class,
-        InvestmentAssetEntity::class
+        InvestmentAssetEntity::class,
+        TripEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun pendingTransactionDao(): PendingTransactionDao
     abstract fun investmentAssetDao(): InvestmentAssetDao
+    abstract fun tripDao(): TripDao
 
     companion object {
         const val DATABASE_NAME = "financas.db"
@@ -141,8 +144,18 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_8_9: Migration = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `trips` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `emoji` TEXT NOT NULL, `startEpochDay` INTEGER, `endEpochDay` INTEGER, `budgetCents` INTEGER, `archived` INTEGER NOT NULL, `createdEpochDay` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("ALTER TABLE transactions ADD COLUMN tripId TEXT DEFAULT NULL")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_tripId` ON `transactions` (`tripId`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
-            MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8
+            MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9
         )
 
         fun getInstance(context: Context, openHelperFactory: SupportSQLiteOpenHelper.Factory): AppDatabase {

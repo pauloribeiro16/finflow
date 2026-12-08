@@ -73,7 +73,8 @@ import com.financas.app.ui.util.shareText
 fun AnalyticsScreen(
     viewModel: AnalyticsViewModel,
     onGlobalMonthChanged: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tripsContent: @Composable () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -249,6 +250,7 @@ fun AnalyticsScreen(
                             onSelectDay = { viewModel.selectCalendarDay(it) }
                         )
                     }
+                    AnalyticsLens.VIAGENS -> tripsContent()
                 }
             }
         }

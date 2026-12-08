@@ -11,7 +11,8 @@ import androidx.room.PrimaryKey
         Index("categoryId"),
         Index("contextTag"),
         Index("merchant"),
-        Index("linkedTransactionId")
+        Index("linkedTransactionId"),
+        Index("tripId")
     ]
 )
 data class TransactionEntity(
@@ -27,5 +28,6 @@ data class TransactionEntity(
     val paymentMethod: String,
     val isFixed: Boolean = false,
     val linkedTransactionId: Long? = null,
-    val investmentAssetId: String? = null
+    val investmentAssetId: String? = null,
+    val tripId: String? = null
 )

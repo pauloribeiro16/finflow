@@ -490,3 +490,35 @@ class FakeInvestmentAssetDao(
     override suspend fun count(): Int = assets.value.size
 }
 
+
+class FakeTripDao(
+    private val transactionDao: FakeTransactionDao,
+    initialTrips: List<com.financas.app.data.entity.TripEntity> = emptyList()
+) : com.financas.app.data.db.TripDao {
+
+    private val trips = MutableStateFlow(initialTrips)
+
+    override fun getAll(): Flow<List<com.financas.app.data.entity.TripEntity>> = trips
+
+    override suspend fun getAllSync(): List<com.financas.app.data.entity.TripEntity> = trips.value
+
+    override suspend fun upsert(trip: com.financas.app.data.entity.TripEntity) {
+        trips.value = trips.value.filterNot { it.id == trip.id } + trip
+    }
+
+    override suspend fun deleteRow(id: String) {
+        trips.value = trips.value.filterNot { it.id == id }
+    }
+
+    override suspend fun unlinkAllFrom(tripId: String) {
+        transactionDao.getAllSync().filter { it.tripId == tripId }.forEach { transactionDao.update(it.copy(tripId = null)) }
+    }
+
+    override suspend fun linkTransactions(tripId: String, transactionIds: List<Long>) {
+        transactionDao.getAllSync().filter { it.id in transactionIds }.forEach { transactionDao.update(it.copy(tripId = tripId)) }
+    }
+
+    override suspend fun unlinkTransactions(tripId: String, transactionIds: List<Long>) {
+        transactionDao.getAllSync().filter { it.tripId == tripId && it.id in transactionIds }.forEach { transactionDao.update(it.copy(tripId = null)) }
+    }
+}

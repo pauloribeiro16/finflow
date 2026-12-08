@@ -180,6 +180,14 @@ fun MainScaffold(
         )
     )
 
+    val tripsViewModel: com.financas.app.ui.screens.trips.TripsViewModel = viewModel(
+        factory = com.financas.app.ui.screens.trips.TripsViewModel.provideFactory(
+            tripDao = container.tripDao,
+            transactionDao = container.transactionDao,
+            categoryDao = container.categoryDao
+        )
+    )
+
     val budgetsViewModel: BudgetsViewModel = viewModel(
         factory = BudgetsViewModel.provideFactory(
             budgetDao = container.budgetDao,
@@ -207,6 +215,7 @@ fun MainScaffold(
             userProfileStore = container.userProfileStore,
             appUpdateManager = container.appUpdateManager,
             settingsBackupManager = container.settingsBackupManager,
+            tripDao = container.tripDao,
             runInTransaction = { block -> container.database.withTransaction { block() } }
         )
     )
@@ -349,7 +358,8 @@ fun MainScaffold(
                                 NavTab.ANALYTICS -> {
                                     AnalyticsScreen(
                                         viewModel = analyticsViewModel,
-                                        onGlobalMonthChanged = propagateMonth
+                                        onGlobalMonthChanged = propagateMonth,
+                                        tripsContent = { com.financas.app.ui.screens.trips.TripsView(tripsViewModel) }
                                     )
                                 }
                                 NavTab.BUDGETS -> {

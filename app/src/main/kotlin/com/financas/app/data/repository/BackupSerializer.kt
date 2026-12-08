@@ -5,11 +5,13 @@ import com.financas.app.data.db.CategoryDao
 import com.financas.app.data.db.GoalDao
 import com.financas.app.data.db.InvestmentAssetDao
 import com.financas.app.data.db.TransactionDao
+import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.BudgetEntity
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.GoalEntity
 import com.financas.app.data.entity.InvestmentAssetEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.entity.TripEntity
 import java.time.LocalDate
 import com.financas.app.domain.model.AppSettingsBackup
 import java.util.Locale
@@ -21,7 +23,8 @@ data class BackupData(
     val budgets: List<BudgetEntity> = emptyList(),
     val goals: List<GoalEntity> = emptyList(),
     val investments: List<InvestmentAssetEntity> = emptyList(),
-    val settings: AppSettingsBackup? = null
+    val settings: AppSettingsBackup? = null,
+    val trips: List<TripEntity> = emptyList()
 )
 
 data class RestoreResult(
@@ -30,7 +33,9 @@ data class RestoreResult(
     val transactionsSkipped: Int,
     val budgetsImported: Int = 0,
     val goalsImported: Int = 0,
-    val investmentsImported: Int = 0
+    val investmentsImported: Int = 0,
+    val tripsImported: Int = 0,
+    val tripLinksRestored: Int = 0
 )
 
 class BackupSerializer {
@@ -49,7 +54,8 @@ class BackupSerializer {
         goals: List<GoalEntity> = emptyList(),
         investments: List<InvestmentAssetEntity> = emptyList(),
         version: Int = CURRENT_SCHEMA_VERSION,
-        settings: AppSettingsBackup? = null
+        settings: AppSettingsBackup? = null,
+        trips: List<TripEntity> = emptyList()
     ): String {
         val sb = StringBuilder()
         sb.append("{\n")
@@ -86,6 +92,9 @@ class BackupSerializer {
             }
             if (tx.investmentAssetId != null) {
                 sb.append(",\n      \"investmentAssetId\": ").append(escapeJsonString(tx.investmentAssetId))
+            }
+            if (tx.tripId != null) {
+                sb.append(",\n      \"tripId\": ").append(escapeJsonString(tx.tripId))
             }
             sb.append("\n    }").append(if (index < transactions.size - 1) "," else "").append("\n")
         }
@@ -129,6 +138,20 @@ class BackupSerializer {
             sb.append("      \"units\": ").append(asset.units?.toString() ?: "null").append(",\n")
             sb.append("      \"archived\": ").append(asset.archived).append("\n")
             sb.append("    }").append(if (index < investments.size - 1) "," else "").append("\n")
+        }
+        sb.append("  ],\n")
+        sb.append("  \"trips\": [\n")
+        trips.forEachIndexed { index, trip ->
+            sb.append("    {\n")
+            sb.append("      \"id\": ").append(escapeJsonString(trip.id)).append(",\n")
+            sb.append("      \"name\": ").append(escapeJsonString(trip.name)).append(",\n")
+            sb.append("      \"emoji\": ").append(escapeJsonString(trip.emoji)).append(",\n")
+            sb.append("      \"startEpochDay\": ").append(trip.startEpochDay?.toString() ?: "null").append(",\n")
+            sb.append("      \"endEpochDay\": ").append(trip.endEpochDay?.toString() ?: "null").append(",\n")
+            sb.append("      \"budgetCents\": ").append(trip.budgetCents?.toString() ?: "null").append(",\n")
+            sb.append("      \"archived\": ").append(trip.archived).append(",\n")
+            sb.append("      \"createdEpochDay\": ").append(trip.createdEpochDay).append("\n")
+            sb.append("    }").append(if (index < trips.size - 1) "," else "").append("\n")
         }
         sb.append("  ]")
         if (settings != null) {
@@ -193,6 +216,7 @@ class BackupSerializer {
             val isFixed = obj["isFixed"]?.asBoolean(false) ?: false
             val linkedTransactionId = obj["linkedTransactionId"]?.asLongOrNull()
             val investmentAssetId = obj["investmentAssetId"]?.asString()?.takeIf { it.isNotBlank() }
+            val tripId = obj["tripId"]?.asString()?.takeIf { it.isNotBlank() }
             TransactionEntity(
                 id = id,
                 type = type,
@@ -205,7 +229,8 @@ class BackupSerializer {
                 paymentMethod = paymentMethod,
                 isFixed = isFixed,
                 linkedTransactionId = linkedTransactionId,
-                investmentAssetId = investmentAssetId
+                investmentAssetId = investmentAssetId,
+                tripId = tripId
             )
         }
 
@@ -284,6 +309,22 @@ class BackupSerializer {
             )
         }
 
+        val tripsJson = root["trips"]?.asArray() ?: emptyList()
+        val trips = tripsJson.mapNotNull { item ->
+            val obj = item.asObject()
+            val id = obj["id"]?.asString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            TripEntity(
+                id = id,
+                name = obj["name"]?.asString() ?: "",
+                emoji = obj["emoji"]?.asString() ?: "✈️",
+                startEpochDay = obj["startEpochDay"]?.asLongOrNull(),
+                endEpochDay = obj["endEpochDay"]?.asLongOrNull(),
+                budgetCents = obj["budgetCents"]?.asLongOrNull(),
+                archived = obj["archived"]?.asBoolean(false) ?: false,
+                createdEpochDay = obj["createdEpochDay"]?.asLong(LocalDate.now().toEpochDay()) ?: LocalDate.now().toEpochDay()
+            )
+        }
+
         val settingsObj = root["settings"]?.asObject()
         val settings = if (settingsObj != null && settingsObj.isNotEmpty()) {
             AppSettingsBackup(
@@ -308,7 +349,8 @@ class BackupSerializer {
             budgets = budgets,
             goals = goals,
             investments = investments,
-            settings = settings
+            settings = settings,
+            trips = trips
         )
     }
 
@@ -379,16 +421,38 @@ class BackupSerializer {
         transactionDao: TransactionDao,
         budgetDao: BudgetDao? = null,
         goalDao: GoalDao? = null,
-        investmentAssetDao: InvestmentAssetDao? = null
+        investmentAssetDao: InvestmentAssetDao? = null,
+        tripDao: TripDao? = null
     ): RestoreResult {
         if (backupData.categories.isNotEmpty()) {
             categoryDao.insertAll(backupData.categories)
         }
 
+        if (tripDao != null) {
+            for (trip in backupData.trips) tripDao.upsert(trip)
+        }
+        val knownTripIds = tripDao?.getAllSync()?.mapTo(mutableSetOf()) { it.id } ?: emptySet()
+
         val existingTransactions = transactionDao.getAllSync()
 
-        val (duplicates, newTransactions) = backupData.transactions.partition { incoming ->
-            existingTransactions.any { existing -> isDuplicateTransaction(existing, incoming) }
+        val duplicates = mutableListOf<TransactionEntity>()
+        val newTransactions = mutableListOf<TransactionEntity>()
+        val tripLinks = mutableMapOf<String, MutableList<Long>>()
+        val linkedExistingIds = mutableSetOf<Long>()
+        for (incoming in backupData.transactions) {
+            val match = existingTransactions.firstOrNull { existing -> isDuplicateTransaction(existing, incoming) }
+            if (match == null) {
+                newTransactions += incoming.copy(tripId = incoming.tripId?.takeIf { it in knownTripIds })
+            } else {
+                duplicates += incoming
+                val tripId = incoming.tripId
+                if (tripDao != null && tripId != null && tripId in knownTripIds && match.tripId == null && linkedExistingIds.add(match.id)) {
+                    tripLinks.getOrPut(tripId) { mutableListOf() } += match.id
+                }
+            }
+        }
+        if (tripDao != null) {
+            tripLinks.forEach { (tripId, ids) -> tripDao.linkTransactions(tripId, ids) }
         }
 
         if (newTransactions.isNotEmpty()) {
@@ -447,7 +511,9 @@ class BackupSerializer {
             transactionsSkipped = duplicates.size,
             budgetsImported = if (budgetDao != null) backupData.budgets.size else 0,
             goalsImported = if (goalDao != null) backupData.goals.size else 0,
-            investmentsImported = if (investmentAssetDao != null) backupData.investments.size else 0
+            investmentsImported = if (investmentAssetDao != null) backupData.investments.size else 0,
+            tripsImported = if (tripDao != null) backupData.trips.size else 0,
+            tripLinksRestored = tripLinks.values.sumOf { it.size }
         )
     }
 

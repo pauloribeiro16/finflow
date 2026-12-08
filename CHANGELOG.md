@@ -9,6 +9,14 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [2.9.0] — 2026-12-08 (Minor Release)
+### Adicionado
+- **Viagens** (Análise → Viagens): agrupa à mão os gastos de cada viagem, mesmo espalhados por vários meses. Mostra total líquido de reembolsos, gasto por dia, orçamento, onde gastaste mais (categorias e subcategorias), dia a dia, antes e durante, maiores despesas e comparação entre viagens.
+
+### Base de dados
+- Esquema v9: nova tabela `trips` e coluna `transactions.tripId` (migração 8→9, sem perda de dados).
+- Backups incluem viagens e ligações; o restauro valida-as (`BackupSanitizer`) e liga movimentos duplicados já existentes à viagem.
+
 ## [2.8.0] — 2026-11-24 (Minor Release)
 ### Adicionado
 - **Backup cifrado (`.finflow`)**: a exportação completa passa a ser protegida com palavra-passe (AES-256-GCM, chave derivada com PBKDF2 600k iterações) e medidor de força mínimo de 10 caracteres. O restauro deteta o formato e pede a palavra-passe; o JSON em claro só sai por opção explícita.

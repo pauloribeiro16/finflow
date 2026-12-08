@@ -62,6 +62,11 @@ class RoomMigrationSchemaTest {
         val removedColumns = mutableMapOf<String, MutableSet<String>>()
         val removedTables = mutableSetOf<String>()
         val removedIndices = mutableSetOf<String>()
+        if (fromVersion < 9) {
+            removedTables += "trips"
+            removedColumns.getOrPut("transactions") { mutableSetOf() } += "tripId"
+            removedIndices += "index_transactions_tripId"
+        }
         if (fromVersion < 8) removedColumns.getOrPut("investment_assets") { mutableSetOf() } += listOf("ticker", "units")
         if (fromVersion < 7) removedColumns.getOrPut("transactions") { mutableSetOf() } += "investmentAssetId"
         if (fromVersion < 6) removedColumns.getOrPut("pending_transactions") { mutableSetOf() } += "suggestedType"

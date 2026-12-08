@@ -36,6 +36,7 @@ interface AppContainer {
     val goalDao: GoalDao
     val pendingTransactionDao: PendingTransactionDao
     val investmentAssetDao: InvestmentAssetDao
+    val tripDao: com.financas.app.data.db.TripDao
     val smartPrefillEngine: SmartPrefillEngine
     val monthlyAnalyticsCalculator: MonthlyAnalyticsCalculator
     val investmentPortfolioCalculator: InvestmentPortfolioCalculator
@@ -103,6 +104,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         database.investmentAssetDao()
     }
 
+    override val tripDao: com.financas.app.data.db.TripDao by lazy {
+        database.tripDao()
+    }
+
     override val smartPrefillEngine: SmartPrefillEngine by lazy {
         SmartPrefillEngine(transactionDao)
     }
@@ -158,7 +163,8 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
                     budgetDao.getAllSync(),
                     goalDao.getAllSync(),
                     investmentAssetDao.getAllSync(),
-                    settings = settingsBackupManager.snapshot()
+                    settings = settingsBackupManager.snapshot(),
+                    trips = tripDao.getAllSync()
                 )
             }
         )

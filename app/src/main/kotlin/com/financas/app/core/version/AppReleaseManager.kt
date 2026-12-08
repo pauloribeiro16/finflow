@@ -17,11 +17,25 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.8.0"
-    const val CURRENT_BUILD = 30
+    const val CURRENT_VERSION = "2.9.0"
+    const val CURRENT_BUILD = 31
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "2.9.0",
+            buildCode = 31,
+            date = "8 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Viagens",
+            description = "Nova vista Análise → Viagens: junta os gastos de cada viagem, mesmo espalhados por vários meses, com gráficos de onde gastaste mais e comparação entre viagens.",
+            changes = listOf(
+                "Viagens criadas à mão, com emoji, datas e orçamento opcionais; os gastos escolhem-se um a um com pesquisa e filtros por mês e contexto.",
+                "Detalhe de cada viagem: total líquido de reembolsos, gasto por dia, donut por categoria, gastos dia a dia, antes e durante a viagem e maiores despesas.",
+                "Comparação entre viagens ordenada pelo total gasto.",
+                "Backups incluem as viagens e as ligações aos movimentos; restaurar liga movimentos já existentes sem os duplicar."
+            )
+        ),
         AppRelease(
             version = "2.8.0",
             buildCode = 30,

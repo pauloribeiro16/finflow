@@ -71,6 +71,7 @@ class AccountViewModel(
     private val userProfileStore: UserProfileStore? = null,
     private val appUpdateManager: com.financas.app.data.updater.AppUpdateManager? = null,
     private val settingsBackupManager: com.financas.app.data.repository.SettingsBackupManager? = null,
+    private val tripDao: com.financas.app.data.db.TripDao? = null,
     private val runInTransaction: suspend (suspend () -> RestoreResult) -> RestoreResult = { block -> block() },
     private val todayYearMonth: () -> Int = {
         LocalDate.now().let { it.year * 100 + it.monthValue }
@@ -330,7 +331,8 @@ class AccountViewModel(
         val investments = investmentAssetDao?.getAllSync() ?: emptyList()
         return backupSerializer.exportToJson(
             categories, transactions, budgets, goals, investments,
-            settings = settingsBackupManager?.snapshot()
+            settings = settingsBackupManager?.snapshot(),
+            trips = tripDao?.getAllSync() ?: emptyList()
         )
     }
 
@@ -346,7 +348,7 @@ class AccountViewModel(
             val sanitized = com.financas.app.data.repository.BackupSanitizer.sanitize(backupSerializer.importFromJson(jsonString))
             val backupData = sanitized.data
             val result = runInTransaction {
-                backupSerializer.restoreBackup(backupData, categoryDao, transactionDao, budgetDao, goalDao, investmentAssetDao)
+                backupSerializer.restoreBackup(backupData, categoryDao, transactionDao, budgetDao, goalDao, investmentAssetDao, tripDao)
             }
             backupData.settings?.let { settings ->
                 settingsBackupManager?.apply(settings)
@@ -366,6 +368,7 @@ class AccountViewModel(
                 it.copy(
                     isLoading = false,
                     message = tr("Backup restaurado: ${result.transactionsImported} novos movimentos, ${result.categoriesImported} categorias sincronizadas, ${result.budgetsImported} orçamentos e ${result.goalsImported} metas sincronizados.", "Backup restored: ${result.transactionsImported} new transactions, ${result.categoriesImported} categories synced, ${result.budgetsImported} budgets and ${result.goalsImported} goals synced.") +
+                        (if (result.tripsImported > 0 || result.tripLinksRestored > 0) tr(" ${result.tripsImported} viagens e ${result.tripLinksRestored} ligações a viagens.", " ${result.tripsImported} trips and ${result.tripLinksRestored} trip links.") else "") +
                         if (sanitized.droppedRecords > 0) tr(" ${sanitized.droppedRecords} registos inválidos ignorados.", " ${sanitized.droppedRecords} invalid records skipped.") else ""
                 )
             }
@@ -518,6 +521,7 @@ class AccountViewModel(
             userProfileStore: UserProfileStore? = null,
             appUpdateManager: com.financas.app.data.updater.AppUpdateManager? = null,
             settingsBackupManager: com.financas.app.data.repository.SettingsBackupManager? = null,
+            tripDao: com.financas.app.data.db.TripDao? = null,
             runInTransaction: suspend (suspend () -> RestoreResult) -> RestoreResult = { block -> block() }
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -535,6 +539,7 @@ class AccountViewModel(
                     userProfileStore = userProfileStore,
                     appUpdateManager = appUpdateManager,
                     settingsBackupManager = settingsBackupManager,
+                    tripDao = tripDao,
                     runInTransaction = runInTransaction
                 ) as T
             }

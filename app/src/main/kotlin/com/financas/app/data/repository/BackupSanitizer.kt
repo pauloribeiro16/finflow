@@ -16,6 +16,7 @@ object BackupSanitizer {
     const val MAX_NOTES_CHARS = 2_000
     const val MAX_CONTEXT_TAGS = 100
     const val MAX_TAG_CHARS = 40
+    const val MAX_EMOJI_CHARS = 16
     private const val MIN_YEAR = 1970
     private const val MAX_YEAR = 2200
     private const val MIN_EPOCH_DAY = 0L
@@ -47,6 +48,7 @@ object BackupSanitizer {
                 (it.investmentAssetId == null || validId(it.investmentAssetId))
         }.map {
             it.copy(
+                tripId = it.tripId?.takeIf(::validId),
                 contextTag = it.contextTag.take(MAX_LABEL_CHARS),
                 merchant = it.merchant.take(MAX_LABEL_CHARS),
                 paymentMethod = it.paymentMethod.take(MAX_LABEL_CHARS)
@@ -82,7 +84,22 @@ object BackupSanitizer {
             )
         }
 
+        val trips = data.trips.filter {
+            validId(it.id) &&
+                (it.startEpochDay == null || it.startEpochDay in MIN_EPOCH_DAY..MAX_EPOCH_DAY) &&
+                (it.endEpochDay == null || it.endEpochDay in MIN_EPOCH_DAY..MAX_EPOCH_DAY) &&
+                (it.startEpochDay == null || it.endEpochDay == null || it.startEpochDay <= it.endEpochDay) &&
+                (it.budgetCents == null || it.budgetCents in 0L..MAX_AMOUNT_CENTS) &&
+                it.createdEpochDay in MIN_EPOCH_DAY..MAX_EPOCH_DAY
+        }.take(MAX_OTHER_RECORDS).map {
+            it.copy(
+                name = it.name.trim().take(MAX_LABEL_CHARS).ifEmpty { "Viagem" },
+                emoji = it.emoji.take(MAX_EMOJI_CHARS).ifEmpty { "✈️" }
+            )
+        }
+
         val dropped = (data.categories.size - categories.size) +
+            (data.trips.size - trips.size) +
             (data.transactions.size - transactions.size) +
             (data.budgets.size - budgets.size) +
             (data.goals.size - goals.size) +
@@ -95,6 +112,7 @@ object BackupSanitizer {
                 budgets = budgets,
                 goals = goals,
                 investments = investments,
+                trips = trips,
                 settings = data.settings?.let(::sanitizeSettings)
             ),
             droppedRecords = dropped

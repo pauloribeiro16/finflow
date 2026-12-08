@@ -57,7 +57,8 @@ enum class AnalyticsLens(val label: String) {
     COMO("Como"),
     EVOLUCAO("Evolução"),
     COMPARAR("Comparar"),
-    CALENDARIO("Calendário");
+    CALENDARIO("Calendário"),
+    VIAGENS("Viagens");
 
     fun localizedLabel(strings: com.financas.app.ui.i18n.AppStrings): String = when (this) {
         ANUAL -> strings.lensAnnual
@@ -67,6 +68,7 @@ enum class AnalyticsLens(val label: String) {
         EVOLUCAO -> strings.lensEvolution
         COMPARAR -> strings.lensCompare
         CALENDARIO -> strings.lensCalendar
+        VIAGENS -> com.financas.app.core.i18n.tr("Viagens", "Trips")
     }
 }
 
