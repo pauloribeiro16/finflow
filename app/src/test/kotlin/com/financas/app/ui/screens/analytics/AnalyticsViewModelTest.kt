@@ -1802,4 +1802,111 @@ class AnalyticsViewModelTest {
         assertEquals("1.500,00 €", viewModel.uiState.value.formattedTotalExpense)
         assertEquals("1.500,00 €", viewModel.uiState.value.annualAnalysis.formattedTotalExpense)
     }
+
+    @Test
+    fun test40_lenses_areMonthYearTrips_andMonthIsTheDefault() = runTest {
+        val viewModel = AnalyticsViewModel(
+            transactionDao = transactionDao,
+            categoryDao = categoryDao,
+            monthlyAnalyticsCalculator = analyticsCalculator,
+            initialYearMonth = 202612
+        )
+
+        assertEquals(listOf(AnalyticsLens.MES, AnalyticsLens.ANO, AnalyticsLens.VIAGENS), AnalyticsLens.entries.toList())
+        assertEquals(AnalyticsLens.MES, viewModel.uiState.value.activeLens)
+    }
+
+    @Test
+    fun test41_comparison_deltaByCategory_coversEveryParentNotOnlyTopFive() = runTest {
+        val subcategories = listOf(
+            "exp_financial_savings", "exp_food_supermarket", "exp_health_appointments", "exp_housing_rent",
+            "exp_leisure_bars", "exp_shopping_clothing", "exp_transport_fuel", "exp_travel_lodging"
+        )
+        val transactions = subcategories.flatMapIndexed { index, categoryId ->
+            listOf(
+                TransactionEntity(
+                    id = (index * 2 + 1).toLong(), type = "EXPENSE", amountCents = 1_000L, yearMonth = 202611,
+                    epochDay = LocalDate.of(2026, 11, 10).toEpochDay(), categoryId = categoryId,
+                    contextTag = "CASA", merchant = "Base $index", paymentMethod = "CARD", isFixed = false
+                ),
+                TransactionEntity(
+                    id = (index * 2 + 2).toLong(), type = "EXPENSE", amountCents = 2_000L + index * 100L, yearMonth = 202612,
+                    epochDay = LocalDate.of(2026, 12, 10).toEpochDay(), categoryId = categoryId,
+                    contextTag = "CASA", merchant = "Atual $index", paymentMethod = "CARD", isFixed = false
+                )
+            )
+        }
+        transactionDao.insertAll(transactions)
+
+        val viewModel = AnalyticsViewModel(
+            transactionDao = transactionDao,
+            categoryDao = categoryDao,
+            monthlyAnalyticsCalculator = analyticsCalculator,
+            initialYearMonth = 202612
+        )
+
+        val comparison = viewModel.uiState.value.comparison
+        assertNotNull(comparison)
+        assertEquals(5, comparison!!.increases.size)
+        assertEquals(8, comparison.deltaByCategory.size)
+        val travel = comparison.deltaByCategory.getValue("exp_travel")
+        assertEquals(2_700L - 1_000L, travel.deltaCents)
+        assertEquals("170,0%", travel.deltaPercent)
+        assertTrue(comparison.deltaByCategory.values.all { it.deltaCents > 0L })
+    }
+
+    @Test
+    fun test42_yearTrends_followChosenYear_withoutChangingTheMonthComparison() = runTest {
+        transactionDao.insertAll(
+            listOf(
+                TransactionEntity(
+                    id = 1, type = "INCOME", amountCents = 100_000L, yearMonth = 202503,
+                    epochDay = LocalDate.of(2025, 3, 5).toEpochDay(), categoryId = "inc_base_salary",
+                    contextTag = "TRABALHO", merchant = "Empresa", paymentMethod = "TRANSFER", isFixed = true
+                ),
+                TransactionEntity(
+                    id = 2, type = "EXPENSE", amountCents = 25_000L, yearMonth = 202503,
+                    epochDay = LocalDate.of(2025, 3, 10).toEpochDay(), categoryId = "exp_food_supermarket",
+                    contextTag = "CASA", merchant = "Continente", paymentMethod = "CARD", isFixed = false
+                ),
+                TransactionEntity(
+                    id = 3, type = "INCOME", amountCents = 200_000L, yearMonth = 202611,
+                    epochDay = LocalDate.of(2026, 11, 5).toEpochDay(), categoryId = "inc_base_salary",
+                    contextTag = "TRABALHO", merchant = "Empresa", paymentMethod = "TRANSFER", isFixed = true
+                ),
+                TransactionEntity(
+                    id = 4, type = "EXPENSE", amountCents = 50_000L, yearMonth = 202611,
+                    epochDay = LocalDate.of(2026, 11, 10).toEpochDay(), categoryId = "exp_food_supermarket",
+                    contextTag = "CASA", merchant = "Continente", paymentMethod = "CARD", isFixed = false
+                ),
+                TransactionEntity(
+                    id = 5, type = "EXPENSE", amountCents = 30_000L, yearMonth = 202612,
+                    epochDay = LocalDate.of(2026, 12, 10).toEpochDay(), categoryId = "exp_food_supermarket",
+                    contextTag = "CASA", merchant = "Continente", paymentMethod = "CARD", isFixed = false
+                )
+            )
+        )
+
+        val viewModel = AnalyticsViewModel(
+            transactionDao = transactionDao,
+            categoryDao = categoryDao,
+            monthlyAnalyticsCalculator = analyticsCalculator,
+            initialYearMonth = 202612
+        )
+        viewModel.setComparisonBaseline(ComparisonBaseline.MONTHLY_AVERAGE)
+        val monthComparisonBefore = viewModel.uiState.value.comparison
+        assertEquals("75,0%", viewModel.uiState.value.savingsRateTrend!!.points[10].formattedValue)
+
+        viewModel.selectEvolutionCategory("exp_food")
+        viewModel.selectAnnualYear(2025)
+
+        val state = viewModel.uiState.value
+        assertEquals(2025, state.annualAnalysis.selectedYear)
+        assertEquals("75,0%", state.savingsRateTrend!!.points[2].formattedValue)
+        assertEquals("0,0%", state.savingsRateTrend!!.points[10].formattedValue)
+        assertEquals(25_000.0, state.categoryTrend!!.points[2].value, 0.001)
+        assertEquals(0.0, state.categoryTrend!!.points[10].value, 0.001)
+        assertEquals(monthComparisonBefore, state.comparison)
+        assertEquals("300,00 €", state.formattedTotalExpense)
+    }
 }

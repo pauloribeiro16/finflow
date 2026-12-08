@@ -9,6 +9,17 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [2.10.0] — 2026-12-08 (Minor Release)
+### Alterado
+- **Análise em 3 separadores** (Mês, Ano, Viagens) em vez de 8. O Comparar passa a estar embutido no resumo do mês e em cada categoria; Visão Anual e Evolução juntam-se em Ano; Onde, Como e Calendário passam a secções do Mês.
+- **Início** só com o mês corrente: meta, pendentes, últimos 5 movimentos e património numa linha. Saem média diária, maior categoria e ritmo semanal (já estão na Análise).
+- **Modo noturno** com a paleta "tinta e papel" (azul-tinta, texto cor de papel, acentos suaves) e sem gradientes.
+
+### Corrigido
+- Rodar o ecrã com a app desbloqueada já não pede a impressão digital (a passagem é única e expira em 5 s; sair da app continua a bloquear).
+- Em Ano, a evolução de categoria e a taxa de poupança seguiam o ano do mês global em vez do ano escolhido.
+- Removidos os botões sem ação "Exportar PDF" e "Novo limite".
+
 ## [2.9.0] — 2026-12-08 (Minor Release)
 ### Adicionado
 - **Viagens** (Análise → Viagens): agrupa à mão os gastos de cada viagem, mesmo espalhados por vários meses. Mostra total líquido de reembolsos, gasto por dia, orçamento, onde gastaste mais (categorias e subcategorias), dia a dia, antes e durante, maiores despesas e comparação entre viagens.

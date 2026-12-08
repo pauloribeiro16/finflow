@@ -72,3 +72,9 @@ Nova tabela `trips` + `transactions.tripId` (migração 8→9, `9.json`), `TripS
 Gotcha: o restauro de backup passou a preencher `tripId` em movimentos duplicados ainda sem viagem — é assim que se ligam gastos existentes a viagens a partir de um ficheiro, sem duplicar.
 Gotcha (adb no telemóvel): o teclado do OnePlus fica aberto depois de pesquisar e um toque "no movimento" cai numa tecla; fechar com BACK e confirmar `mWindowVisible=false` antes de tocar. O ecrã da app tem FLAG_SECURE (screenshots pretos) — ler com `uiautomator dump`.
 Fonte: `contracts/CONTRACT-phase-17.md`.
+
+## 2026-12-08 — Análise em Mês / Ano / Viagens (fase 18) e rotação sem bloqueio
+A Análise tinha 8 separadores com blocos repetidos (12 meses e média mensal em Visão Anual e Evolução; categorias em No Quê, Visão Anual e no Início; comparação no Comparar e no Início). Ficou Mês (resumo com base de comparação + categorias com variação + secções), Ano (Anual + tendências) e Viagens. `MonthComparisonUi.deltaByCategory` dá a variação de todas as categorias (as listas `increases`/`decreases` só têm 5).
+Gotcha: `selectAnnualYear` chamava `observeYearTransactions(ano)`, que trocava `cachedYearTransactions` e estragava a média mensal do mês global quando os anos diferiam; agora o Ano usa `cachedAllTransactions` (`buildMonthlyBars`).
+Gotcha: rodar o ecrã recria a `MainActivity`, e o `onCreate` bloqueava sempre. Agora `onPause` com `isChangingConfigurations` marca uma passagem única (`SessionBackgroundClock.onUnlockedConfigurationChange`, janela de 5 s) consumida no `onCreate`; morte do processo continua a bloquear. O modelo `formal/tla/SessionLockAuth.tla` não cobre a rotação.
+Fonte: `contracts/CONTRACT-phase-18.md`.

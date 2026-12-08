@@ -286,8 +286,8 @@ internal fun TripCard(title: String? = null, content: @Composable () -> Unit) {
 internal fun tripColor(index: Int): Color = TRIP_PALETTE[index % TRIP_PALETTE.size]
 
 private val TRIP_PALETTE = listOf(
-    Color(0xFF4C8DFF), Color(0xFF2BC48A), Color(0xFFFFB547), Color(0xFFFF6B6B),
-    Color(0xFFB57BFF), Color(0xFF3CC8E0), Color(0xFFFF8FB1), Color(0xFF9AD14B)
+    Color(0xFF8FB0D3), Color(0xFFD8B871), Color(0xFF9DC59A), Color(0xFFE2988A),
+    Color(0xFFC996A9), Color(0xFF86BFB3), Color(0xFFB4A6D4), Color(0xFFC9B48F)
 )
 
 @Composable

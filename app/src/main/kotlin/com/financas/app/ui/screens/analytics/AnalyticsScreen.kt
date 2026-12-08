@@ -158,7 +158,7 @@ fun AnalyticsScreen(
             }
         }
 
-        // Sub-Navigation Tabs: No Quê | Onde | Como | Evolução | Comparar | Calendário
+        // Separadores: Mês | Ano | Viagens
         val coroutineScope = rememberCoroutineScope()
         val lensPagerState = rememberPagerState(
             initialPage = AnalyticsLens.entries.indexOf(uiState.activeLens).coerceAtLeast(0),
@@ -206,48 +206,26 @@ fun AnalyticsScreen(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 when (AnalyticsLens.entries[page]) {
-                    AnalyticsLens.ANUAL -> {
-                        AnualView(
+                    AnalyticsLens.MES -> {
+                        MonthView(
                             uiState = uiState,
-                            onSelectYear = { viewModel.selectAnnualYear(it) },
+                            onSelectParentCategory = { viewModel.selectParentCategory(it) },
+                            onSelectBaseline = { viewModel.setComparisonBaseline(it) },
+                            onSelectDay = { viewModel.selectCalendarDay(it) }
+                        )
+                    }
+                    AnalyticsLens.ANO -> {
+                        YearView(
+                            uiState = uiState,
                             onSelectMonth = { ym -> viewModel.selectAnnualMonth(ym) },
                             onOpenMonthInDetail = { ym ->
                                 onGlobalMonthChanged(ym)
-                                viewModel.setActiveLens(AnalyticsLens.NO_QUE)
+                                viewModel.setActiveLens(AnalyticsLens.MES)
                             },
                             onSelectCategory = { viewModel.selectAnnualCategory(it) },
-                            onSelectSubcategory = { viewModel.selectAnnualSubcategory(it) }
-                        )
-                    }
-                    AnalyticsLens.NO_QUE -> {
-                        NoQueView(
-                            uiState = uiState,
-                            onSelectParentCategory = { viewModel.selectParentCategory(it) }
-                        )
-                    }
-                    AnalyticsLens.ONDE -> {
-                        OndeView(uiState = uiState)
-                    }
-                    AnalyticsLens.COMO -> {
-                        ComoView(uiState = uiState)
-                    }
-                    AnalyticsLens.EVOLUCAO -> {
-                        EvolucaoView(
-                            uiState = uiState,
-                            onSelectMonth = { viewModel.selectEvolutionMonth(it) },
-                            onSelectEvolutionCategory = { viewModel.selectEvolutionCategory(it) }
-                        )
-                    }
-                    AnalyticsLens.COMPARAR -> {
-                        CompararView(
-                            uiState = uiState,
-                            onSelectBaseline = { viewModel.setComparisonBaseline(it) }
-                        )
-                    }
-                    AnalyticsLens.CALENDARIO -> {
-                        CalendarioView(
-                            uiState = uiState,
-                            onSelectDay = { viewModel.selectCalendarDay(it) }
+                            onSelectSubcategory = { viewModel.selectAnnualSubcategory(it) },
+                            onSelectTrendMonth = { viewModel.selectEvolutionMonth(it) },
+                            onSelectTrendCategory = { viewModel.selectEvolutionCategory(it) }
                         )
                     }
                     AnalyticsLens.VIAGENS -> tripsContent()

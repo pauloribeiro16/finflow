@@ -128,7 +128,7 @@ fun FinflowStartupSplash(
         modifier = modifier
             .fillMaxSize()
             .alpha(backdropAlpha.value)
-            .background(Color(0xFF090D16))
+            .background(Color(0xFF0F1318))
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
@@ -144,7 +144,7 @@ fun FinflowStartupSplash(
 
             if (shockwave2Alpha.value > 0f) {
                 drawCircle(
-                    color = Color(0xFF10B981).copy(alpha = shockwave2Alpha.value * 0.50f),
+                    color = Color(0xFF9DC59A).copy(alpha = shockwave2Alpha.value * 0.50f),
                     radius = baseRadius * shockwave2Scale.value,
                     center = center,
                     style = Stroke(width = 3.dp.toPx())
@@ -153,7 +153,7 @@ fun FinflowStartupSplash(
 
             if (shockwave1Alpha.value > 0f) {
                 drawCircle(
-                    color = Color(0xFF38BDF8).copy(alpha = shockwave1Alpha.value * 0.70f),
+                    color = Color(0xFF8FB0D3).copy(alpha = shockwave1Alpha.value * 0.70f),
                     radius = baseRadius * shockwave1Scale.value,
                     center = center,
                     style = Stroke(width = 4.dp.toPx())
@@ -169,13 +169,7 @@ fun FinflowStartupSplash(
                 .alpha(orbAlpha.value)
                 .clip(CircleShape)
                 .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF1E293B),
-                            Color(0xFF0F172A),
-                            Color(0xFF07090E)
-                        )
-                    )
+                    Color(0xFF171C23)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -189,7 +183,7 @@ fun FinflowStartupSplash(
                         Brush.radialGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color(0xFF38BDF8).copy(alpha = 0.40f)
+                                Color(0xFF8FB0D3).copy(alpha = 0.22f)
                             )
                         )
                     )
@@ -218,7 +212,7 @@ fun FinflowStartupSplash(
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp,
-                color = Color.White
+                color = Color(0xFFE8E3D9)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -226,7 +220,7 @@ fun FinflowStartupSplash(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = 1.sp,
-                color = Color(0xFF94A3B8)
+                color = Color(0xFFA3A9B0)
             )
         }
     }

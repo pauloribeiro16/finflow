@@ -70,7 +70,9 @@ class MainActivity : ComponentActivity() {
         val appContainer = (application as FinancasApplication).container
         val biometricGate = appContainer.biometricLockGate
         val userProfileStore = appContainer.userProfileStore
-        sessionLocked.value = biometricGate.isBiometricsEnabled()
+        val resumedFromRotation = appContainer.sessionBackgroundClock
+            .consumeUnlockedConfigurationChange(SystemClock.elapsedRealtime())
+        sessionLocked.value = biometricGate.isBiometricsEnabled() && !resumedFromRotation
 
         setContent {
             val themeMode by userProfileStore.themeModeFlow.collectAsState()
@@ -141,7 +143,12 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         if (sessionLocked.value == false) {
             val app = application as FinancasApplication
-            app.container.sessionBackgroundClock.onActivityPaused(SystemClock.elapsedRealtime())
+            val clock = app.container.sessionBackgroundClock
+            if (isChangingConfigurations) {
+                clock.onUnlockedConfigurationChange(SystemClock.elapsedRealtime())
+            } else {
+                clock.onActivityPaused(SystemClock.elapsedRealtime())
+            }
         }
     }
 

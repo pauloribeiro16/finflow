@@ -348,4 +348,30 @@ class SecurityFormalPropertiesTest {
         clock.onActivityPaused(10_000L + SessionLockPolicy.EXTERNAL_FLOW_ARM_WINDOW_MS + 1L)
         assertFalse("Expired external flow arm must not grant grace", clock.consumePausedForExternalFlow())
     }
+
+    @Test
+    fun sessionBackgroundClock_rotationWhileUnlockedKeepsSessionOnceAndOnlyBriefly() {
+        val clock = SessionBackgroundClock()
+        assertFalse("No rotation recorded must not skip the lock", clock.consumeUnlockedConfigurationChange(1_000L))
+
+        clock.onUnlockedConfigurationChange(1_000L)
+        assertTrue(clock.consumeUnlockedConfigurationChange(1_000L + SessionLockPolicy.CONFIG_CHANGE_WINDOW_MS))
+        assertFalse("Rotation pass must be single-use", clock.consumeUnlockedConfigurationChange(1_100L))
+
+        clock.onUnlockedConfigurationChange(10_000L)
+        assertFalse(
+            "A stale rotation must not skip the lock",
+            clock.consumeUnlockedConfigurationChange(10_000L + SessionLockPolicy.CONFIG_CHANGE_WINDOW_MS + 1L)
+        )
+
+        clock.onUnlockedConfigurationChange(20_000L)
+        assertFalse("A clock going backwards must not skip the lock", clock.consumeUnlockedConfigurationChange(19_000L))
+    }
+
+    @Test
+    fun sessionBackgroundClock_rotationDoesNotCountAsBackgrounding() {
+        val clock = SessionBackgroundClock()
+        clock.onUnlockedConfigurationChange(5_000L)
+        assertEquals(0L, clock.lastBackgroundAtMs)
+    }
 }

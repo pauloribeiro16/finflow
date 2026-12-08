@@ -59,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -488,7 +487,9 @@ private fun FinflowFixedHeader(
                     )
                 }
                 NavTab.ANALYTICS -> {
-                    if (analyticsUiState.activeLens == AnalyticsLens.ANUAL) {
+                    if (analyticsUiState.activeLens == AnalyticsLens.VIAGENS) {
+                        Spacer(modifier = Modifier.size(1.dp))
+                    } else if (analyticsUiState.activeLens == AnalyticsLens.ANO) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -746,14 +747,10 @@ private fun FinflowCenterActionItem(
                     scaleY = buttonScale
                 }
                 .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(FinflowPrimary, AccentBlue)
-                    )
-                )
+                .background(AccentBlue)
                 .border(
-                    width = 2.dp,
-                    color = Color.White.copy(alpha = 0.35f),
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = 0.12f),
                     shape = CircleShape
                 )
                 .clickable {

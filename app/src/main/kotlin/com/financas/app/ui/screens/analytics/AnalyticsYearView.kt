@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,16 +61,17 @@ import com.financas.app.ui.theme.AccentCoral
 import com.financas.app.ui.theme.AccentEmerald
 
 // -----------------------------------------------------------------------------
-// VISTA ANUAL: Visão Anual Completa (2024, 2025, 2026) com Movimentos Discriminados
+// Ano: totais, 12 meses, categorias do ano e tendências
 // -----------------------------------------------------------------------------
 @Composable
-internal fun AnualView(
+internal fun YearView(
     uiState: AnalyticsUiState,
-    onSelectYear: (Int) -> Unit,
     onSelectMonth: (Int) -> Unit,
     onOpenMonthInDetail: (Int) -> Unit,
     onSelectCategory: (String?) -> Unit,
-    onSelectSubcategory: (String?) -> Unit
+    onSelectSubcategory: (String?) -> Unit,
+    onSelectTrendMonth: (Int) -> Unit,
+    onSelectTrendCategory: (String?) -> Unit
 ) {
     val scrollState = rememberScrollState()
     val annual = uiState.annualAnalysis
@@ -82,38 +84,6 @@ internal fun AnualView(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Year Selector Chips
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            annual.availableYears.forEach { year ->
-                val isSelected = year == annual.selectedYear
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) FinflowPrimary else FinflowSurface)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSelected) FinflowPrimary else FinflowBorderSubtle,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable { onSelectYear(year) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        text = "$year",
-                        fontSize = 14.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) Color.White else FinflowTextSecondary
-                    )
-                }
-            }
-        }
-
         // 2. Hero Card: Totais Anuais (Finflow style)
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -344,7 +314,7 @@ internal fun AnualView(
                                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
                             ) {
                                 Text(
-                                    text = tr("Inspecionar Mês Completo no 'No Quê' ➔", "Inspect the Full Month in 'What' ➔"),
+                                    text = tr("Ver este mês em detalhe", "Open this month"),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White
@@ -568,5 +538,13 @@ internal fun AnualView(
                 }
             }
         }
+
+        YearTrendsSection(
+            uiState = uiState,
+            onSelectMonth = onSelectTrendMonth,
+            onSelectEvolutionCategory = onSelectTrendCategory
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }

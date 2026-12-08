@@ -676,14 +676,14 @@ fun InvestmentAssetCard(
                             if (com.financas.app.domain.usecase.XtbTickerMapper.isLeveragedInstrument(asset.name, asset.ticker ?: "")) {
                                 Text(text = "•", fontSize = 11.sp, color = FinflowTextMuted)
                                 Surface(
-                                    color = Color(0xFFFF9800).copy(alpha = 0.18f),
+                                    color = com.financas.app.ui.theme.FinflowAmber.copy(alpha = 0.16f),
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = tr("⚡ Alavancado", "⚡ Leveraged"),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFFFB74D),
+                                        color = com.financas.app.ui.theme.FinflowAmber,
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                                     )
                                 }

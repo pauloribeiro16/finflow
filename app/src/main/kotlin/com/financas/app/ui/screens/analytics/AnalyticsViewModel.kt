@@ -50,25 +50,15 @@ enum class DisplayMode {
     INCOME_PERCENTAGE
 }
 
-enum class AnalyticsLens(val label: String) {
-    ANUAL("Visão Anual"),
-    NO_QUE("No Quê"),
-    ONDE("Onde"),
-    COMO("Como"),
-    EVOLUCAO("Evolução"),
-    COMPARAR("Comparar"),
-    CALENDARIO("Calendário"),
-    VIAGENS("Viagens");
+enum class AnalyticsLens {
+    MES,
+    ANO,
+    VIAGENS;
 
     fun localizedLabel(strings: com.financas.app.ui.i18n.AppStrings): String = when (this) {
-        ANUAL -> strings.lensAnnual
-        NO_QUE -> strings.lensCategory
-        ONDE -> strings.lensContext
-        COMO -> strings.lensPayment
-        EVOLUCAO -> strings.lensEvolution
-        COMPARAR -> strings.lensCompare
-        CALENDARIO -> strings.lensCalendar
-        VIAGENS -> com.financas.app.core.i18n.tr("Viagens", "Trips")
+        MES -> strings.lensMonth
+        ANO -> strings.lensYear
+        VIAGENS -> strings.lensTrips
     }
 }
 
@@ -239,7 +229,8 @@ data class CategoryDeltaUi(
     val current: String,
     val baseline: String,
     val delta: String,
-    val deltaPercent: String?
+    val deltaPercent: String?,
+    val deltaCents: Long = 0L
 )
 
 data class MonthComparisonUi(
@@ -260,7 +251,8 @@ data class MonthComparisonUi(
     val savingsDeltaPercent: String?,
     val savingsDeltaPositive: Boolean,
     val increases: List<CategoryDeltaUi>,
-    val decreases: List<CategoryDeltaUi>
+    val decreases: List<CategoryDeltaUi>,
+    val deltaByCategory: Map<String, CategoryDeltaUi> = emptyMap()
 )
 
 data class CategoryTrendUi(
@@ -322,7 +314,7 @@ data class AnalyticsUiState(
     val selectedYearMonth: Int,
     val monthTitle: String = "",
     val displayMode: DisplayMode = DisplayMode.EURO,
-    val activeLens: AnalyticsLens = AnalyticsLens.NO_QUE,
+    val activeLens: AnalyticsLens = AnalyticsLens.MES,
     val selectedParentCategoryId: String? = null,
     val selectedEvolutionMonth: Int? = null,
     val totalIncomeCents: Long = 0L,
@@ -562,7 +554,6 @@ class AnalyticsViewModel(
                 )
             )
         }
-        observeYearTransactions(year)
         recalculateAll()
     }
 
@@ -711,24 +702,12 @@ class AnalyticsViewModel(
         val currentYear = selectedYm / 100
         val monthLabels = listOf("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
 
-        val rawEvolutionData = (1..12).map { monthIndex ->
-            val ym = currentYear * 100 + monthIndex
-            val monthTxs = cachedYearTransactions.filter { it.yearMonth == ym }
-            val mIncome = monthTxs.filter { it.type.equals("INCOME", ignoreCase = true) }.sumOf { it.amountCents }
-            val mExpense = monthTxs.filter { it.type.equals("EXPENSE", ignoreCase = true) }.sumOf { it.amountCents }
-            val mSavings = mIncome - mExpense
-            val mSavingsRate = MonthlyAnalyticsCalculator.calculateSavingsRate(mSavings, mIncome)
-            val hasActivity = mIncome > 0L || mExpense > 0L
-
-            MonthlyBarCalculated(
-                yearMonth = ym,
-                label = monthLabels[monthIndex - 1],
-                incomeCents = mIncome,
-                expenseCents = mExpense,
-                netSavingsCents = mSavings,
-                savingsRatePercent = mSavingsRate,
-                hasActivity = hasActivity
-            )
+        val rawEvolutionData = buildMonthlyBars(currentYear, cachedYearTransactions, monthLabels)
+        val trendYear = _uiState.value.annualAnalysis.selectedYear
+        val trendYearData = if (trendYear == currentYear) {
+            rawEvolutionData
+        } else {
+            buildMonthlyBars(trendYear, cachedAllTransactions, monthLabels)
         }
 
         // Active months average (no dilution by future zero-months)
@@ -1043,9 +1022,9 @@ class AnalyticsViewModel(
             )
         }
 
-        val incomeByMonth = rawEvolutionData.associateBy { it.yearMonth }
+        val incomeByMonth = trendYearData.associateBy { it.yearMonth }
         val categoryTrend = evolutionCategorySelection?.let { selection ->
-            val trend = trendCalculator.calculateCategoryTrend(selection, currentYear, cachedAllTransactions, categories)
+            val trend = trendCalculator.calculateCategoryTrend(selection, trendYear, cachedAllTransactions, categories)
             val trendPoints = trend.points.map { point ->
                 val monthIncome = incomeByMonth[point.yearMonth]?.incomeCents ?: 0L
                 LinePoint(
@@ -1054,7 +1033,7 @@ class AnalyticsViewModel(
                     formattedValue = formatValue(point.expenseCents, monthIncome, displayMode)
                 )
             }
-            val trendSelectedIdx = if (selectedEvoYm / 100 == currentYear) (selectedEvoYm % 100) - 1 else null
+            val trendSelectedIdx = if (selectedEvoYm / 100 == trendYear) (selectedEvoYm % 100) - 1 else null
             CategoryTrendUi(
                 categoryName = trend.categoryName,
                 colorHex = trend.colorHex,
@@ -1076,7 +1055,7 @@ class AnalyticsViewModel(
         }
 
         // 8. Savings rate trend (12 months + average over active months)
-        val savingsRatePoints = rawEvolutionData.map { item ->
+        val savingsRatePoints = trendYearData.map { item ->
             SavingsRatePoint(
                 yearMonth = item.yearMonth,
                 savingsRatePercent = item.savingsRatePercent,
@@ -1098,7 +1077,7 @@ class AnalyticsViewModel(
 
         // 9. Multi-year aggregates (year vs year)
         val yearAggregates = trendCalculator.calculateYearAggregates(cachedAllTransactions, categories)
-        val yearPalette = listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFFF59E0B), Color(0xFF10B981))
+        val yearPalette = listOf(Color(0xFF8FB0D3), Color(0xFFD8B871), Color(0xFFC996A9), Color(0xFF9DC59A))
         val yearComparison = yearAggregates.mapIndexed { index, aggregate ->
             YearlyBarData(
                 year = aggregate.year,
@@ -1452,7 +1431,10 @@ class AnalyticsViewModel(
             decreases = comparison.categoryDeltas
                 .filter { it.deltaCents < 0L }
                 .take(5)
-                .map { formatCategoryDelta(it, currentIncomeCents, baselineIncomeCents, displayMode) }
+                .map { formatCategoryDelta(it, currentIncomeCents, baselineIncomeCents, displayMode) },
+            deltaByCategory = comparison.categoryDeltas.associate {
+                it.categoryId to formatCategoryDelta(it, currentIncomeCents, baselineIncomeCents, displayMode)
+            }
         )
     }
 
@@ -1469,7 +1451,8 @@ class AnalyticsViewModel(
             current = formatValue(delta.currentCents, currentIncomeCents, displayMode),
             baseline = formatValue(delta.baselineCents, baselineIncomeCents, displayMode),
             delta = formatDeltaCents(delta.deltaCents),
-            deltaPercent = delta.deltaPercent?.let { MoneyCents.formatPercent(it) }
+            deltaPercent = delta.deltaPercent?.let { MoneyCents.formatPercent(it) },
+            deltaCents = delta.deltaCents
         )
     }
 
@@ -1480,6 +1463,30 @@ class AnalyticsViewModel(
             cents > 0L -> "+${MoneyCents.formatCents(cents, false)}"
             cents == 0L -> MoneyCents.formatCents(0L, false)
             else -> MoneyCents.formatCents(cents, false)
+        }
+    }
+
+    private fun buildMonthlyBars(
+        year: Int,
+        transactions: List<TransactionEntity>,
+        monthLabels: List<String>
+    ): List<MonthlyBarCalculated> {
+        val byMonth = transactions.filter { it.yearMonth / 100 == year }.groupBy { it.yearMonth }
+        return (1..12).map { monthIndex ->
+            val ym = year * 100 + monthIndex
+            val monthTxs = byMonth[ym].orEmpty()
+            val mIncome = monthTxs.filter { it.type.equals("INCOME", ignoreCase = true) }.sumOf { it.amountCents }
+            val mExpense = monthTxs.filter { it.type.equals("EXPENSE", ignoreCase = true) }.sumOf { it.amountCents }
+            val mSavings = mIncome - mExpense
+            MonthlyBarCalculated(
+                yearMonth = ym,
+                label = monthLabels[monthIndex - 1],
+                incomeCents = mIncome,
+                expenseCents = mExpense,
+                netSavingsCents = mSavings,
+                savingsRatePercent = MonthlyAnalyticsCalculator.calculateSavingsRate(mSavings, mIncome),
+                hasActivity = mIncome > 0L || mExpense > 0L
+            )
         }
     }
 

@@ -4,6 +4,7 @@ object SessionLockPolicy {
     const val BACKGROUND_LOCK_TIMEOUT_MS = 30_000L
     const val EXTERNAL_FLOW_GRACE_MS = 120_000L
     const val EXTERNAL_FLOW_ARM_WINDOW_MS = 10_000L
+    const val CONFIG_CHANGE_WINDOW_MS = 5_000L
     val ALLOWED_TIMEOUTS_MS = listOf(0L, 30_000L, 60_000L, 300_000L)
 
     fun normalizeTimeout(timeoutMs: Long): Long =
@@ -40,6 +41,19 @@ class SessionBackgroundClock {
         externalFlowArmedAtMs = 0L
         pausedForExternalFlow = armedAt > 0L && (nowMs - armedAt) in 0L..SessionLockPolicy.EXTERNAL_FLOW_ARM_WINDOW_MS
         lastBackgroundAtMs = nowMs
+    }
+
+    @Volatile
+    private var unlockedConfigChangeAtMs: Long = 0L
+
+    fun onUnlockedConfigurationChange(nowMs: Long) {
+        unlockedConfigChangeAtMs = nowMs
+    }
+
+    fun consumeUnlockedConfigurationChange(nowMs: Long): Boolean {
+        val at = unlockedConfigChangeAtMs
+        unlockedConfigChangeAtMs = 0L
+        return at > 0L && (nowMs - at) in 0L..SessionLockPolicy.CONFIG_CHANGE_WINDOW_MS
     }
 
     fun consumePausedForExternalFlow(): Boolean {

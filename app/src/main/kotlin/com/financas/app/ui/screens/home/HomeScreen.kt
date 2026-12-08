@@ -127,8 +127,6 @@ fun HomeScreen(
     val isEnglish = language == AppLanguage.EN
     var pendingDelete by remember { mutableStateOf<TransactionEntity?>(null) }
     var showPendingSheet by remember { mutableStateOf(false) }
-    var selectedFilter by remember { mutableStateOf(if (isEnglish) "All" else "Todas") }
-    var showAllTransactions by remember { mutableStateOf(false) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -435,552 +433,107 @@ fun HomeScreen(
             }
         }
 
-        // Card: PATRIMÓNIO APLICADO (Investimentos, PPRs, ETFs)
+        // Património numa linha
         val portfolio = uiState.portfolioSummary
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onNavigateToInvestments() },
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = FinflowSurface)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = tr("Património", "Wealth"),
+                        fontSize = 12.sp,
+                        color = FinflowTextSecondary
+                    )
+                    Text(
+                        text = MoneyCents(portfolio.totalCurrentValueCents).formatPt(isPrivacyMode),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = FinflowTextPrimary
+                    )
+                }
+                if (portfolio.totalAssetsCount > 0) {
+                    val isProfitPositive = portfolio.totalProfitLossCents >= 0
+                    val sign = if (isProfitPositive) "+" else ""
+                    Text(
+                        text = if (isPrivacyMode) MoneyCents.MASKED_STRING else "$sign${MoneyCents(portfolio.totalProfitLossCents).formatPt(false)} ($sign${MoneyCents.formatPercent(portfolio.totalProfitLossPercentage)})",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (isProfitPositive) FinflowSecondary else FinflowCoral
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = tr("Ver património", "View wealth"),
+                    tint = FinflowTextMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
+        // Últimos movimentos do mês
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = FinflowSurface)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(FinflowPrimaryLight),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = "🏛️", fontSize = 16.sp)
-                        }
-                        Column {
-                            Text(
-                                text = tr("PATRIMÓNIO APLICADO", "INVESTED WEALTH"),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowTextMuted,
-                                letterSpacing = 0.5.sp
-                            )
-                            Text(
-                                text = if (portfolio.totalAssetsCount > 0)
-                                    tr("${portfolio.totalAssetsCount} aplicações ativas (PPR, ETFs...)", "${portfolio.totalAssetsCount} active holdings (PPR, ETFs...)")
-                                else tr("PPRs, Depósitos a Prazo, ETFs", "PPRs, Term Deposits, ETFs"),
-                                fontSize = 11.sp,
-                                color = FinflowTextSecondary
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = tr("Ver Carteira", "View Portfolio"),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowPrimary
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            tint = FinflowPrimary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Column {
-                        Text(
-                            text = MoneyCents(portfolio.totalCurrentValueCents).formatPt(isPrivacyMode),
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowTextPrimary
-                        )
-                        Text(
-                            text = tr("investido: ${MoneyCents(portfolio.totalInvestedCents).formatPt(isPrivacyMode)}", "invested: ${MoneyCents(portfolio.totalInvestedCents).formatPt(isPrivacyMode)}"),
-                            fontSize = 11.sp,
-                            color = FinflowTextMuted
-                        )
-                    }
-
-                    if (portfolio.totalAssetsCount > 0) {
-                        val isProfitPositive = portfolio.totalProfitLossCents >= 0
-                        val profitColor = if (isProfitPositive) FinflowSecondary else FinflowCoral
-                        val profitBg = if (isProfitPositive) FinflowSecondaryLight else FinflowCoralLight
-                        val sign = if (isProfitPositive) "+" else ""
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(profitBg)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = if (isPrivacyMode) MoneyCents.MASKED_STRING else "$sign${MoneyCents(portfolio.totalProfitLossCents).formatPt(false)} ($sign${MoneyCents.formatPercent(portfolio.totalProfitLossPercentage)})",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = profitColor
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Grid 2 Cards: Média Diária & Maior Categoria
-        val selectedYm = java.time.YearMonth.of(uiState.selectedYearMonth / 100, uiState.selectedYearMonth % 100)
-        val daysElapsed = (if (selectedYm == java.time.YearMonth.now()) LocalDate.now().dayOfMonth else selectedYm.lengthOfMonth()).coerceAtLeast(1)
-        val dailyAverageCents = summary.totalExpenseCents / daysElapsed
-        val topCategory = summary.categoryShares.firstOrNull()
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Card 1: Média Diária
-            Card(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = tr("Média Diária", "Daily Average"),
-                            fontSize = 12.sp,
-                            color = FinflowTextSecondary
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(FinflowPrimaryLight),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Speed,
-                                contentDescription = null,
-                                tint = FinflowPrimary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = MoneyCents(dailyAverageCents).formatPt(isPrivacyMode),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-
-                    Text(
-                        text = tr("✓ Ritmo sustentável", "✓ Sustainable pace"),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = FinflowSecondary
-                    )
-                }
-            }
-
-            // Card 2: Maior Categoria
-            Card(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = tr("Maior Categoria", "Top Category"),
-                            fontSize = 12.sp,
-                            color = FinflowTextSecondary
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(FinflowAmberLight),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Restaurant,
-                                contentDescription = null,
-                                tint = FinflowAmber,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = MoneyCents(topCategory?.amountCents ?: 0L).formatPt(isPrivacyMode),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-
-                    Text(
-                        text = topCategory?.let { "${it.categoryName} (${MoneyCents.formatPercent(it.percentageOfExpense, 0)})" }
-                            ?: "Sem despesas",
-                        fontSize = 11.sp,
-                        color = FinflowTextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-
-        // Section: Ritmo Semanal (4 Semanas)
-        val allMonthExpenses = if (uiState.allMonthTransactions.isNotEmpty()) uiState.allMonthTransactions else uiState.recentTransactions
-        val monthExpenses = allMonthExpenses.filter { it.type.equals("EXPENSE", ignoreCase = true) }
-        val week1Expenses = monthExpenses.filter { LocalDate.ofEpochDay(it.epochDay).dayOfMonth in 1..7 }.sumOf { it.amountCents }
-        val week2Expenses = monthExpenses.filter { LocalDate.ofEpochDay(it.epochDay).dayOfMonth in 8..14 }.sumOf { it.amountCents }
-        val week3Expenses = monthExpenses.filter { LocalDate.ofEpochDay(it.epochDay).dayOfMonth in 15..21 }.sumOf { it.amountCents }
-        val week4Expenses = monthExpenses.filter { LocalDate.ofEpochDay(it.epochDay).dayOfMonth >= 22 }.sumOf { it.amountCents }
-
-        val weekAmounts = listOf(week1Expenses, week2Expenses, week3Expenses, week4Expenses)
-        val maxWeekAmount = (weekAmounts.maxOrNull() ?: 1L).coerceAtLeast(1L)
-        val totalWeekExpenses = weekAmounts.sum()
-        val avgWeekExpense = if (totalWeekExpenses > 0L) totalWeekExpenses / 4L else 0L
-
-        val now = LocalDate.now()
-        val currentYm = now.year * 100 + now.monthValue
-        val isViewingCurrentMonth = uiState.selectedYearMonth == currentYm
-        val currentWeekIdx = if (isViewingCurrentMonth) ((now.dayOfMonth - 1) / 7).coerceIn(0, 3) else -1
-
-        val weekDateRanges = listOf("1-7", "8-14", "15-21", "22+")
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = tr("Ritmo Semanal", "Weekly Pace"),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowTextPrimary
-                        )
-                        Text(
-                            text = tr("Distribuição de gastos por semana", "Spending by week"),
-                            fontSize = 12.sp,
-                            color = FinflowTextSecondary
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(FinflowPrimaryLight)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = if (isPrivacyMode) tr("Média: ${MoneyCents.MASKED_STRING}/sem", "Average: ${MoneyCents.MASKED_STRING}/wk") else tr("Média: ${MoneyCents.formatCents(avgWeekExpense, false)}/sem", "Average: ${MoneyCents.formatCents(avgWeekExpense, false)}/wk"),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowPrimary
-                        )
-                    }
-                }
-
-                // 4 Vertical Bars
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(118.dp),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    weekAmounts.forEachIndexed { index, amountCents ->
-                        val barHeightFrac = if (maxWeekAmount > 0L && amountCents > 0L) {
-                            (amountCents.toFloat() / maxWeekAmount.toFloat()).coerceIn(0.12f, 1f)
-                        } else {
-                            0.04f
-                        }
-                        val isHighest = amountCents == maxWeekAmount && amountCents > 0L
-                        val isCurrentWeek = index == currentWeekIdx
-
-                        val barColor = when {
-                            isCurrentWeek -> FinflowPrimary
-                            isHighest -> FinflowSecondary
-                            amountCents > 0L -> FinflowSurfaceContainer
-                            else -> FinflowSurfaceContainerLow
-                        }
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Bottom
-                        ) {
-                            Text(
-                                text = if (isPrivacyMode) MoneyCents.MASKED_STRING else "${amountCents / 100} €",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (isHighest || isCurrentWeek) FinflowTextPrimary else FinflowTextMuted
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .width(36.dp)
-                                    .height((64 * barHeightFrac).dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(barColor)
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = tr("Sem ${index + 1}", "Wk ${index + 1}"),
-                                fontSize = 11.sp,
-                                fontWeight = if (isCurrentWeek) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isCurrentWeek) FinflowTextPrimary else FinflowTextSecondary
-                            )
-                            Text(
-                                text = weekDateRanges[index],
-                                fontSize = 9.sp,
-                                color = FinflowTextMuted
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Section: Transações Recentes
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tr("Movimentos (${uiState.monthTitle})", "Transactions (${uiState.monthTitle})"),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .clickable(onClick = { onNavigateToTransactions(uiState.selectedYearMonth) })
-                            .padding(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = tr("Ver todas", "View all"),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = FinflowPrimary
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            tint = FinflowPrimary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-
-                // Filter Pills
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf("Todas", "Hoje", "Ontem", "Filtro").forEach { filter ->
-                        val isSel = selectedFilter == filter
-                        val pillBgColor by animateColorAsState(
-                            targetValue = if (isSel) FinflowPrimary else FinflowSurfaceContainerLow,
-                            animationSpec = tween(200),
-                            label = "homePillBgColor"
-                        )
-                        val pillTextColor by animateColorAsState(
-                            targetValue = if (isSel) Color.White else FinflowTextSecondary,
-                            animationSpec = tween(180),
-                            label = "homePillTextColor"
-                        )
-                        val pillScale by animateFloatAsState(
-                            targetValue = if (isSel) 1.03f else 1.0f,
-                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                            label = "homePillScale"
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .graphicsLayer {
-                                    scaleX = pillScale
-                                    scaleY = pillScale
-                                }
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(pillBgColor)
-                                .clickable { selectedFilter = filter }
-                                .padding(horizontal = 14.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = when (filter) {
-                                    "Todas" -> tr("Todas", "All")
-                                    "Hoje" -> tr("Hoje", "Today")
-                                    "Ontem" -> tr("Ontem", "Yesterday")
-                                    else -> tr("Filtro", "Filter")
-                                },
-                                fontSize = 12.sp,
-                                fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                color = pillTextColor
-                            )
-                        }
-                    }
-                }
-
-                // Transactions List
                 val allTxs = if (uiState.allMonthTransactions.isNotEmpty()) uiState.allMonthTransactions else uiState.recentTransactions
-                val todayEpoch = LocalDate.now().toEpochDay()
-                val yesterdayEpoch = LocalDate.now().minusDays(1).toEpochDay()
-                val filteredByPill = when (selectedFilter) {
-                    "Hoje" -> allTxs.filter { it.epochDay == todayEpoch }
-                    "Ontem" -> allTxs.filter { it.epochDay == yesterdayEpoch }
-                    else -> allTxs
-                }
-
-                AnimatedContent(
-                    targetState = Pair(selectedFilter, showAllTransactions),
-                    transitionSpec = {
-                        fadeIn(tween(180)) togetherWith fadeOut(tween(130))
-                    },
-                    label = "HomeTransactionsListTransition"
-                ) { (filterState, showAllState) ->
-                    val stateTxs = when (filterState) {
-                        "Hoje" -> allTxs.filter { it.epochDay == todayEpoch }
-                        "Ontem" -> allTxs.filter { it.epochDay == yesterdayEpoch }
-                        else -> allTxs
-                    }
-                    val displayedTxs = if (showAllState) stateTxs else stateTxs.take(5)
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (displayedTxs.isEmpty()) {
-                            Text(
-                                text = if (filterState == "Todas") "Sem transações registadas em ${uiState.monthTitle}."
-                                       else tr("Sem transações para o filtro selecionado ($filterState).", "No transactions for the selected filter ($filterState)."),
-                                fontSize = 13.sp,
-                                color = FinflowTextSecondary,
-                                modifier = Modifier.padding(vertical = 12.dp)
-                            )
-                        } else {
-                            displayedTxs.forEach { tx ->
-                                FinflowTransactionRow(
-                                    transaction = tx,
-                                    category = uiState.categoryMap[tx.categoryId],
-                                    parentCategory = uiState.categoryMap[tx.categoryId]?.parentId?.let { uiState.categoryMap[it] },
-                                    onEdit = { onEdit(tx) },
-                                    onDelete = { pendingDelete = tx }
-                                )
-                            }
-
-                            if (filteredByPill.size > 5) {
-                                TextButton(
-                                    onClick = { showAllTransactions = !showAllTransactions },
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                ) {
-                                    Text(
-                                        text = if (showAllTransactions) tr("Mostrar menos", "Show less") else tr("Mostrar mais (${filteredByPill.size - 5})", "Show more (${filteredByPill.size - 5})"),
-                                        fontSize = 12.sp,
-                                        color = FinflowPrimary,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Full Month History Button
-                Button(
-                    onClick = { onNavigateToTransactions(uiState.selectedYearMonth) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = FinflowSurfaceContainerLow)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Schedule,
-                        contentDescription = null,
-                        tint = FinflowPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = tr("Ver Todo o Histórico de ${uiState.monthTitle} (${allTxs.size})", "View Full History for ${uiState.monthTitle} (${allTxs.size})"),
-                        fontSize = 13.sp,
+                        text = tr("Últimos movimentos", "Latest transactions"),
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = FinflowPrimary
+                        color = FinflowTextPrimary
                     )
+                    Text(
+                        text = tr("Ver todos (${allTxs.size})", "View all (${allTxs.size})"),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = FinflowPrimary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = { onNavigateToTransactions(uiState.selectedYearMonth) })
+                            .padding(4.dp)
+                    )
+                }
+
+                if (allTxs.isEmpty()) {
+                    Text(
+                        text = tr("Sem movimentos em ${uiState.monthTitle}.", "No transactions in ${uiState.monthTitle}."),
+                        fontSize = 13.sp,
+                        color = FinflowTextSecondary,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                } else {
+                    allTxs.take(5).forEach { tx ->
+                        FinflowTransactionRow(
+                            transaction = tx,
+                            category = uiState.categoryMap[tx.categoryId],
+                            parentCategory = uiState.categoryMap[tx.categoryId]?.parentId?.let { uiState.categoryMap[it] },
+                            onEdit = { onEdit(tx) },
+                            onDelete = { pendingDelete = tx }
+                        )
+                    }
                 }
             }
         }

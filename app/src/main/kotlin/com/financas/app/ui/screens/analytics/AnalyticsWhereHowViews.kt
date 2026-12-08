@@ -58,14 +58,10 @@ import com.financas.app.ui.i18n.LocalPrivacyMode
 // VISTA 2: Onde (Contextos & Top Estabelecimentos)
 // -----------------------------------------------------------------------------
 @Composable
-internal fun OndeView(uiState: AnalyticsUiState) {
-    val scrollState = rememberScrollState()
+internal fun WhereSection(uiState: AnalyticsUiState) {
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Contexts Pareto Bars Card
@@ -217,15 +213,11 @@ internal fun OndeView(uiState: AnalyticsUiState) {
 // VISTA 3: Como (Fixos vs Variáveis & Meios de Pagamento)
 // -----------------------------------------------------------------------------
 @Composable
-internal fun ComoView(uiState: AnalyticsUiState) {
-    val scrollState = rememberScrollState()
+internal fun HowSection(uiState: AnalyticsUiState) {
     val rigidity = uiState.rigidity
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Rigidity Structure Card

@@ -5,7 +5,6 @@ import com.financas.app.core.i18n.tr
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.foundation.Image
@@ -128,11 +127,7 @@ internal fun ProfileHeaderCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(AccentBlue, Color(0xFF6366F1))
-                                )
-                            ),
+                            .background(AccentBlue),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -484,7 +479,7 @@ internal fun BackupSettingsCard(
             // Restore JSON Button
             ActionButtonItem(
                 icon = Icons.Default.FileDownload,
-                iconTint = Color(0xFFF59E0B),
+                iconTint = com.financas.app.ui.theme.FinflowAmber,
                 title = tr("Restaurar Backup (JSON)", "Restore Backup (JSON)"),
                 subtitle = tr("Importação atómica e idempotente de categorias, movimentos, orçamentos e metas", "Atomic, idempotent import of categories, transactions, budgets and goals"),
                 onClick = {

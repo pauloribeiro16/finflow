@@ -59,194 +59,18 @@ import com.financas.app.ui.theme.TextSecondary
 import kotlin.math.roundToLong
 
 // -----------------------------------------------------------------------------
-// VISTA 4: Evolução (Histórico Anual Mês a Mês)
+// Ano: tendências (evolução de uma categoria, taxa de poupança, anos lado a lado)
 // -----------------------------------------------------------------------------
 @Composable
-internal fun EvolucaoView(
+internal fun YearTrendsSection(
     uiState: AnalyticsUiState,
     onSelectMonth: (Int) -> Unit,
     onSelectEvolutionCategory: (String?) -> Unit
 ) {
-    val scrollState = rememberScrollState()
-
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(16.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Annual Evolution Chart Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Evolução Anual Mês a Mês", "Year Evolution Month by Month"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Receitas vs. Despesas · Linha tracejada de média mensal", "Income vs. Expenses · Dashed line is the monthly average"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                val monthlyData = uiState.evolutionMonths.map { m ->
-                    MonthlyBarData(
-                        yearMonth = m.yearMonth,
-                        label = m.label,
-                        incomeCents = m.incomeCents,
-                        expenseCents = m.expenseCents,
-                        netSavingsCents = m.netSavingsCents,
-                        savingsRatePercent = m.savingsRatePercent
-                    )
-                }
-
-                InteractiveMonthlyBarChart(
-                    months = monthlyData,
-                    selectedYearMonth = uiState.selectedEvolutionMonth,
-                    onSelectYearMonth = onSelectMonth,
-                    monthlyAverageExpenseCents = uiState.historicalMonthlyAverageExpenseCents,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Text(
-                    text = tr("Arrasta ou toca nos meses para inspecionar os detalhes", "Drag or tap the months to inspect the details"),
-                    fontSize = 11.sp,
-                    color = TextMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        // Details of Selected Month Card
-        val selectedMonth = uiState.selectedEvolutionMonthItem
-        if (selectedMonth != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = BorderStroke(1.dp, DarkBorder)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = tr("Detalhes de ${AnalyticsViewModel.formatMonthTitle(selectedMonth.yearMonth)}", "Details for ${AnalyticsViewModel.formatMonthTitle(selectedMonth.yearMonth)}"),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-
-                        if (selectedMonth.deviationVsAveragePercent != null) {
-                            val dev = selectedMonth.deviationVsAveragePercent
-                            val isAbove = dev > 0.0
-                            val devColor = if (isAbove) AccentCoral else AccentEmerald
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isAbove) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
-                                    contentDescription = null,
-                                    tint = devColor,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "${if (isAbove) "+" else ""}${MoneyCents.formatPercent(dev)} vs. média",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = devColor
-                                )
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        EvolutionMetricCard(
-                            title = tr("Recebido", "Received"),
-                            value = selectedMonth.formattedIncome,
-                            accentColor = AccentEmerald,
-                            modifier = Modifier.weight(1f)
-                        )
-                        EvolutionMetricCard(
-                            title = tr("Gasto", "Spent"),
-                            value = selectedMonth.formattedExpense,
-                            accentColor = AccentCoral,
-                            modifier = Modifier.weight(1f)
-                        )
-                        EvolutionMetricCard(
-                            title = tr("Poupança", "Savings"),
-                            value = selectedMonth.formattedSavings,
-                            accentColor = AccentBlue,
-                            subtitle = tr("${MoneyCents.formatPercent(selectedMonth.savingsRatePercent)} taxa", "${MoneyCents.formatPercent(selectedMonth.savingsRatePercent)} rate"),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Historical Average Card (calculated on active months only)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurfaceHighlight),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = tr("Média Mensal de Gastos", "Average Monthly Spending"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                    Text(
-                        text = tr("Calculada apenas sobre meses com atividade", "Calculated only over months with activity"),
-                        fontSize = 10.sp,
-                        color = TextMuted
-                    )
-                }
-                Text(
-                    text = uiState.formattedHistoricalMonthlyAverage,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-            }
-        }
-
         // Category Evolution Line Chart Card
         val categoryTrend = uiState.categoryTrend
         if (categoryTrend != null && uiState.trendChips.isNotEmpty()) {
@@ -317,7 +141,7 @@ internal fun EvolucaoView(
                         }
                     }
 
-                    val selectedYear = uiState.selectedYearMonth / 100
+                    val selectedYear = uiState.annualAnalysis.selectedYear
                     val selectedChartIndex = uiState.selectedEvolutionMonth
                         ?.takeIf { it / 100 == selectedYear }
                         ?.let { (it % 100) - 1 }
@@ -406,7 +230,7 @@ internal fun EvolucaoView(
                         )
                     }
 
-                    val selectedYear = uiState.selectedYearMonth / 100
+                    val selectedYear = uiState.annualAnalysis.selectedYear
                     val selectedChartIndex = uiState.selectedEvolutionMonth
                         ?.takeIf { it / 100 == selectedYear }
                         ?.let { (it % 100) - 1 }

@@ -384,12 +384,12 @@ fun BudgetsGoalsScreen(
 
 fun colorForInvestmentType(type: InvestmentType): Color {
     return when (type) {
-        InvestmentType.PPR -> Color(0xFF00E5FF) // Finflow Cyan
-        InvestmentType.DEPOSITO_PRAZO -> Color(0xFF10B981) // Emerald Green
-        InvestmentType.ETF -> Color(0xFFA855F7) // Purple
-        InvestmentType.CERTIFICADOS_AFORRO -> Color(0xFFF59E0B) // Amber
-        InvestmentType.CRYPTO -> Color(0xFFEC4899) // Pink
-        InvestmentType.OUTRO -> Color(0xFF94A3B8) // Slate Gray
+        InvestmentType.PPR -> Color(0xFF7FB7C9)
+        InvestmentType.DEPOSITO_PRAZO -> Color(0xFF9DC59A)
+        InvestmentType.ETF -> Color(0xFF8FB0D3)
+        InvestmentType.CERTIFICADOS_AFORRO -> Color(0xFFD8B871)
+        InvestmentType.CRYPTO -> Color(0xFFC996A9)
+        InvestmentType.OUTRO -> Color(0xFF9AA3AD)
     }
 }
 

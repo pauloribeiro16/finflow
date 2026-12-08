@@ -17,11 +17,26 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.9.0"
-    const val CURRENT_BUILD = 31
+    const val CURRENT_VERSION = "2.10.0"
+    const val CURRENT_BUILD = 32
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "2.10.0",
+            buildCode = 32,
+            date = "8 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Análise Simplificada e Novas Cores",
+            description = "A Análise passa de 8 separadores para 3 (Mês, Ano e Viagens), sem informação repetida, e o modo noturno ganha uma paleta nova.",
+            changes = listOf(
+                "Mês: resumo com a diferença face ao mês anterior, à média ou ao ano anterior; categorias numa só lista com a variação; secções que se abrem para onde gastaste, fixos e subscrições, e dia a dia.",
+                "Ano: Visão Anual e Evolução juntas; a evolução de categoria e a taxa de poupança seguem o ano escolhido.",
+                "Início mais limpo: meta do mês, pendentes, últimos movimentos e património numa linha.",
+                "Modo noturno com paleta \"tinta e papel\", sem gradientes.",
+                "Rodar o ecrã já não volta a pedir a impressão digital."
+            )
+        ),
         AppRelease(
             version = "2.9.0",
             buildCode = 31,

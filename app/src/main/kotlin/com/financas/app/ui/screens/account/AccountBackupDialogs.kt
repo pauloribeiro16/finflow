@@ -89,11 +89,11 @@ internal fun BackupPasswordDialog(
                 if (confirmMode && password.isNotEmpty()) {
                     val (strengthLabel, strengthColor, strengthFraction) = when (strength) {
                         com.financas.app.data.repository.PasswordStrength.WEAK ->
-                            Triple(tr("Fraca — use mais caracteres e evite sequências ou palavras comuns", "Weak — use more characters and avoid sequences or common words"), Color(0xFFEF4444), 0.33f)
+                            Triple(tr("Fraca — use mais caracteres e evite sequências ou palavras comuns", "Weak — use more characters and avoid sequences or common words"), com.financas.app.ui.theme.FinflowCoral, 0.33f)
                         com.financas.app.data.repository.PasswordStrength.FAIR ->
-                            Triple(tr("Razoável", "Fair"), Color(0xFFF59E0B), 0.66f)
+                            Triple(tr("Razoável", "Fair"), com.financas.app.ui.theme.FinflowAmber, 0.66f)
                         com.financas.app.data.repository.PasswordStrength.STRONG ->
-                            Triple(tr("Forte", "Strong"), Color(0xFF10B981), 1f)
+                            Triple(tr("Forte", "Strong"), com.financas.app.ui.theme.FinflowSecondary, 1f)
                     }
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = { strengthFraction },
