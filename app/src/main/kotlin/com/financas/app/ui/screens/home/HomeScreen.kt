@@ -549,9 +549,11 @@ fun HomeScreen(
             pendingList = uiState.pendingTransactions,
             categories = uiState.categoryMap,
             onDismiss = { showPendingSheet = false },
+            suggestions = uiState.pendingSuggestions,
+            trips = uiState.trips,
             investmentAssets = uiState.investmentAssets,
-            onConfirm = { pending, cat, ctx ->
-                viewModel.confirmPending(pending, cat, ctx)
+            onConfirm = { pending, cat, ctx, tripId ->
+                viewModel.confirmPending(pending, cat, ctx, tripId = tripId)
             },
             onConfirmInvestment = { pending, assetId, categoryId ->
                 viewModel.confirmPending(pending, chosenCategoryId = categoryId, investmentAssetId = assetId)

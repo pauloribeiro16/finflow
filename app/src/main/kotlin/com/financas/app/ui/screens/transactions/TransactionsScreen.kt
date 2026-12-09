@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -56,9 +58,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.data.seed.DefaultSeed
 import com.financas.app.domain.model.MoneyCents
@@ -91,6 +95,7 @@ fun TransactionsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var pendingDelete by remember { mutableStateOf<TransactionEntity?>(null) }
+    var showFilters by remember { mutableStateOf(false) }
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
     val isPrivacyMode = LocalPrivacyMode.current
@@ -226,101 +231,48 @@ fun TransactionsScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Horizontal Filter Capsules
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Row 1: Period + Flow
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // Period filters
-                for (period in PeriodFilter.entries) {
-                    val isSelected = uiState.periodFilter == period
-                    val label = when (period) {
-                        PeriodFilter.CURRENT_MONTH -> if (isEnglish) "Month" else "Mês"
-                        PeriodFilter.YEAR -> if (isEnglish) "Year" else "Ano"
-                        PeriodFilter.ALL -> if (isEnglish) "All" else "Todos"
-                    }
-                    FilterCapsule(
-                        label = label,
-                        isSelected = isSelected,
-                        activeColor = AccentBlue,
-                        onClick = { viewModel.onPeriodFilterChanged(period) }
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Flow filters
-                for (flow in FlowFilter.entries) {
-                    val isSelected = uiState.flowFilter == flow
-                    val label = when (flow) {
-                        FlowFilter.ALL -> if (isEnglish) "All" else "Todos"
-                        FlowFilter.FIXED -> if (isEnglish) "Fixed" else "Fixos"
-                        FlowFilter.VARIABLE -> if (isEnglish) "Variable" else "Variáveis"
-                        FlowFilter.INCOMES -> if (isEnglish) "Income" else "Receitas"
-                    }
-                    FilterCapsule(
-                        label = label,
-                        isSelected = isSelected,
-                        activeColor = AccentEmerald,
-                        onClick = { viewModel.onFlowFilterChanged(flow) }
-                    )
-                }
+            for (period in PeriodFilter.entries) {
+                FilterCapsule(
+                    label = periodLabel(period, isEnglish),
+                    isSelected = uiState.periodFilter == period,
+                    activeColor = AccentBlue,
+                    onClick = { viewModel.onPeriodFilterChanged(period) }
+                )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            val count = uiState.activeFilterCount
+            FilterCapsule(
+                label = if (count > 0) tr("Filtros · $count", "Filters · $count") else tr("Filtros", "Filters"),
+                isSelected = count > 0,
+                activeColor = AccentBlue,
+                leadingIcon = Icons.Default.Tune,
+                onClick = { showFilters = true }
+            )
+        }
 
-            // Row 2: Context chips
+        val activeChips = activeFilterChips(uiState, language, isEnglish, viewModel)
+        if (activeChips.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                for (ctx in DefaultSeed.CONTEXTS) {
-                    val isSelected = uiState.contextFilter == ctx.tag
-                    FilterCapsule(
-                        label = CategoryTranslator.translateContext(ctx.label, language),
-                        isSelected = isSelected,
-                        activeColor = AccentBlue,
-                        onClick = { viewModel.onContextFilterChanged(ctx.tag) }
-                    )
+                activeChips.forEach { (label, onRemove) ->
+                    RemovableChip(label = label, onRemove = onRemove)
                 }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                for (pm in DefaultSeed.PAYMENT_METHODS) {
-                    val isSelected = uiState.methodFilter == pm.code
-                    FilterCapsule(
-                        label = CategoryTranslator.translatePayment(pm.label, language),
-                        isSelected = isSelected,
-                        activeColor = AccentEmerald,
-                        onClick = { viewModel.onMethodFilterChanged(pm.code) }
-                    )
-                }
-            }
-
-            // Row 3: Amount bands
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                for (amount in AmountFilter.entries) {
-                    val isSelected = uiState.amountFilter == amount
-                    FilterCapsule(
-                        label = amount.label,
-                        isSelected = isSelected,
-                        activeColor = AccentCoral,
-                        onClick = { viewModel.onAmountFilterChanged(amount) }
-                    )
+                TextButton(onClick = { viewModel.clearFilters() }) {
+                    Text(tr("Limpar", "Clear"), fontSize = 12.sp, color = AccentBlue)
                 }
             }
         }
@@ -383,6 +335,14 @@ fun TransactionsScreen(
         }
     }
 
+    if (showFilters) {
+        TransactionFiltersSheet(
+            uiState = uiState,
+            viewModel = viewModel,
+            onDismiss = { showFilters = false }
+        )
+    }
+
     pendingDelete?.let { tx ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
@@ -423,10 +383,11 @@ fun TransactionsScreen(
 }
 
 @Composable
-private fun FilterCapsule(
+internal fun FilterCapsule(
     label: String,
     isSelected: Boolean,
     activeColor: androidx.compose.ui.graphics.Color,
+    leadingIcon: ImageVector? = null,
     onClick: () -> Unit
 ) {
     val bgColor by animateColorAsState(
@@ -462,12 +423,77 @@ private fun FilterCapsule(
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            color = textColor,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (leadingIcon != null) {
+                Icon(leadingIcon, contentDescription = null, tint = textColor, modifier = Modifier.size(14.dp))
+            }
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                color = textColor,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+            )
+        }
+    }
+}
+
+@Composable
+private fun RemovableChip(label: String, onRemove: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(AccentBlue.copy(alpha = 0.18f))
+            .border(1.dp, AccentBlue.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .clickable(onClick = onRemove)
+            .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(label, fontSize = 12.sp, color = TextPrimary, maxLines = 1)
+        Icon(Icons.Default.Close, contentDescription = tr("Tirar filtro", "Remove filter"), tint = TextSecondary, modifier = Modifier.size(14.dp))
+    }
+}
+
+internal fun periodLabel(period: PeriodFilter, isEnglish: Boolean): String = when (period) {
+    PeriodFilter.CURRENT_MONTH -> if (isEnglish) "Month" else "Mês"
+    PeriodFilter.YEAR -> if (isEnglish) "Year" else "Ano"
+    PeriodFilter.ALL -> if (isEnglish) "All" else "Tudo"
+}
+
+internal fun flowLabel(flow: FlowFilter, isEnglish: Boolean): String = when (flow) {
+    FlowFilter.ALL -> if (isEnglish) "All" else "Todos"
+    FlowFilter.FIXED -> if (isEnglish) "Fixed" else "Fixos"
+    FlowFilter.VARIABLE -> if (isEnglish) "Variable" else "Variáveis"
+    FlowFilter.INCOMES -> if (isEnglish) "Income" else "Receitas"
+}
+
+private fun activeFilterChips(
+    state: TransactionsUiState,
+    language: AppLanguage,
+    isEnglish: Boolean,
+    viewModel: TransactionsViewModel
+): List<Pair<String, () -> Unit>> = buildList {
+    if (state.flowFilter != FlowFilter.ALL) {
+        add(flowLabel(state.flowFilter, isEnglish) to { viewModel.onFlowFilterChanged(FlowFilter.ALL) })
+    }
+    state.contextFilter?.let { tag ->
+        val label = DefaultSeed.CONTEXTS.firstOrNull { it.tag == tag }?.label?.let { CategoryTranslator.translateContext(it, language) } ?: tag
+        add(label to { viewModel.onContextFilterChanged(tag) })
+    }
+    state.methodFilter?.let { code ->
+        val label = DefaultSeed.PAYMENT_METHODS.firstOrNull { it.code == code }?.label?.let { CategoryTranslator.translatePayment(it, language) } ?: code
+        add(label to { viewModel.onMethodFilterChanged(code) })
+    }
+    if (state.amountFilter != AmountFilter.ANY) {
+        val amount = state.amountFilter
+        add(amount.label to { viewModel.onAmountFilterChanged(amount) })
+    }
+    state.categoryFilter?.let { id ->
+        add((state.categoryMap[id]?.name ?: id) to { viewModel.onCategoryFilterChanged(id) })
+    }
+    state.tripFilter?.let { id ->
+        val trip = state.trips.firstOrNull { it.id == id }
+        add((trip?.let { "${it.emoji} ${it.name}".trim() } ?: id) to { viewModel.onTripFilterChanged(id) })
     }
 }
 

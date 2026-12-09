@@ -9,6 +9,14 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [2.12.0] — 2026-12-09 (Minor Release)
+### Alterado
+- **Pendentes** revistos um de cada vez (x de n, anterior / seguinte), com 3 categorias sugeridas (`PendingCategorySuggester`: a sugerida → as usadas com o mesmo comerciante → as mais usadas desse tipo) e "Outra…" em dois passos (grupos → subcategorias, com pesquisa). Viagem sugerida quando a data cai numa viagem, nunca escolhida automaticamente; "Confirmar todos" não atribui viagens.
+- **Movimentos:** pesquisa, período (Mês / Ano / Tudo) e um botão "Filtros" (tipo, categoria, viagem, contexto, valor, meio de pagamento); os filtros ativos aparecem como etiquetas removíveis e há "Limpar".
+
+### Adicionado
+- Filtros de categoria (mãe e subcategorias) e de viagem nos Movimentos.
+
 ## [2.11.0] — 2026-12-08 (Minor Release)
 ### Adicionado
 - **Viagens mais completas:** repartição pelas subcategorias do utilizador; dias tocáveis com os gastos do dia; lista agrupada por dia com total e fase (antes / durante / depois); dia mais caro; orçamento por dia que falta enquanto a viagem decorre; partilhar resumo em texto (mascarado no modo privacidade).

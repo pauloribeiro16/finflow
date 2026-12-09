@@ -13,12 +13,14 @@ import com.financas.app.data.repository.InvestmentTransferService
 import com.financas.app.domain.usecase.InvestmentTransferRules
 import com.financas.app.data.db.PendingTransactionDao
 import com.financas.app.data.db.TransactionDao
+import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.BudgetEntity
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.GoalEntity
 import com.financas.app.data.entity.InvestmentAssetEntity
 import com.financas.app.data.entity.PendingTransactionEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.entity.TripEntity
 import com.financas.app.data.prefs.UserProfileStore
 import com.financas.app.data.seed.DefaultSeed
 import com.financas.app.domain.model.MonthlySummary
@@ -31,6 +33,7 @@ import com.financas.app.domain.usecase.InvestmentPortfolioCalculator
 import com.financas.app.domain.usecase.MonthProjection
 import com.financas.app.domain.usecase.MonthProjectionCalculator
 import com.financas.app.domain.usecase.MonthlyAnalyticsCalculator
+import com.financas.app.domain.usecase.PendingCategorySuggester
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -82,6 +85,8 @@ data class HomeUiState(
     val goalProgress: List<GoalProgressUi> = emptyList(),
     val pendingTransactions: List<PendingTransactionEntity> = emptyList(),
     val pendingCount: Int = 0,
+    val pendingSuggestions: Map<Long, List<String>> = emptyMap(),
+    val trips: List<TripEntity> = emptyList(),
     val refundsMap: Map<Long, Long> = emptyMap(),
     val profilePhotoUri: String? = null,
     val userName: String = "",
@@ -103,6 +108,8 @@ class HomeViewModel(
     private val monthProjectionCalculator: MonthProjectionCalculator = MonthProjectionCalculator(),
     private val investmentPortfolioCalculator: InvestmentPortfolioCalculator = InvestmentPortfolioCalculator(),
     private val userProfileStore: UserProfileStore? = null,
+    private val tripDao: TripDao? = null,
+    private val pendingCategorySuggester: PendingCategorySuggester = PendingCategorySuggester(),
     initialYearMonth: Int = run {
         val now = LocalDate.now()
         now.year * 100 + now.monthValue
@@ -124,6 +131,7 @@ class HomeViewModel(
     private var cachedBudgets: List<BudgetEntity> = emptyList()
     private var cachedGoals: List<GoalEntity> = emptyList()
     private var monthDataJob: Job? = null
+    private var cachedHistory: List<TransactionEntity> = emptyList()
 
     init {
         loadCategories()
@@ -151,8 +159,28 @@ class HomeViewModel(
         viewModelScope.launch {
             dao.getAll().collect { pendingList ->
                 _uiState.update { it.copy(pendingTransactions = pendingList, pendingCount = pendingList.size) }
+                recomputePendingSuggestions()
             }
         }
+        viewModelScope.launch {
+            transactionDao.getAll().collect { history ->
+                cachedHistory = history
+                recomputePendingSuggestions()
+            }
+        }
+        tripDao?.let { trips ->
+            viewModelScope.launch {
+                trips.getAll().collect { list -> _uiState.update { it.copy(trips = list) } }
+            }
+        }
+    }
+
+    private fun recomputePendingSuggestions() {
+        val pending = _uiState.value.pendingTransactions
+        val suggestions = pending.associate { item ->
+            item.id to pendingCategorySuggester.suggest(item, cachedHistory, cachedCategories)
+        }
+        _uiState.update { it.copy(pendingSuggestions = suggestions) }
     }
 
     private fun loadInvestments() {
@@ -171,6 +199,7 @@ class HomeViewModel(
                 cachedCategories = if (categories.isEmpty()) DefaultSeed.getDefaultCategories() else categories
                 val map = cachedCategories.associateBy { it.id }
                 _uiState.update { it.copy(categoryMap = map) }
+                recomputePendingSuggestions()
                 recalculateSummary()
                 recomputeBudgets()
             }
@@ -287,7 +316,8 @@ class HomeViewModel(
         pending: PendingTransactionEntity,
         chosenCategoryId: String? = null,
         chosenContextTag: String? = null,
-        investmentAssetId: String? = null
+        investmentAssetId: String? = null,
+        tripId: String? = null
     ) {
         viewModelScope.launch {
             val epochDay = pending.detectedEpochDay
@@ -303,7 +333,8 @@ class HomeViewModel(
                 contextTag = chosenContextTag ?: pending.suggestedContextTag,
                 merchant = pending.rawMerchant,
                 paymentMethod = pending.suggestedPaymentMethod,
-                isFixed = pending.isFixed
+                isFixed = pending.isFixed,
+                tripId = tripId
             )
             val service = transferService
             if (investmentAssetId != null && service != null) {
@@ -484,7 +515,8 @@ class HomeViewModel(
             pendingTransactionDao: PendingTransactionDao? = null,
             investmentAssetDao: InvestmentAssetDao? = null,
             investmentPortfolioCalculator: InvestmentPortfolioCalculator = InvestmentPortfolioCalculator(),
-            userProfileStore: UserProfileStore? = null
+            userProfileStore: UserProfileStore? = null,
+            tripDao: TripDao? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -497,7 +529,8 @@ class HomeViewModel(
                     investmentAssetDao = investmentAssetDao,
                     monthlyAnalyticsCalculator = monthlyAnalyticsCalculator,
                     investmentPortfolioCalculator = investmentPortfolioCalculator,
-                    userProfileStore = userProfileStore
+                    userProfileStore = userProfileStore,
+                    tripDao = tripDao
                 ) as T
             }
         }

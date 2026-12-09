@@ -146,7 +146,8 @@ fun MainScaffold(
             pendingTransactionDao = container.pendingTransactionDao,
             investmentAssetDao = container.investmentAssetDao,
             investmentPortfolioCalculator = container.investmentPortfolioCalculator,
-            userProfileStore = container.userProfileStore
+            userProfileStore = container.userProfileStore,
+            tripDao = container.tripDao
         )
     )
 
@@ -154,7 +155,8 @@ fun MainScaffold(
         factory = TransactionsViewModel.provideFactory(
             transactionDao = container.transactionDao,
             categoryDao = container.categoryDao,
-            investmentAssetDao = container.investmentAssetDao
+            investmentAssetDao = container.investmentAssetDao,
+            tripDao = container.tripDao
         )
     )
 

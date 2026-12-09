@@ -83,3 +83,8 @@ Fonte: `contracts/CONTRACT-phase-18.md`.
 `TripSummary` ganhou `byLeafCategory` (a categoria do próprio movimento), `duringPerDayCents` (só "durante" ÷ dias), `topDay` e `dayGroups` (com fase); `TripSummaryCalculator` ganhou `dailyBudgetLeftCents`, `suggestTripsForDay`, `compare` e `shareText`. Decisão: repartir pelas subcategorias tal como existem, sem agrupar por nomes (o utilizador tem subcategorias próprias de viagem e não se adivinha a que grupo pertencem).
 Bug: `AddTransactionViewModel.saveTransaction` criava o `TransactionEntity` sem `tripId`, por isso editar um movimento tirava-o da viagem. Agora o estado do registo tem `tripId`/`trips` e a sugestão de viagem nunca é escolhida automaticamente.
 Fonte: `contracts/CONTRACT-phase-19.md`.
+
+## 2026-12-09 — Pendentes um a um e filtros dos Movimentos (fase 20)
+A fila de pendentes mostrava a lista toda com um seletor de ~todas as categorias; agora é um de cada vez com 3 sugestões de `PendingCategorySuggester` (sugerida → mesmo comerciante → mais usadas do tipo) e "Outra…" em grupos → subcategorias. Os Movimentos tinham 3 filas de cápsulas sempre visíveis; passaram para um botão "Filtros" com etiquetas removíveis, e ganharam filtros de categoria e viagem.
+Gotcha: escolher uma categoria grava-a no pendente (para o "Confirmar todos" a usar), o que recalcula as sugestões; a folha congela as sugestões de cada item quando o mostra, senão os botões trocavam de sítio debaixo do dedo.
+Fonte: `contracts/CONTRACT-phase-20.md`.

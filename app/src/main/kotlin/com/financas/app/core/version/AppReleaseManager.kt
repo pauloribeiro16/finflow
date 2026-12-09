@@ -17,11 +17,26 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.11.0"
-    const val CURRENT_BUILD = 33
+    const val CURRENT_VERSION = "2.12.0"
+    const val CURRENT_BUILD = 34
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "2.12.0",
+            buildCode = 34,
+            date = "9 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Pendentes e Filtros Mais Simples",
+            description = "Os pendentes passam a rever-se um de cada vez com 3 categorias sugeridas, e os Movimentos ficam com pesquisa, período e um só botão de filtros.",
+            changes = listOf(
+                "Pendentes um a um, com anterior e seguinte; ao confirmar ou descartar passa ao próximo.",
+                "3 categorias sugeridas (a sugerida, as que usaste com o mesmo comerciante e as mais usadas); \"Outra…\" mostra primeiro os grupos e depois as subcategorias.",
+                "Se a data cair numa viagem, ela aparece sugerida no pendente, sem ficar escolhida. \"Confirmar todos\" não põe viagens.",
+                "Movimentos: Mês, Ano ou Tudo e um botão \"Filtros\" com tipo, categoria, viagem, contexto, valor e meio de pagamento.",
+                "Os filtros ativos aparecem por cima da lista e tiram-se com um toque."
+            )
+        ),
         AppRelease(
             version = "2.11.0",
             buildCode = 33,

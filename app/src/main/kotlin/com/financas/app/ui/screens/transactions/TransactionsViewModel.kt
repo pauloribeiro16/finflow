@@ -7,8 +7,10 @@ import com.financas.app.data.db.CategoryDao
 import com.financas.app.data.db.InvestmentAssetDao
 import com.financas.app.data.repository.InvestmentTransferService
 import com.financas.app.data.db.TransactionDao
+import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.entity.TripEntity
 import com.financas.app.data.seed.DefaultSeed
 import com.financas.app.domain.usecase.MonthlyAnalyticsCalculator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +63,9 @@ data class TransactionsUiState(
     val contextFilter: String? = null,
     val methodFilter: String? = null,
     val amountFilter: AmountFilter = AmountFilter.ANY,
+    val categoryFilter: String? = null,
+    val tripFilter: String? = null,
+    val trips: List<TripEntity> = emptyList(),
     val currentYearMonth: Int,
     val monthTitle: String = "",
     val filteredTransactions: List<TransactionEntity> = emptyList(),
@@ -73,12 +78,23 @@ data class TransactionsUiState(
     val categoryMap: Map<String, CategoryEntity> = emptyMap(),
     val refundsMap: Map<Long, Long> = emptyMap(),
     val isLoading: Boolean = false
-)
+) {
+    val activeFilterCount: Int
+        get() = listOf(
+            flowFilter != FlowFilter.ALL,
+            contextFilter != null,
+            methodFilter != null,
+            amountFilter != AmountFilter.ANY,
+            categoryFilter != null,
+            tripFilter != null
+        ).count { it }
+}
 
 class TransactionsViewModel(
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
     investmentAssetDao: InvestmentAssetDao? = null,
+    private val tripDao: TripDao? = null,
     initialYearMonth: Int = run {
         val now = LocalDate.now()
         now.year * 100 + now.monthValue
@@ -107,6 +123,14 @@ class TransactionsViewModel(
                 allCategories = cats.associateBy { it.id }
                 _uiState.update { it.copy(categoryMap = allCategories) }
                 applyFilters()
+            }
+        }
+
+        tripDao?.let { dao ->
+            viewModelScope.launch {
+                dao.getAll().collect { trips ->
+                    _uiState.update { it.copy(trips = trips) }
+                }
             }
         }
 
@@ -171,6 +195,32 @@ class TransactionsViewModel(
     fun onAmountFilterChanged(filter: AmountFilter) {
         val next = if (_uiState.value.amountFilter == filter) AmountFilter.ANY else filter
         _uiState.update { it.copy(amountFilter = next) }
+        applyFilters()
+    }
+
+    fun onCategoryFilterChanged(parentCategoryId: String?) {
+        val next = if (_uiState.value.categoryFilter == parentCategoryId) null else parentCategoryId
+        _uiState.update { it.copy(categoryFilter = next) }
+        applyFilters()
+    }
+
+    fun onTripFilterChanged(tripId: String?) {
+        val next = if (_uiState.value.tripFilter == tripId) null else tripId
+        _uiState.update { it.copy(tripFilter = next) }
+        applyFilters()
+    }
+
+    fun clearFilters() {
+        _uiState.update {
+            it.copy(
+                flowFilter = FlowFilter.ALL,
+                contextFilter = null,
+                methodFilter = null,
+                amountFilter = AmountFilter.ANY,
+                categoryFilter = null,
+                tripFilter = null
+            )
+        }
         applyFilters()
     }
 
@@ -249,12 +299,18 @@ class TransactionsViewModel(
             inMethod.filter { tx -> state.amountFilter.matches(tx.amountCents) }
         }
 
+        val inCategory = state.categoryFilter?.let { parentId ->
+            inAmount.filter { tx -> tx.categoryId == parentId || allCategories[tx.categoryId]?.parentId == parentId }
+        } ?: inAmount
+
+        val inTrip = state.tripFilter?.let { tripId -> inCategory.filter { it.tripId == tripId } } ?: inCategory
+
         // 6. Search Query
         val query = state.searchQuery.trim().lowercase()
         val filtered = if (query.isEmpty()) {
-            inAmount
+            inTrip
         } else {
-            inAmount.filter { tx ->
+            inTrip.filter { tx ->
                 val categoryName = allCategories[tx.categoryId]?.name?.lowercase().orEmpty()
                 val merchant = tx.merchant.lowercase()
                 val context = tx.contextTag.lowercase()
@@ -317,14 +373,15 @@ class TransactionsViewModel(
             transactionDao: TransactionDao,
             categoryDao: CategoryDao,
             investmentAssetDao: InvestmentAssetDao? = null,
+            tripDao: TripDao? = null,
             initialYearMonth: Int? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return if (initialYearMonth != null) {
-                    TransactionsViewModel(transactionDao, categoryDao, investmentAssetDao, initialYearMonth) as T
+                    TransactionsViewModel(transactionDao, categoryDao, investmentAssetDao, tripDao, initialYearMonth) as T
                 } else {
-                    TransactionsViewModel(transactionDao, categoryDao, investmentAssetDao) as T
+                    TransactionsViewModel(transactionDao, categoryDao, investmentAssetDao, tripDao) as T
                 }
             }
         }
