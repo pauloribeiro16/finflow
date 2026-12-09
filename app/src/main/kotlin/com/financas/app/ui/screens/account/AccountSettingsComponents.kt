@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.animation.AnimatedVisibility
@@ -20,12 +22,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,9 +73,9 @@ internal fun BudgetRowItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant.copy(alpha = 0.5f))
-            .border(1.dp, DarkBorder.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+            .border(1.dp, DarkBorder.copy(alpha = 0.6f), FinflowShapes.Control)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -111,8 +113,8 @@ internal fun BudgetRowItem(
                 modifier = Modifier.size(28.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = tr("Editar Orçamento", "Edit Budget"),
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = tr("Editar orçamento", "Edit budget"),
                     tint = TextMuted,
                     modifier = Modifier.size(16.dp)
                 )
@@ -122,8 +124,8 @@ internal fun BudgetRowItem(
                 modifier = Modifier.size(28.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = tr("Eliminar Orçamento", "Delete Budget"),
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = tr("Eliminar orçamento", "Delete budget"),
                     tint = AccentCoral.copy(alpha = 0.7f),
                     modifier = Modifier.size(16.dp)
                 )
@@ -144,9 +146,9 @@ internal fun GoalRowItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant.copy(alpha = 0.5f))
-            .border(1.dp, DarkBorder.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+            .border(1.dp, DarkBorder.copy(alpha = 0.6f), FinflowShapes.Control)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -199,8 +201,8 @@ internal fun GoalRowItem(
                     modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Archive,
-                        contentDescription = tr("Arquivar Meta", "Archive Goal"),
+                        imageVector = Icons.Outlined.Archive,
+                        contentDescription = tr("Arquivar meta", "Archive goal"),
                         tint = TextMuted,
                         modifier = Modifier.size(16.dp)
                     )
@@ -211,8 +213,8 @@ internal fun GoalRowItem(
                 modifier = Modifier.size(28.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = tr("Eliminar Meta", "Delete Goal"),
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = tr("Eliminar meta", "Delete goal"),
                     tint = AccentCoral.copy(alpha = 0.7f),
                     modifier = Modifier.size(16.dp)
                 )
@@ -255,9 +257,9 @@ internal fun ParentCategoryGroupItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant.copy(alpha = 0.5f))
-            .border(1.dp, DarkBorder.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+            .border(1.dp, DarkBorder.copy(alpha = 0.6f), FinflowShapes.Control)
             .padding(10.dp)
     ) {
         Row(
@@ -299,14 +301,14 @@ internal fun ParentCategoryGroupItem(
                     modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = tr("Adicionar Subcategoria", "Add Subcategory"),
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = tr("Adicionar subcategoria", "Add subcategory"),
                         tint = AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                 }
                 Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                     contentDescription = null,
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
@@ -333,7 +335,7 @@ internal fun ParentCategoryGroupItem(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(DarkSurface)
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -368,7 +370,7 @@ internal fun ParentCategoryGroupItem(
                                 modifier = Modifier.size(24.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Delete,
+                                    imageVector = Icons.Outlined.Delete,
                                     contentDescription = tr("Eliminar", "Delete"),
                                     tint = AccentCoral.copy(alpha = 0.7f),
                                     modifier = Modifier.size(14.dp)
@@ -393,7 +395,7 @@ internal fun ActionButtonItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically

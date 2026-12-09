@@ -192,7 +192,7 @@ fun FinflowStartupSplash(
             // Logótipo oficial Finflow no centro da esfera
             Image(
                 painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = "Finflow Logo",
+                contentDescription = "Finflow logo",
                 modifier = Modifier
                     .size(76.dp)
                     .alpha(contentAlpha.value)
@@ -216,7 +216,7 @@ fun FinflowStartupSplash(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = tr("Finanças Pessoais", "Personal Finance"),
+                text = tr("Finanças pessoais", "Personal finance"),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 letterSpacing = 1.sp,

@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.addsheet
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -26,26 +28,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalActivity
-import androidx.compose.material.icons.filled.LocalHospital
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LocalActivity
+import androidx.compose.material.icons.outlined.LocalHospital
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -150,7 +152,7 @@ fun AddTransactionBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         containerColor = FinflowSurface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = FinflowShapes.Sheet,
         dragHandle = null
     ) {
         Column(
@@ -191,7 +193,7 @@ fun AddTransactionBottomSheet(
                         .background(FinflowSurfaceContainerLow)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Outlined.Close,
                         contentDescription = strings.close,
                         tint = FinflowTextSecondary,
                         modifier = Modifier.size(18.dp)
@@ -220,7 +222,7 @@ fun AddTransactionBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(FinflowShapes.Control)
                             .background(FinflowSurfaceContainerLow)
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -259,7 +261,7 @@ fun AddTransactionBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = FinflowShapes.Card,
                         colors = CardDefaults.cardColors(containerColor = FinflowSurface),
                         border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
                     ) {
@@ -275,7 +277,7 @@ fun AddTransactionBottomSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = tr("QUANTIA A REGISTAR", "AMOUNT TO RECORD"),
+                                    text = tr("Quantia a registar", "Amount to record"),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = FinflowTextMuted,
@@ -284,7 +286,7 @@ fun AddTransactionBottomSheet(
 
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(FinflowShapes.Control)
                                         .background(FinflowSurfaceContainerLow)
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
@@ -332,7 +334,7 @@ fun AddTransactionBottomSheet(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(FinflowShapes.Card)
                                             .background(FinflowSurfaceContainerLow)
                                             .clickable { viewModel.addQuickAmountCents(delta) }
                                             .padding(vertical = 7.dp),
@@ -364,7 +366,7 @@ fun AddTransactionBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
+                        shape = FinflowShapes.Control,
                         colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
                     ) {
                         Text(
@@ -434,7 +436,7 @@ fun AddTransactionBottomSheet(
                                     onClick = { showAddCategoryDialog = true },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = FinflowPrimary)
+                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = FinflowPrimary)
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Text(tr("Nova", "New"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FinflowPrimary)
                                 }
@@ -443,7 +445,7 @@ fun AddTransactionBottomSheet(
                                     onClick = { showAllCategoriesSheet = true },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text(tr("Ver Todas ▾", "View All ▾"), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = FinflowTextSecondary)
+                                    Text(tr("Ver todas ▾", "View all ▾"), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = FinflowTextSecondary)
                                 }
                             }
                         }
@@ -464,12 +466,12 @@ fun AddTransactionBottomSheet(
                                     Column(
                                         modifier = Modifier
                                             .width(76.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(FinflowShapes.Card)
                                             .background(if (isSelected) FinflowPrimaryLight.copy(alpha = 0.5f) else FinflowSurfaceContainerLow)
                                             .border(
                                                 width = if (isSelected) 2.dp else 1.dp,
                                                 color = if (isSelected) FinflowPrimary else FinflowBorderSubtle,
-                                                shape = RoundedCornerShape(14.dp)
+                                                shape = FinflowShapes.Card
                                             )
                                             .clickable {
                                                 viewModel.onParentCategorySelected(parent.id)
@@ -482,7 +484,7 @@ fun AddTransactionBottomSheet(
                                         Box(
                                             modifier = Modifier
                                                 .size(38.dp)
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .clip(FinflowShapes.Control)
                                                 .background(parentColor.copy(alpha = 0.18f)),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -525,12 +527,12 @@ fun AddTransactionBottomSheet(
                                     val isSubSelected = uiState.selectedCategoryId == sub.id
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(FinflowShapes.Control)
                                             .background(if (isSubSelected) FinflowPrimary else FinflowSurfaceContainerLow)
                                             .border(
                                                 width = 1.dp,
                                                 color = if (isSubSelected) FinflowPrimary else FinflowBorderSubtle,
-                                                shape = RoundedCornerShape(10.dp)
+                                                shape = FinflowShapes.Control
                                             )
                                             .clickable {
                                                 viewModel.onSubcategorySelected(sub.id)
@@ -550,9 +552,9 @@ fun AddTransactionBottomSheet(
                                 // Add Subcategory quick pill
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(FinflowShapes.Control)
                                         .background(FinflowPrimaryLight.copy(alpha = 0.3f))
-                                        .border(1.dp, FinflowPrimary.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                        .border(1.dp, FinflowPrimary.copy(alpha = 0.5f), FinflowShapes.Control)
                                         .clickable { showAddCategoryDialog = true }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
@@ -560,9 +562,9 @@ fun AddTransactionBottomSheet(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(13.dp))
+                                        Icon(Icons.Outlined.Add, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(13.dp))
                                         Text(
-                                            text = tr("Nova Subcategoria", "New Subcategory"),
+                                            text = tr("Nova subcategoria", "New subcategory"),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = FinflowPrimary
@@ -601,7 +603,7 @@ fun AddTransactionBottomSheet(
                                     val isSelected = effectiveAssetId == assetId
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(FinflowShapes.Control)
                                             .background(if (isSelected) FinflowPrimary else FinflowSurfaceContainerLow)
                                             .clickable { viewModel.onInvestmentAssetSelected(assetId) }
                                             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -626,7 +628,7 @@ fun AddTransactionBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
+                        shape = FinflowShapes.Control,
                         colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
                     ) {
                         Text(
@@ -670,14 +672,14 @@ fun AddTransactionBottomSheet(
                             placeholder = { Text(tr("Ex: Continente Colombo", "E.g. Continente Colombo")) },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.Store,
+                                    imageVector = Icons.Outlined.Store,
                                     contentDescription = null,
                                     tint = FinflowPrimary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = FinflowShapes.Control,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = FinflowSurfaceContainerLow,
                                 unfocusedContainerColor = FinflowSurfaceContainerLow,
@@ -699,7 +701,7 @@ fun AddTransactionBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(FinflowShapes.Card)
                             .background(FinflowSurfaceContainerLow)
                             .clickable { showDateDropdownDialog = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -711,14 +713,14 @@ fun AddTransactionBottomSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.CalendarMonth,
+                                imageVector = Icons.Outlined.CalendarMonth,
                                 contentDescription = null,
                                 tint = FinflowPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Column {
                                 Text(
-                                    text = tr("Data do Movimento", "Transaction Date"),
+                                    text = tr("Data do movimento", "Transaction date"),
                                     fontSize = 11.sp,
                                     color = FinflowTextMuted
                                 )
@@ -740,19 +742,19 @@ fun AddTransactionBottomSheet(
 
                     // Row: Conta / Método
                     val (methodLabel, methodIcon, methodTint) = when (uiState.selectedPaymentMethod.uppercase()) {
-                        "CASH", "DINHEIRO" -> Triple("Dinheiro", Icons.Default.AccountBalanceWallet, FinflowSecondary)
-                        "CARD", "DEBITO" -> Triple(tr("Cartão Débito", "Debit Card"), Icons.Default.CreditCard, FinflowPrimary)
-                        "MBWAY" -> Triple("MB WAY", Icons.Default.CreditCard, FinflowCoral)
-                        "TRANSFER", "TRANSFERENCIA" -> Triple(tr("Transferência", "Transfer"), Icons.Default.Repeat, FinflowPurple)
-                        "DIRECT_DEBIT", "DEBITO_DIRETO" -> Triple(tr("Débito Direto", "Direct Debit"), Icons.Default.AccountBalanceWallet, FinflowAmber)
-                        else -> Triple(uiState.selectedPaymentMethod, Icons.Default.CreditCard, FinflowPrimary)
+                        "CASH", "DINHEIRO" -> Triple("Dinheiro", Icons.Outlined.AccountBalanceWallet, FinflowSecondary)
+                        "CARD", "DEBITO" -> Triple(tr("Cartão débito", "Debit card"), Icons.Outlined.CreditCard, FinflowPrimary)
+                        "MBWAY" -> Triple("MB WAY", Icons.Outlined.CreditCard, FinflowCoral)
+                        "TRANSFER", "TRANSFERENCIA" -> Triple(tr("Transferência", "Transfer"), Icons.Outlined.Repeat, FinflowPurple)
+                        "DIRECT_DEBIT", "DEBITO_DIRETO" -> Triple(tr("Débito direto", "Direct debit"), Icons.Outlined.AccountBalanceWallet, FinflowAmber)
+                        else -> Triple(uiState.selectedPaymentMethod, Icons.Outlined.CreditCard, FinflowPrimary)
                     }
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(FinflowShapes.Card)
                             .background(FinflowSurfaceContainerLow)
                             .clickable { showPaymentMethodDialog = true }
                             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -766,7 +768,7 @@ fun AddTransactionBottomSheet(
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(methodTint.copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -779,7 +781,7 @@ fun AddTransactionBottomSheet(
                             }
                             Column {
                                 Text(
-                                    text = tr("Conta / Método", "Account / Method"),
+                                    text = tr("Conta / método", "Account / method"),
                                     fontSize = 11.sp,
                                     color = FinflowTextMuted
                                 )
@@ -803,7 +805,7 @@ fun AddTransactionBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(FinflowShapes.Card)
                             .background(FinflowSurfaceContainerLow)
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -815,7 +817,7 @@ fun AddTransactionBottomSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Repeat,
+                                imageVector = Icons.Outlined.Repeat,
                                 contentDescription = null,
                                 tint = if (uiState.isFixed) FinflowPrimary else FinflowTextMuted,
                                 modifier = Modifier.size(20.dp)
@@ -885,11 +887,11 @@ fun AddTransactionBottomSheet(
                             modifier = Modifier
                                 .then(if (isEditing) Modifier.weight(1f) else Modifier.fillMaxWidth())
                                 .height(52.dp),
-                            shape = RoundedCornerShape(26.dp),
+                            shape = FinflowShapes.Control,
                             colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = Icons.Outlined.Check,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
@@ -897,9 +899,9 @@ fun AddTransactionBottomSheet(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when {
-                                    isEditing -> if (isEnglish) "Update Transaction" else "Atualizar Despesa"
-                                    uiState.type == "INCOME" -> if (isEnglish) "Save Income" else "Guardar Receita"
-                                    else -> if (isEnglish) "Save Expense" else "Guardar Despesa"
+                                    isEditing -> if (isEnglish) "Update transaction" else "Atualizar despesa"
+                                    uiState.type == "INCOME" -> if (isEnglish) "Save income" else "Guardar receita"
+                                    else -> if (isEnglish) "Save expense" else "Guardar despesa"
                                 },
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1026,11 +1028,11 @@ private fun PaymentMethodDialog(
     onMethodSelected: (String) -> Unit
 ) {
     val methods = listOf(
-        PaymentOption("CASH", "Dinheiro", tr("Pagamento em numerário", "Cash payment"), Icons.Default.AccountBalanceWallet, FinflowSecondary),
-        PaymentOption("CARD", tr("Cartão Débito", "Debit Card"), tr("Cartão bancário de débito", "Bank debit card"), Icons.Default.CreditCard, FinflowPrimary),
-        PaymentOption("MBWAY", "MB WAY", tr("Pagamento via app móvel", "Payment via mobile app"), Icons.Default.CreditCard, FinflowCoral),
-        PaymentOption("TRANSFER", tr("Transferência", "Transfer"), tr("Transferência bancária", "Bank transfer"), Icons.Default.Repeat, FinflowPurple),
-        PaymentOption("DIRECT_DEBIT", tr("Débito Direto", "Direct Debit"), tr("Débito direto em conta", "Direct debit from account"), Icons.Default.AccountBalanceWallet, FinflowAmber)
+        PaymentOption("CASH", "Dinheiro", tr("Pagamento em numerário", "Cash payment"), Icons.Outlined.AccountBalanceWallet, FinflowSecondary),
+        PaymentOption("CARD", tr("Cartão débito", "Debit card"), tr("Cartão bancário de débito", "Bank debit card"), Icons.Outlined.CreditCard, FinflowPrimary),
+        PaymentOption("MBWAY", "MB WAY", tr("Pagamento via app móvel", "Payment via mobile app"), Icons.Outlined.CreditCard, FinflowCoral),
+        PaymentOption("TRANSFER", tr("Transferência", "Transfer"), tr("Transferência bancária", "Bank transfer"), Icons.Outlined.Repeat, FinflowPurple),
+        PaymentOption("DIRECT_DEBIT", tr("Débito direto", "Direct debit"), tr("Débito direto em conta", "Direct debit from account"), Icons.Outlined.AccountBalanceWallet, FinflowAmber)
     )
 
     AlertDialog(
@@ -1038,7 +1040,7 @@ private fun PaymentMethodDialog(
         containerColor = FinflowSurface,
         title = {
             Text(
-                text = tr("Método de Pagamento", "Payment Method"),
+                text = tr("Método de pagamento", "Payment method"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
@@ -1055,12 +1057,12 @@ private fun PaymentMethodDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .background(if (isSelected) opt.tint.copy(alpha = 0.15f) else FinflowSurfaceContainerLow)
                             .border(
                                 width = if (isSelected) 1.5.dp else 1.dp,
                                 color = if (isSelected) opt.tint else Color.Transparent,
-                                shape = RoundedCornerShape(12.dp)
+                                shape = FinflowShapes.Card
                             )
                             .clickable {
                                 onMethodSelected(opt.code)
@@ -1077,7 +1079,7 @@ private fun PaymentMethodDialog(
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(opt.tint.copy(alpha = 0.2f)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -1105,7 +1107,7 @@ private fun PaymentMethodDialog(
 
                         if (isSelected) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = Icons.Outlined.Check,
                                 contentDescription = tr("Selecionado", "Selected"),
                                 tint = opt.tint,
                                 modifier = Modifier.size(20.dp)
@@ -1138,7 +1140,7 @@ private fun CreateCategoryDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (selectedParentId != null) tr("Nova Subcategoria", "New Subcategory") else tr("Nova Categoria", "New Category"),
+                text = if (selectedParentId != null) tr("Nova subcategoria", "New subcategory") else tr("Nova categoria", "New category"),
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
             )
@@ -1151,7 +1153,7 @@ private fun CreateCategoryDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(tr("Nome da Categoria", "Category Name")) },
+                    label = { Text(tr("Nome da categoria", "Category name")) },
                     placeholder = { Text(tr("Ex: Animais, Farmácia, Cinema", "E.g. Pets, Pharmacy, Cinema")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -1174,7 +1176,7 @@ private fun CreateCategoryDialog(
                         val isRoot = selectedParentId == null
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(if (isRoot) FinflowPrimary else FinflowSurfaceContainerLow)
                                 .clickable { selectedParentId = null }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -1191,7 +1193,7 @@ private fun CreateCategoryDialog(
                             val isSelected = selectedParentId == parent.id
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSelected) FinflowPrimary else FinflowSurfaceContainerLow)
                                     .clickable { selectedParentId = parent.id }
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -1218,7 +1220,7 @@ private fun CreateCategoryDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
             ) {
-                Text(tr("Criar e Selecionar", "Create and Select"), color = Color.White)
+                Text(tr("Criar e selecionar", "Create and select"), color = Color.White)
             }
         },
         dismissButton = {
@@ -1262,7 +1264,7 @@ private fun AllCategoriesDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = tr("Selecionar Categoria", "Select Category"),
+                    text = tr("Selecionar categoria", "Select category"),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = FinflowTextPrimary
@@ -1271,7 +1273,7 @@ private fun AllCategoriesDialog(
                     onDismiss()
                     onOpenCreateCategory()
                 }) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = FinflowPrimary)
+                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = FinflowPrimary)
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(tr("Nova", "New"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FinflowPrimary)
                 }
@@ -1289,11 +1291,11 @@ private fun AllCategoriesDialog(
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(tr("Pesquisar categoria...", "Search category...")) },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null, tint = FinflowTextMuted, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Search, contentDescription = null, tint = FinflowTextMuted, modifier = Modifier.size(18.dp))
                     },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = FinflowShapes.Control
                 )
 
                 LazyColumn(
@@ -1306,7 +1308,7 @@ private fun AllCategoriesDialog(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(FinflowShapes.Control)
                                         .background(FinflowSurfaceContainerLow)
                                         .clickable {
                                             onSelectCategory(parent, null)
@@ -1334,7 +1336,7 @@ private fun AllCategoriesDialog(
                                         )
                                     }
                                     if (selectedCategoryId == parent.id) {
-                                        Icon(Icons.Default.Check, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Outlined.Check, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(16.dp))
                                     }
                                 }
 
@@ -1354,9 +1356,9 @@ private fun AllCategoriesDialog(
                                             val isSelected = selectedCategoryId == sub.id
                                             Box(
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .clip(FinflowShapes.Control)
                                                     .background(if (isSelected) FinflowPrimary else Color.Transparent)
-                                                    .border(1.dp, if (isSelected) FinflowPrimary else FinflowBorderSubtle, RoundedCornerShape(8.dp))
+                                                    .border(1.dp, if (isSelected) FinflowPrimary else FinflowBorderSubtle, FinflowShapes.Control)
                                                     .clickable {
                                                         onSelectCategory(parent, sub)
                                                         onDismiss()
@@ -1390,16 +1392,16 @@ private fun AllCategoriesDialog(
 private fun getCategoryIcon(name: String, iconKey: String?): ImageVector {
     val lower = name.lowercase()
     return when {
-        lower.contains("aliment") || lower.contains("comida") || lower.contains("restaur") -> Icons.Default.Restaurant
-        lower.contains("mercado") || lower.contains("supermercado") || lower.contains("compras") -> Icons.Default.ShoppingCart
-        lower.contains("habit") || lower.contains("casa") || lower.contains("renda") -> Icons.Default.Home
-        lower.contains("transp") || lower.contains("carro") || lower.contains("combust") -> Icons.Default.DirectionsCar
-        lower.contains("saúde") || lower.contains("saude") || lower.contains("farm") || lower.contains("médic") -> Icons.Default.LocalHospital
-        lower.contains("lazer") || lower.contains("social") || lower.contains("festa") -> Icons.Default.LocalActivity
-        lower.contains("salário") || lower.contains("rendimento") || lower.contains("ordenado") -> Icons.Default.AccountBalanceWallet
-        lower.contains("poupança") || lower.contains("invest") -> Icons.Default.Savings
-        lower.contains("educa") || lower.contains("curso") -> Icons.Default.School
-        else -> Icons.Default.Category
+        lower.contains("aliment") || lower.contains("comida") || lower.contains("restaur") -> Icons.Outlined.Restaurant
+        lower.contains("mercado") || lower.contains("supermercado") || lower.contains("compras") -> Icons.Outlined.ShoppingCart
+        lower.contains("habit") || lower.contains("casa") || lower.contains("renda") -> Icons.Outlined.Home
+        lower.contains("transp") || lower.contains("carro") || lower.contains("combust") -> Icons.Outlined.DirectionsCar
+        lower.contains("saúde") || lower.contains("saude") || lower.contains("farm") || lower.contains("médic") -> Icons.Outlined.LocalHospital
+        lower.contains("lazer") || lower.contains("social") || lower.contains("festa") -> Icons.Outlined.LocalActivity
+        lower.contains("salário") || lower.contains("rendimento") || lower.contains("ordenado") -> Icons.Outlined.AccountBalanceWallet
+        lower.contains("poupança") || lower.contains("invest") -> Icons.Outlined.Savings
+        lower.contains("educa") || lower.contains("curso") -> Icons.Outlined.School
+        else -> Icons.Outlined.Category
     }
 }
 
@@ -1413,7 +1415,7 @@ private fun TypeSegmentChip(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FinflowShapes.Card)
             .background(if (isSelected) FinflowSurface else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
@@ -1461,7 +1463,7 @@ private fun AddSheetStepIndicator(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(FinflowShapes.Control)
                     .clickable(enabled = enabled && !isActive) { onStepSelected(stepNumber) }
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -1501,7 +1503,7 @@ private fun AddSheetSummary(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FinflowShapes.Card)
             .background(FinflowSurfaceContainerLow)
     ) {
         Row(
@@ -1539,7 +1541,7 @@ private fun AddSheetSummary(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Category,
+                        imageVector = Icons.Outlined.Category,
                         contentDescription = null,
                         tint = FinflowPrimary,
                         modifier = Modifier.size(18.dp)

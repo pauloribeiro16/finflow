@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import android.net.Uri
@@ -14,9 +16,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,10 +33,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -72,9 +73,9 @@ import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalAppStrings
 
 enum class AccountSection(val icon: ImageVector) {
-    PROFILE(Icons.Default.Person),
-    SETTINGS(Icons.Default.Tune),
-    VERSION(Icons.Default.Info);
+    PROFILE(Icons.Outlined.Person),
+    SETTINGS(Icons.Outlined.Tune),
+    VERSION(Icons.Outlined.Info);
 
     fun label(strings: AppStrings): String = when (this) {
         PROFILE -> strings.sectionProfile
@@ -292,9 +293,9 @@ fun AccountScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FinflowShapes.Card)
                     .background(DarkSurface)
-                    .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
+                    .border(1.dp, DarkBorder, FinflowShapes.Card)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -320,7 +321,7 @@ fun AccountScreen(
                         modifier = Modifier
                             .weight(1f)
                             .graphicsLayer { scaleX = scale; scaleY = scale }
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(AccentBlue.copy(alpha = bgAlpha))
                             .clickable { selectedAccountSection = section }
                             .padding(vertical = 10.dp),
@@ -350,7 +351,7 @@ fun AccountScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = FinflowShapes.Card,
                     colors = CardDefaults.cardColors(containerColor = AccentBlue.copy(alpha = 0.15f)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, AccentBlue.copy(alpha = 0.4f))
                 ) {
@@ -372,7 +373,7 @@ fun AccountScreen(
                             modifier = Modifier.size(24.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Close,
+                                imageVector = Icons.Outlined.Close,
                                 contentDescription = tr("Fechar", "Close"),
                                 tint = TextSecondary,
                                 modifier = Modifier.size(16.dp)
@@ -414,7 +415,7 @@ fun AccountScreen(
             // ================= SECTION 1: CATEGORIAS & CONTEXTOS =================
         item {
             Text(
-                text = tr("Categorias & Contextos", "Categories & Contexts"),
+                text = tr("Categorias & contextos", "Categories & contexts"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -442,7 +443,7 @@ fun AccountScreen(
         // ================= SECTION 2: ORÇAMENTOS & METAS =================
         item {
             Text(
-                text = tr("Orçamentos & Metas", "Budgets & Goals"),
+                text = tr("Orçamentos & metas", "Budgets & goals"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -471,7 +472,7 @@ fun AccountScreen(
         // ================= SECTION 3: CÓPIAS DE SEGURANÇA & DADOS =================
         item {
             Text(
-                text = tr("Cópias de Segurança & Dados", "Backups & Data"),
+                text = tr("Cópias de segurança & dados", "Backups & data"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -504,7 +505,7 @@ fun AccountScreen(
         // ================= SECTION 4: SEGURANÇA & PRIVACIDADE =================
         item {
             Text(
-                text = tr("Segurança & Privacidade", "Security & Privacy"),
+                text = tr("Segurança & privacidade", "Security & privacy"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -523,7 +524,7 @@ fun AccountScreen(
         // ================= SECTION: CAPTURA DE PAGAMENTOS (MB WAY & BANCOS) =================
         item {
             Text(
-                text = tr("Captura Automática (MB WAY & Bancos)", "Automatic Capture (MB WAY & Banks)"),
+                text = tr("Captura automática (MB WAY & bancos)", "Automatic capture (MB WAY & banks)"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary

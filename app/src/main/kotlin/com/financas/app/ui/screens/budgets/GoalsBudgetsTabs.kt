@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.budgets
 
+import androidx.compose.material.icons.outlined.Flag
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.BorderStroke
@@ -19,13 +22,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.TrendingUp
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -95,7 +98,7 @@ fun GoalsTabContent(
     ) {
         Column {
             Text(
-                text = tr("Metas de Poupança", "Savings Goals"),
+                text = tr("Metas de poupança", "Savings goals"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
@@ -121,9 +124,9 @@ fun GoalsTabContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FinflowShapes.Card)
                 .background(FinflowSurface)
-                .border(1.dp, FinflowBorderSubtle, RoundedCornerShape(16.dp))
+                .border(1.dp, FinflowBorderSubtle, FinflowShapes.Card)
                 .padding(20.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -162,7 +165,7 @@ fun BudgetsTabContent(
     // Hero Card: ORÇAMENTO MENSAL GLOBAL
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
     ) {
@@ -185,19 +188,19 @@ fun BudgetsTabContent(
                     Box(
                         modifier = Modifier
                             .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(FinflowPrimaryLight),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.AccountBalanceWallet,
+                            imageVector = Icons.Outlined.AccountBalanceWallet,
                             contentDescription = null,
                             tint = FinflowPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                     Text(
-                        text = tr("ORÇAMENTO GLOBAL", "OVERALL BUDGET"),
+                        text = tr("Orçamento global", "Overall budget"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextMuted,
@@ -208,7 +211,7 @@ fun BudgetsTabContent(
                 // Status Pill
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(if (uiState.percentUsed > 100.0) FinflowCoralLight else FinflowSecondaryLight)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
@@ -282,7 +285,7 @@ fun BudgetsTabContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Schedule,
+                        imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
                         tint = FinflowPrimary,
                         modifier = Modifier.size(14.dp)
@@ -310,18 +313,18 @@ fun BudgetsTabContent(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = FinflowShapes.Control,
         colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimaryContainer)
     ) {
         Icon(
-            imageVector = Icons.Default.Add,
+            imageVector = Icons.Outlined.Add,
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = tr("Novo Orçamento de Categoria", "New Category Budget"),
+            text = tr("Novo orçamento de categoria", "New category budget"),
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color.White
@@ -336,7 +339,7 @@ fun BudgetsTabContent(
     ) {
         Column {
             Text(
-                text = tr("Categorias Ativas", "Active Categories"),
+                text = tr("Categorias ativas", "Active categories"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
@@ -350,7 +353,7 @@ fun BudgetsTabContent(
 
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(FinflowShapes.Control)
                 .clickable { }
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -363,7 +366,7 @@ fun BudgetsTabContent(
                 color = FinflowPrimary
             )
             Icon(
-                imageVector = Icons.Default.FilterList,
+                imageVector = Icons.Outlined.FilterList,
                 contentDescription = null,
                 tint = FinflowPrimary,
                 modifier = Modifier.size(14.dp)
@@ -376,9 +379,9 @@ fun BudgetsTabContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FinflowShapes.Card)
                 .background(FinflowSurface)
-                .border(1.dp, FinflowBorderSubtle, RoundedCornerShape(16.dp))
+                .border(1.dp, FinflowBorderSubtle, FinflowShapes.Card)
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -397,7 +400,7 @@ fun BudgetsTabContent(
     // Section: Regras & Automatismos
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
     ) {
@@ -414,12 +417,12 @@ fun BudgetsTabContent(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(FinflowShapes.Control)
                         .background(FinflowPurpleLight),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.CheckCircle,
+                        imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         tint = FinflowPurple,
                         modifier = Modifier.size(18.dp)
@@ -427,7 +430,7 @@ fun BudgetsTabContent(
                 }
                 Column {
                     Text(
-                        text = tr("Regras & Automatismos", "Rules & Automations"),
+                        text = tr("Regras & automatismos", "Rules & automations"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextPrimary
@@ -447,7 +450,7 @@ fun BudgetsTabContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = tr("Transição Automática (Rollover)", "Automatic Carry-over (Rollover)"),
+                        text = tr("Transição automática (rollover)", "Automatic carry-over (rollover)"),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FinflowTextPrimary
@@ -493,12 +496,12 @@ fun CategoryBudgetCard(budgetItem: BudgetProgress) {
     val statusLabel = when (budgetItem.status) {
         BudgetStatus.EXCEEDED -> "Ultrapassado"
         BudgetStatus.WARNING -> tr("Atenção", "Warning")
-        BudgetStatus.OK -> "No Plano"
+        BudgetStatus.OK -> "No plano"
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
     ) {
@@ -520,7 +523,7 @@ fun CategoryBudgetCard(budgetItem: BudgetProgress) {
                     Box(
                         modifier = Modifier
                             .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .background(Color(budgetItem.colorHex).copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -541,7 +544,7 @@ fun CategoryBudgetCard(budgetItem: BudgetProgress) {
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(FinflowShapes.Control)
                         .background(statusBg)
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
@@ -598,7 +601,7 @@ fun GoalMiniCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface),
         border = BorderStroke(1.dp, FinflowBorderSubtle)
     ) {
@@ -622,11 +625,11 @@ fun GoalMiniCard(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(FinflowSecondaryLight),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "🎯", fontSize = 18.sp)
+                        Icon(Icons.Outlined.Flag, contentDescription = null, tint = FinflowSecondary, modifier = Modifier.size(18.dp))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -656,7 +659,7 @@ fun GoalMiniCard(
                 // Percentage Badge Pill
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(FinflowShapes.Control)
                         .background(badgeBg)
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
@@ -666,7 +669,7 @@ fun GoalMiniCard(
                     ) {
                         if (isComplete) {
                             Icon(
-                                imageVector = Icons.Default.CheckCircle,
+                                imageVector = Icons.Outlined.CheckCircle,
                                 contentDescription = null,
                                 tint = badgeColor,
                                 modifier = Modifier.size(13.dp)
@@ -761,7 +764,7 @@ fun GoalMiniCard(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.TrendingUp,
+                                imageVector = Icons.Outlined.TrendingUp,
                                 contentDescription = null,
                                 tint = FinflowTextMuted,
                                 modifier = Modifier.size(13.dp)
@@ -811,7 +814,7 @@ fun AddBudgetDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = tr("Novo Orçamento", "New Budget"),
+                text = tr("Novo orçamento", "New budget"),
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
             )
@@ -823,7 +826,7 @@ fun AddBudgetDialog(
                     onExpandedChange = { expanded = !expanded }
                 ) {
                     OutlinedTextField(
-                        value = selectedCategory?.name ?: tr("Selecionar Categoria", "Select Category"),
+                        value = selectedCategory?.name ?: tr("Selecionar categoria", "Select category"),
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(tr("Categoria", "Category")) },
@@ -851,7 +854,7 @@ fun AddBudgetDialog(
                 OutlinedTextField(
                     value = limitText,
                     onValueChange = { limitText = it },
-                    label = { Text(tr("Teto Mensal (€)", "Monthly Cap (€)")) },
+                    label = { Text(tr("Teto mensal (€)", "Monthly cap (€)")) },
                     placeholder = { Text("Ex: 350") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -893,7 +896,7 @@ fun AddGoalDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = tr("Nova Meta de Poupança", "New Savings Goal"),
+                text = tr("Nova meta de poupança", "New savings goal"),
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
             )
@@ -903,7 +906,7 @@ fun AddGoalDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(tr("Nome da Meta", "Goal Name")) },
+                    label = { Text(tr("Nome da meta", "Goal name")) },
                     placeholder = { Text(tr("Ex: Férias de Verão", "E.g. Summer Holidays")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -912,7 +915,7 @@ fun AddGoalDialog(
                 OutlinedTextField(
                     value = targetText,
                     onValueChange = { targetText = it },
-                    label = { Text(tr("Montante Alvo (€)", "Target Amount (€)")) },
+                    label = { Text(tr("Montante alvo (€)", "Target amount (€)")) },
                     placeholder = { Text("Ex: 1500") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,

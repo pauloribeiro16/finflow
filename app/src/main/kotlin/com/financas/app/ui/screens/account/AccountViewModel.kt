@@ -451,8 +451,8 @@ class AccountViewModel(
     fun updateThemeMode(mode: String) {
         userProfileStore?.setThemeMode(mode)
         val msg = when (mode) {
-            "DARK" -> "Modo Noturno ativado."
-            "LIGHT" -> "Modo Diurno ativado."
+            "DARK" -> "Modo noturno ativado."
+            "LIGHT" -> "Modo diurno ativado."
             else -> tr("Modo automático do sistema ativado.", "Automatic system mode enabled.")
         }
         _uiState.update { it.copy(themeMode = mode, message = msg) }

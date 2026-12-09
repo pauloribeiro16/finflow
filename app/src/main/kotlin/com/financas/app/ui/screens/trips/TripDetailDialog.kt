@@ -1,5 +1,11 @@
 package com.financas.app.ui.screens.trips
 
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Share
+import com.financas.app.ui.components.FinflowTopBar
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,12 +26,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.PlaylistAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -94,32 +97,21 @@ internal fun TripDetailDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(modifier = Modifier.fillMaxSize().background(DarkBackground)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            FinflowTopBar(
+                title = "${item.trip.emoji} ${item.trip.name}".trim(),
+                eyebrow = tr("Viagens", "Trips"),
+                onBack = onDismiss
             ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = TextPrimary)
-                }
-                Text(
-                    "${item.trip.emoji} ${item.trip.name}",
-                    modifier = Modifier.weight(1f),
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
                 if (s.expenseCount > 0) {
                     IconButton(onClick = onShare) {
-                        Icon(Icons.Default.Share, contentDescription = tr("Partilhar resumo", "Share summary"), tint = TextSecondary)
+                        Icon(Icons.Outlined.Share, contentDescription = tr("Partilhar resumo", "Share summary"), tint = TextSecondary)
                     }
                 }
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = tr("Editar viagem", "Edit trip"), tint = TextSecondary)
+                    Icon(Icons.Outlined.Edit, contentDescription = tr("Editar viagem", "Edit trip"), tint = TextSecondary)
                 }
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Default.Delete, contentDescription = tr("Apagar viagem", "Delete trip"), tint = AccentCoral)
+                    Icon(Icons.Outlined.Delete, contentDescription = tr("Apagar viagem", "Delete trip"), tint = AccentCoral)
                 }
             }
 
@@ -197,9 +189,9 @@ internal fun TripDetailDialog(
                         onClick = { showPicker = true },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = FinflowShapes.Control
                     ) {
-                        Icon(Icons.Default.PlaylistAdd, contentDescription = null, tint = Color.White)
+                        Icon(Icons.Outlined.PlaylistAdd, contentDescription = null, tint = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text(tr("Escolher gastos", "Pick expenses"), color = Color.White, fontWeight = FontWeight.SemiBold)
                     }
@@ -361,7 +353,7 @@ private fun recolorDuplicates(slices: List<DonutSlice>): List<DonutSlice> {
 private fun KpiTile(label: String, value: String, modifier: Modifier = Modifier, hint: String? = null) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FinflowShapes.Card)
             .background(DarkSurfaceVariant)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -414,7 +406,7 @@ private fun ExpenseLine(tx: TransactionEntity, state: TripsUiState, onRemove: ((
         Text(MoneyCents.formatCents(tx.amountCents, isPrivacy), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
         if (onRemove != null) {
             IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Default.Close, contentDescription = tr("Tirar da viagem", "Remove from trip"), tint = TextMuted, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.Close, contentDescription = tr("Tirar da viagem", "Remove from trip"), tint = TextMuted, modifier = Modifier.size(16.dp))
             }
         }
     }

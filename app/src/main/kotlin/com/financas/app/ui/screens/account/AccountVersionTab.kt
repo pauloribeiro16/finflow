@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.account
 
+import androidx.compose.material.icons.outlined.Science
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -18,14 +21,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SystemUpdate
 import com.financas.app.core.version.AppReleaseManager
 import com.financas.app.core.version.ReleaseType
 import androidx.compose.material3.AlertDialog
@@ -81,7 +84,7 @@ internal fun ReleaseNotesDialog(
             ) {
                 Column {
                     Text(
-                        text = tr("Histórico de Versões", "Version History"),
+                        text = tr("Histórico de versões", "Version history"),
                         color = TextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -94,7 +97,7 @@ internal fun ReleaseNotesDialog(
                 }
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(FinflowShapes.Control)
                         .background(AccentBlue.copy(alpha = 0.15f))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
@@ -125,7 +128,7 @@ internal fun ReleaseNotesDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = FinflowShapes.Card,
                         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
                     ) {
                         Column(
@@ -250,7 +253,7 @@ internal fun VersionTabContent(
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -292,7 +295,7 @@ internal fun VersionTabContent(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -335,7 +338,7 @@ internal fun VersionTabContent(
         if (com.financas.app.BuildConfig.IS_DEMO) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = AccentPurple.copy(alpha = 0.12f)),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentPurple.copy(alpha = 0.4f))
             ) {
@@ -344,11 +347,11 @@ internal fun VersionTabContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = "🎭", fontSize = 20.sp)
+                        Icon(Icons.Outlined.Science, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = tr("Modo Demonstração (Showcase)", "Demo Mode (Showcase)"),
+                                text = tr("Modo demonstração (showcase)", "Demo mode (showcase)"),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AccentPurple
@@ -364,18 +367,18 @@ internal fun VersionTabContent(
                     Button(
                         onClick = onResetDemoData,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = FinflowShapes.Control,
                         colors = ButtonDefaults.buttonColors(containerColor = AccentPurple)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Refresh,
+                            imageVector = Icons.Outlined.Refresh,
                             contentDescription = null,
                             tint = androidx.compose.ui.graphics.Color.White,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = tr("Repor Dados de Demonstração", "Reset Demo Data"),
+                            text = tr("Repor dados de demonstração", "Reset demo data"),
                             color = androidx.compose.ui.graphics.Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -386,7 +389,7 @@ internal fun VersionTabContent(
         // Card 1: Versão do Software & Auto-Updater
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -417,7 +420,7 @@ internal fun VersionTabContent(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .background(AccentBlue.copy(alpha = 0.15f))
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
@@ -436,11 +439,11 @@ internal fun VersionTabContent(
                         Button(
                             onClick = onCheckForUpdates,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FinflowShapes.Control,
                             colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Refresh,
+                                imageVector = Icons.Outlined.Refresh,
                                 contentDescription = null,
                                 tint = AccentBlue,
                                 modifier = Modifier.size(18.dp)
@@ -458,7 +461,7 @@ internal fun VersionTabContent(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(FinflowShapes.Card)
                                 .background(DarkSurfaceVariant)
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -481,7 +484,7 @@ internal fun VersionTabContent(
                     is com.financas.app.data.updater.UpdateUiState.UpToDate -> {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FinflowShapes.Card,
                             colors = CardDefaults.cardColors(containerColor = AccentEmerald.copy(alpha = 0.08f)),
                             border = androidx.compose.foundation.BorderStroke(1.dp, AccentEmerald.copy(alpha = 0.3f))
                         ) {
@@ -497,7 +500,7 @@ internal fun VersionTabContent(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.CheckCircle,
+                                        imageVector = Icons.Outlined.CheckCircle,
                                         contentDescription = null,
                                         tint = AccentEmerald,
                                         modifier = Modifier.size(20.dp)
@@ -532,7 +535,7 @@ internal fun VersionTabContent(
                     is com.financas.app.data.updater.UpdateUiState.Available -> {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FinflowShapes.Card,
                             colors = CardDefaults.cardColors(containerColor = AccentBlue.copy(alpha = 0.10f)),
                             border = androidx.compose.foundation.BorderStroke(1.dp, AccentBlue.copy(alpha = 0.4f))
                         ) {
@@ -544,7 +547,7 @@ internal fun VersionTabContent(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Default.SystemUpdate,
+                                        imageVector = Icons.Outlined.SystemUpdate,
                                         contentDescription = null,
                                         tint = AccentBlue,
                                         modifier = Modifier.size(20.dp)
@@ -570,11 +573,11 @@ internal fun VersionTabContent(
                                 Button(
                                     onClick = { onDownloadUpdate(updateState.info) },
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = FinflowShapes.Control,
                                     colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.FileDownload,
+                                        imageVector = Icons.Outlined.FileDownload,
                                         contentDescription = null,
                                         tint = androidx.compose.ui.graphics.Color.White,
                                         modifier = Modifier.size(18.dp)
@@ -594,7 +597,7 @@ internal fun VersionTabContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(FinflowShapes.Card)
                                 .background(DarkSurfaceVariant)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -632,11 +635,11 @@ internal fun VersionTabContent(
                         Button(
                             onClick = { onInstallApk(updateState.apkFile) },
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = FinflowShapes.Control,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = Icons.Outlined.Check,
                                 contentDescription = null,
                                 tint = androidx.compose.ui.graphics.Color.White,
                                 modifier = Modifier.size(18.dp)
@@ -654,7 +657,7 @@ internal fun VersionTabContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(FinflowShapes.Card)
                                 .background(AccentCoral.copy(alpha = 0.1f))
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -678,11 +681,11 @@ internal fun VersionTabContent(
                 Button(
                     onClick = onOpenReleaseNotes,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = FinflowShapes.Control,
                     colors = ButtonDefaults.buttonColors(containerColor = AccentBlue.copy(alpha = 0.12f))
                 ) {
                     Icon(
-                        imageVector = Icons.Default.History,
+                        imageVector = Icons.Outlined.History,
                         contentDescription = null,
                         tint = AccentBlue,
                         modifier = Modifier.size(18.dp)
@@ -700,7 +703,7 @@ internal fun VersionTabContent(
         // Card 2: Estatísticas da Base de Dados & Sistema Local
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -711,7 +714,7 @@ internal fun VersionTabContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = tr("Sistema & Base de Dados", "System & Database"),
+                    text = tr("Sistema & base de dados", "System & database"),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -721,7 +724,7 @@ internal fun VersionTabContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(tr("Motor da Base de Dados", "Database Engine"), fontSize = 13.sp, color = TextSecondary)
+                    Text(tr("Motor da base de dados", "Database engine"), fontSize = 13.sp, color = TextSecondary)
                     Text("SQLite Room v1", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 }
 
@@ -729,7 +732,7 @@ internal fun VersionTabContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(tr("Movimentos Gravados", "Saved Transactions"), fontSize = 13.sp, color = TextSecondary)
+                    Text(tr("Movimentos gravados", "Saved transactions"), fontSize = 13.sp, color = TextSecondary)
                     Text(tr("${uiState.totalTransactionsCount} transações", "${uiState.totalTransactionsCount} transactions"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = AccentEmerald)
                 }
 
@@ -737,7 +740,7 @@ internal fun VersionTabContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(tr("Categorias Principais", "Main Categories"), fontSize = 13.sp, color = TextSecondary)
+                    Text(tr("Categorias principais", "Main categories"), fontSize = 13.sp, color = TextSecondary)
                     Text(tr("${uiState.parentCategories.size} categorias", "${uiState.parentCategories.size} categories"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 }
 
@@ -745,7 +748,7 @@ internal fun VersionTabContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(tr("Modo Operacional", "Operating Mode"), fontSize = 13.sp, color = TextSecondary)
+                    Text(tr("Modo operacional", "Operating mode"), fontSize = 13.sp, color = TextSecondary)
                     Text(tr("Dados locais (sem servidor)", "Local data (no server)"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = AccentEmerald)
                 }
             }
@@ -754,7 +757,7 @@ internal fun VersionTabContent(
         // Card 3: Aviso Legal & Disclaimer Financeiro
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -769,13 +772,13 @@ internal fun VersionTabContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Info,
+                        imageVector = Icons.Outlined.Info,
                         contentDescription = null,
                         tint = AccentAmber,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = tr("Aviso Legal & Isenção", "Legal Notice & Disclaimer"),
+                        text = tr("Aviso legal & isenção", "Legal notice & disclaimer"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary

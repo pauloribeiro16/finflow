@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.BorderStroke
@@ -21,8 +23,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -78,7 +80,7 @@ internal fun DayByDaySection(
         // Calendar Grid Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
@@ -90,7 +92,7 @@ internal fun DayByDaySection(
             ) {
                 Column {
                     Text(
-                        text = tr("Calendário de Gastos", "Spending Calendar"),
+                        text = tr("Calendário de gastos", "Spending calendar"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -116,7 +118,7 @@ internal fun DayByDaySection(
         val selection = uiState.selectedCalendarDay
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {

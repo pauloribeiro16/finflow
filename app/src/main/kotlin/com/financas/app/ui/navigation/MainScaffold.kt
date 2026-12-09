@@ -1,5 +1,8 @@
 package com.financas.app.ui.navigation
 
+import com.financas.app.ui.components.FinflowTopBar
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.activity.compose.BackHandler
@@ -27,20 +30,19 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -106,11 +108,11 @@ import java.time.YearMonth
 import kotlinx.coroutines.launch
 
 enum class NavTab(val icon: ImageVector, val visualOrder: Int) {
-    HOME(Icons.Default.GridView, 0),
-    TRANSACTIONS(Icons.AutoMirrored.Filled.ReceiptLong, 1),
-    ANALYTICS(Icons.Default.PieChart, 2),
-    BUDGETS(Icons.Default.AccountBalanceWallet, 3),
-    ACCOUNT(Icons.Default.Settings, 4)
+    HOME(Icons.Outlined.GridView, 0),
+    TRANSACTIONS(Icons.AutoMirrored.Outlined.ReceiptLong, 1),
+    ANALYTICS(Icons.Outlined.PieChart, 2),
+    BUDGETS(Icons.Outlined.AccountBalanceWallet, 3),
+    ACCOUNT(Icons.Outlined.Settings, 4)
 }
 
 private val pagerTabs = listOf(NavTab.HOME, NavTab.TRANSACTIONS, NavTab.ANALYTICS, NavTab.BUDGETS)
@@ -322,6 +324,7 @@ fun MainScaffold(
                             }
                         },
                         onOpenAccount = { showAccount = true },
+                        onCloseAccount = { showAccount = false },
                         photoUri = profilePhotoUri,
                         userName = userName
                     )
@@ -423,6 +426,7 @@ private fun FinflowFixedHeader(
     isPrivacyMode: Boolean,
     onTogglePrivacy: () -> Unit,
     onOpenAccount: () -> Unit,
+    onCloseAccount: () -> Unit,
     photoUri: String?,
     userName: String?
 ) {
@@ -432,22 +436,8 @@ private fun FinflowFixedHeader(
     val budgetsUiState by budgetsViewModel.uiState.collectAsState()
     val strings = LocalAppStrings.current
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            Text(
-                text = "Finflow",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = AccentBlue
-            )
-            Text(
-                text = when (selectedTab) {
+    FinflowTopBar(
+        title = when (selectedTab) {
                     NavTab.HOME -> strings.navHome
                     NavTab.TRANSACTIONS -> strings.navTransactions
                     NavTab.ANALYTICS -> strings.navAnalytics
@@ -458,16 +448,8 @@ private fun FinflowFixedHeader(
                     }
                     NavTab.ACCOUNT -> strings.navAccount
                 },
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = FinflowTextPrimary
-            )
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        onBack = if (selectedTab == NavTab.ACCOUNT) onCloseAccount else null
+    ) {
             when (selectedTab) {
                 NavTab.HOME -> {
                     MonthSelector(
@@ -502,8 +484,8 @@ private fun FinflowFixedHeader(
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.ChevronLeft,
-                                    contentDescription = tr("Ano Anterior", "Previous Year"),
+                                    imageVector = Icons.Outlined.ChevronLeft,
+                                    contentDescription = tr("Ano anterior", "Previous year"),
                                     tint = FinflowTextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -522,8 +504,8 @@ private fun FinflowFixedHeader(
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = tr("Ano Seguinte", "Next Year"),
+                                    imageVector = Icons.Outlined.ChevronRight,
+                                    contentDescription = tr("Ano seguinte", "Next year"),
                                     tint = FinflowTextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -569,8 +551,8 @@ private fun FinflowFixedHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isPrivacyMode) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (isPrivacyMode) "Modo Privacidade Ativo (Mostrar Valores)" else "Ativar Modo Privacidade (Ocultar Valores)",
+                    imageVector = if (isPrivacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = if (isPrivacyMode) "Modo privacidade ativo (mostrar valores)" else "Ativar modo privacidade (ocultar valores)",
                     tint = if (isPrivacyMode) AccentBlue else FinflowTextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -586,8 +568,8 @@ private fun FinflowFixedHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isAppDark) Icons.Default.DarkMode else Icons.Default.LightMode,
-                    contentDescription = if (isAppDark) "Alternar para Modo Diurno" else "Alternar para Modo Noturno",
+                    imageVector = if (isAppDark) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
+                    contentDescription = if (isAppDark) "Alternar para modo diurno" else "Alternar para modo noturno",
                     tint = if (isAppDark) FinflowAmber else FinflowTextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -599,7 +581,6 @@ private fun FinflowFixedHeader(
                 onClick = onOpenAccount,
                 size = 36.dp
             )
-        }
     }
 }
 
@@ -628,7 +609,7 @@ fun FinflowBottomNavBar(
             // Tab 1: Home
             FinflowNavItem(
                 label = strings.navHome,
-                icon = Icons.Default.GridView,
+                icon = Icons.Outlined.GridView,
                 isSelected = selectedTab == NavTab.HOME,
                 onClick = { onSelectTab(NavTab.HOME) }
             )
@@ -636,7 +617,7 @@ fun FinflowBottomNavBar(
             // Tab 2: Transactions
             FinflowNavItem(
                 label = strings.navTransactions,
-                icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
                 isSelected = selectedTab == NavTab.TRANSACTIONS,
                 onClick = { onSelectTab(NavTab.TRANSACTIONS) }
             )
@@ -649,7 +630,7 @@ fun FinflowBottomNavBar(
             // Tab 4: Analytics
             FinflowNavItem(
                 label = strings.navAnalytics,
-                icon = Icons.Default.PieChart,
+                icon = Icons.Outlined.PieChart,
                 isSelected = selectedTab == NavTab.ANALYTICS,
                 onClick = { onSelectTab(NavTab.ANALYTICS) }
             )
@@ -657,7 +638,7 @@ fun FinflowBottomNavBar(
             // Tab 5: Wealth
             FinflowNavItem(
                 label = strings.navWealth,
-                icon = Icons.Default.AccountBalanceWallet,
+                icon = Icons.Outlined.AccountBalanceWallet,
                 isSelected = selectedTab == NavTab.BUDGETS,
                 onClick = { onSelectTab(NavTab.BUDGETS) }
             )
@@ -695,7 +676,7 @@ private fun FinflowNavItem(
 
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FinflowShapes.Control)
             .background(FinflowPrimary.copy(alpha = pillAlpha))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -764,8 +745,8 @@ private fun FinflowCenterActionItem(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = tr("Nova Transação", "New Transaction"),
+                imageVector = Icons.Outlined.Add,
+                contentDescription = tr("Nova transação", "New transaction"),
                 tint = Color.White,
                 modifier = Modifier.size(26.dp)
             )

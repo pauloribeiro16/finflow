@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.trips
 
+import com.financas.app.ui.components.FinflowTopBar
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,11 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -110,7 +112,7 @@ internal fun TripEditorDialog(
                             option,
                             fontSize = 22.sp,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(if (option == emoji) AccentBlue.copy(alpha = 0.25f) else Color.Transparent)
                                 .clickable { emoji = option }
                                 .padding(6.dp)
@@ -170,8 +172,8 @@ internal fun TripEditorDialog(
 private fun DateChip(label: String, epochDay: Long?, modifier: Modifier, onClick: () -> Unit, onClear: () -> Unit) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
+            .clip(FinflowShapes.Card)
+            .border(1.dp, DarkBorder, FinflowShapes.Card)
             .clickable(onClick = onClick)
             .padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -182,7 +184,7 @@ private fun DateChip(label: String, epochDay: Long?, modifier: Modifier, onClick
         }
         if (epochDay != null) {
             IconButton(onClick = onClear) {
-                Icon(Icons.Default.Close, contentDescription = tr("Limpar", "Clear"), tint = TextMuted)
+                Icon(Icons.Outlined.Close, contentDescription = tr("Limpar", "Clear"), tint = TextMuted)
             }
         }
     }
@@ -224,27 +226,17 @@ internal fun TripExpensePickerDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(modifier = Modifier.fillMaxSize().background(DarkBackground)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = tr("Fechar", "Close"), tint = TextPrimary)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(tr("Gastos de ${trip.name}", "${trip.name} expenses"), fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        tr("${selected.size} escolhidos · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}", "${selected.size} selected · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-            }
+            FinflowTopBar(
+                title = tr("Gastos de ${trip.name}", "${trip.name} expenses"),
+                eyebrow = tr("Viagens", "Trips"),
+                subtitle = tr("${selected.size} escolhidos · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}", "${selected.size} selected · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}"),
+                onBack = onDismiss
+            )
 
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it.take(60) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 placeholder = { Text(tr("Pesquisar descrição ou categoria", "Search description or category")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
@@ -294,7 +286,7 @@ internal fun TripExpensePickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .clickable { selected = if (checked) selected - tx.id else selected + tx.id }
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -337,7 +329,7 @@ internal fun TripExpensePickerDialog(
                     onClick = { onConfirm(selected) },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = FinflowShapes.Control
                 ) {
                     Text(
                         tr("Guardar ${selected.size} gastos · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}", "Save ${selected.size} expenses · ${MoneyCents.formatCents(selectedTotal, isPrivacy)}"),
@@ -372,7 +364,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         color = if (selected) AccentBlue else TextSecondary,
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(if (selected) AccentBlue.copy(alpha = 0.16f) else DarkSurfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)

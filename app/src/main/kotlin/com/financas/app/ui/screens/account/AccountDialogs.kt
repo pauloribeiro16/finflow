@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -15,13 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -77,19 +78,19 @@ internal fun AddSubcategoryDialog(
         onDismissRequest = { onDismiss() },
         containerColor = DarkSurface,
         title = {
-            Text(tr("Nova Subcategoria", "New Subcategory"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Nova subcategoria", "New subcategory"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(tr("Categoria Pai:", "Parent Category:"), fontSize = 12.sp, color = TextSecondary)
+                Text(tr("Categoria pai:", "Parent category:"), fontSize = 12.sp, color = TextSecondary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     uiState.parentCategories.forEach { parent ->
                         val isSelected = parent.id == selectedParentId
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(if (isSelected) AccentBlue else DarkSurfaceVariant)
-                                .border(1.dp, if (isSelected) AccentBlue else DarkBorder, RoundedCornerShape(6.dp))
+                                .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Control)
                                 .clickable { selectedParentId = parent.id }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
@@ -105,7 +106,7 @@ internal fun AddSubcategoryDialog(
                 OutlinedTextField(
                     value = subName,
                     onValueChange = { subName = it },
-                    label = { Text(tr("Nome da Subcategoria", "Subcategory Name")) },
+                    label = { Text(tr("Nome da subcategoria", "Subcategory name")) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentBlue,
@@ -121,7 +122,7 @@ internal fun AddSubcategoryDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(tr("Gasto/Rendimento Fixo?", "Fixed Expense/Income?"), fontSize = 13.sp, color = TextPrimary)
+                    Text(tr("Gasto/Rendimento Fixo?", "Fixed expense/income?"), fontSize = 13.sp, color = TextPrimary)
                     Switch(
                         checked = isFixed,
                         onCheckedChange = { isFixed = it },
@@ -209,7 +210,7 @@ internal fun AddContextDialog(
         onDismissRequest = { onDismiss() },
         containerColor = DarkSurface,
         title = {
-            Text(tr("Novo Contexto «Onde»", "New «Where» Context"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Novo contexto «onde»", "New «Where» Context"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -221,7 +222,7 @@ internal fun AddContextDialog(
                 OutlinedTextField(
                     value = contextTagInput,
                     onValueChange = { contextTagInput = it },
-                    label = { Text(tr("Nome do Contexto", "Context Name")) },
+                    label = { Text(tr("Nome do contexto", "Context name")) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentBlue,
@@ -265,7 +266,7 @@ internal fun RestoreBackupDialog(
         onDismissRequest = { onDismiss() },
         containerColor = DarkSurface,
         title = {
-            Text(tr("Restaurar Backup JSON", "Restore JSON Backup"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Restaurar backup JSON", "Restore JSON Backup"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -283,7 +284,7 @@ internal fun RestoreBackupDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(imageVector = Icons.Default.FileDownload, contentDescription = null, tint = AccentBlue)
+                    Icon(imageVector = Icons.Outlined.FileDownload, contentDescription = null, tint = AccentBlue)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(tr("Escolher ficheiro (.finflow ou .json)", "Choose file (.finflow or .json)"), color = AccentBlue)
                 }
@@ -320,7 +321,7 @@ internal fun RestoreBackupDialog(
                 enabled = jsonRestoreInput.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
             ) {
-                Text(tr("Restaurar Texto", "Restore Text"), color = Color.White)
+                Text(tr("Restaurar texto", "Restore text"), color = Color.White)
             }
         },
         dismissButton = {
@@ -346,7 +347,7 @@ internal fun AddBudgetDialog(
         onDismissRequest = { onDismiss() },
         containerColor = DarkSurface,
         title = {
-            Text(tr("Novo Orçamento", "New Budget"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Novo orçamento", "New budget"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -363,9 +364,9 @@ internal fun AddBudgetDialog(
                             val isSelected = category.id == selectedCategoryId
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSelected) AccentBlue else DarkSurfaceVariant)
-                                    .border(1.dp, if (isSelected) AccentBlue else DarkBorder, RoundedCornerShape(6.dp))
+                                    .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Control)
                                     .clickable { selectedCategoryId = category.id }
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
@@ -382,7 +383,7 @@ internal fun AddBudgetDialog(
                 OutlinedTextField(
                     value = limitInput,
                     onValueChange = { limitInput = it },
-                    label = { Text(tr("Limite Mensal (€)", "Monthly Limit (€)")) },
+                    label = { Text(tr("Limite mensal (€)", "Monthly limit (€)")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -437,7 +438,7 @@ internal fun EditBudgetDialog(
         containerColor = DarkSurface,
         title = {
             Text(
-                tr("Editar Orçamento", "Edit Budget"),
+                tr("Editar orçamento", "Edit budget"),
                 color = TextPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
@@ -453,7 +454,7 @@ internal fun EditBudgetDialog(
                 OutlinedTextField(
                     value = limitInput,
                     onValueChange = { limitInput = it },
-                    label = { Text(tr("Limite Mensal (€)", "Monthly Limit (€)")) },
+                    label = { Text(tr("Limite mensal (€)", "Monthly limit (€)")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -546,14 +547,14 @@ internal fun AddGoalDialog(
         onDismissRequest = { onDismiss() },
         containerColor = DarkSurface,
         title = {
-            Text(tr("Nova Meta", "New Goal"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Nova meta", "New goal"), color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it },
-                    label = { Text(tr("Nome da Meta", "Goal Name")) },
+                    label = { Text(tr("Nome da meta", "Goal name")) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentBlue,

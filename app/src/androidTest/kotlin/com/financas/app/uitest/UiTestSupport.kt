@@ -92,7 +92,7 @@ fun ComposeTestRule.openAccountScreen(timeoutMillis: Long = 20_000) {
         onAllNodesWithText(currentUserInitials()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
     }
     waitUntil(timeoutMillis = timeoutMillis) {
-        onAllNodesWithText("Sistema & Versão").fetchSemanticsNodes().isNotEmpty()
+        onAllNodesWithText("Sistema & versão").fetchSemanticsNodes().isNotEmpty()
     }
 }
 
@@ -247,7 +247,7 @@ fun mostRecentMerchantOfCurrentMonth(): String {
 
 /**
  * Nome da primeira categoria pai (ordenadas por sortOrder).
- * É a categoria pré-selecionada no diálogo "Nova Subcategoria".
+ * É a categoria pré-selecionada no diálogo "Nova subcategoria".
  */
 fun firstParentCategoryName(): String {
     val app = InstrumentationRegistry.getInstrumentation()

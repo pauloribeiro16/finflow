@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.budgets
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -20,12 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -215,7 +216,7 @@ fun AllocateAssetDialog(
         containerColor = FinflowSurface,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tr("Alocar Saldo", "Allocate Balance"), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = FinflowTextPrimary)
+                Text(tr("Alocar saldo", "Allocate balance"), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = FinflowTextPrimary)
                 Text(
                     text = tr("${source.name} · Saldo disponível: ${MoneyCents(maxCents).formatPt(isPrivacyMode)}", "${source.name} · Available balance: ${MoneyCents(maxCents).formatPt(isPrivacyMode)}"),
                     fontSize = 12.sp,
@@ -237,7 +238,7 @@ fun AllocateAssetDialog(
                 )
                 if (targets.isEmpty()) {
                     Text(
-                        text = tr("Ainda não tens outros ativos criados. Adiciona primeiro uma aplicação (ex.: um ETF ou PPR) em \"Nova Aplicação\".", "You don't have any other holdings yet. First add one (e.g. an ETF or PPR) under \"New Holding\"."),
+                        text = tr("Ainda não tens outros ativos criados. Adiciona primeiro uma aplicação (ex.: um ETF ou PPR) em \"Nova aplicação\".", "You don't have any other holdings yet. First add one (e.g. an ETF or PPR) under \"New holding\"."),
                         fontSize = 12.sp,
                         color = FinflowTextMuted
                     )
@@ -251,7 +252,7 @@ fun AllocateAssetDialog(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSelected) FinflowPrimary else FinflowSurfaceContainer)
                                     .clickable { selectedTargetId = target.id }
                                     .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -325,7 +326,7 @@ fun AllocateAssetDialog(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(if (isPicked) FinflowPrimary else FinflowSurfaceContainer)
                                 .clickable { amountText = value }
                                 .padding(vertical = 8.dp),
@@ -352,7 +353,7 @@ fun AllocateAssetDialog(
                 } else if (amountCents in 1L until maxCents) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "A alocar: ${MoneyCents(amountCents).formatPt(isPrivacyMode)}${if (selectedTarget != null) " ➔ ${selectedTarget.name}" else ""}",
+                            text = "A alocar: ${MoneyCents(amountCents).formatPt(isPrivacyMode)}${if (selectedTarget != null) " → ${selectedTarget.name}" else ""}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = FinflowTextPrimary
@@ -382,7 +383,7 @@ fun AllocateAssetDialog(
                 )
             ) {
                 Text(
-                    text = tr("Confirmar Alocação", "Confirm Allocation"),
+                    text = tr("Confirmar alocação", "Confirm allocation"),
                     color = if (isValid) FinflowTextInverse else FinflowTextMuted,
                     fontWeight = FontWeight.Bold
                 )
@@ -431,7 +432,7 @@ fun AddEditInvestmentSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = FinflowSurface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = FinflowShapes.Sheet,
         dragHandle = null
     ) {
         Column(
@@ -451,7 +452,7 @@ fun AddEditInvestmentSheet(
             ) {
                 Column {
                     Text(
-                        text = if (initialAsset == null) tr("Nova Aplicação / Ativo", "New Holding / Asset") else tr("Editar Aplicação", "Edit Holding"),
+                        text = if (initialAsset == null) tr("Nova aplicação / ativo", "New holding / asset") else tr("Editar aplicação", "Edit holding"),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextPrimary
@@ -470,7 +471,7 @@ fun AddEditInvestmentSheet(
                         .background(FinflowSurfaceContainer)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Outlined.Close,
                         contentDescription = tr("Fechar", "Close"),
                         tint = FinflowTextSecondary,
                         modifier = Modifier.size(18.dp)
@@ -481,7 +482,7 @@ fun AddEditInvestmentSheet(
             // 1. Tipo de Ativo
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = tr("Tipo de Ativo", "Asset Type"),
+                    text = tr("Tipo de ativo", "Asset type"),
                     fontSize = 13.sp,
                     color = FinflowTextSecondary,
                     fontWeight = FontWeight.SemiBold
@@ -496,18 +497,18 @@ fun AddEditInvestmentSheet(
                         val isSelected = selectedType == typeOption
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(FinflowShapes.Card)
                                 .background(if (isSelected) FinflowPrimaryContainer else FinflowSurfaceContainer)
                                 .border(
                                     1.dp,
                                     if (isSelected) FinflowPrimary else FinflowBorderSubtle,
-                                    RoundedCornerShape(12.dp)
+                                    FinflowShapes.Card
                                 )
                                 .clickable { selectedType = typeOption }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = "${emojiForInvestmentType(typeOption)} ${typeOption.label}",
+                                text = typeOption.label,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isSelected) Color.White else FinflowTextSecondary
@@ -525,7 +526,7 @@ fun AddEditInvestmentSheet(
                     if (it.isNotBlank()) nameError = false
                 },
                 isError = nameError,
-                label = { Text(tr("Nome da Aplicação *", "Holding Name *")) },
+                label = { Text(tr("Nome da aplicação *", "Holding name *")) },
                 placeholder = { Text(tr("Ex: PPR Agressivo, Core S&P 500 ETF, DP 3.5%", "E.g. Aggressive PPR, Core S&P 500 ETF, 3.5% term deposit")) },
                 supportingText = if (nameError) {
                     { Text(tr("O nome da aplicação é obrigatório", "The holding name is required"), color = FinflowCoral) }
@@ -540,7 +541,7 @@ fun AddEditInvestmentSheet(
                 OutlinedTextField(
                     value = institution,
                     onValueChange = { institution = it },
-                    label = { Text(tr("Entidade / Corretora / Banco", "Provider / Broker / Bank")) },
+                    label = { Text(tr("Entidade / corretora / banco", "Provider / broker / bank")) },
                     placeholder = { Text(tr("Ex: Optimize, XTB, CGD, Trade Republic, IGCP", "E.g. Optimize, XTB, CGD, Trade Republic, IGCP")) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     singleLine = true,
@@ -555,9 +556,9 @@ fun AddEditInvestmentSheet(
                     listOf("Optimize", "XTB", "CGD", "Trade Republic", "Banco Invest", "IGCP / CTT").forEach { inst ->
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(FinflowSurfaceContainerLow)
-                                .border(1.dp, FinflowBorderSubtle, RoundedCornerShape(8.dp))
+                                .border(1.dp, FinflowBorderSubtle, FinflowShapes.Control)
                                 .clickable { institution = inst }
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
@@ -579,7 +580,7 @@ fun AddEditInvestmentSheet(
                 OutlinedTextField(
                     value = investedText,
                     onValueChange = { investedText = it },
-                    label = { Text(tr("Capital Investido (€)", "Invested Capital (€)")) },
+                    label = { Text(tr("Capital investido (€)", "Invested capital (€)")) },
                     placeholder = { Text("Ex: 1000") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                     singleLine = true,
@@ -588,7 +589,7 @@ fun AddEditInvestmentSheet(
                 OutlinedTextField(
                     value = currentValueText,
                     onValueChange = { currentValueText = it },
-                    label = { Text(tr("Saldo Atual (€)", "Current Balance (€)")) },
+                    label = { Text(tr("Saldo atual (€)", "Current balance (€)")) },
                     placeholder = { Text("Ex: 1150") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                     singleLine = true,
@@ -600,7 +601,7 @@ fun AddEditInvestmentSheet(
             OutlinedTextField(
                 value = monthlyText,
                 onValueChange = { monthlyText = it },
-                label = { Text(tr("Reforço Mensal (€/mês) — Opcional", "Monthly Top-up (€/month) — Optional")) },
+                label = { Text(tr("Reforço mensal (€/mês) — opcional", "Monthly top-up (€/month) — optional")) },
                 placeholder = { Text(tr("Ex: 200 (para PPR Agressivo)", "E.g. 200 (for an aggressive PPR)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                 singleLine = true,
@@ -623,7 +624,7 @@ fun AddEditInvestmentSheet(
                 OutlinedTextField(
                     value = unitsText,
                     onValueChange = { unitsText = it.replace(',', '.') },
-                    label = { Text(tr("Unidades / Cotas", "Units / Shares")) },
+                    label = { Text(tr("Unidades / cotas", "Units / shares")) },
                     placeholder = { Text(tr("ex: 26.2636", "e.g. 26.2636")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -635,7 +636,7 @@ fun AddEditInvestmentSheet(
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text(tr("Notas Adicionais — Opcional", "Additional Notes — Optional")) },
+                label = { Text(tr("Notas adicionais — opcional", "Additional notes — optional")) },
                 placeholder = { Text(tr("Benefício fiscal, maturidade, etc.", "Tax benefit, maturity, etc.")) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
@@ -675,11 +676,11 @@ fun AddEditInvestmentSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(26.dp),
+                shape = FinflowShapes.Control,
                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
             ) {
                 Text(
-                    text = if (initialAsset == null) tr("Guardar Aplicação", "Save Holding") else tr("Guardar Alterações", "Save Changes"),
+                    text = if (initialAsset == null) tr("Guardar aplicação", "Save holding") else tr("Guardar alterações", "Save changes"),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -706,7 +707,7 @@ fun QuickUpdateAssetDialog(
         title = {
             Column {
                 Text(
-                    text = tr("Atualizar Saldo", "Update Balance"),
+                    text = tr("Atualizar saldo", "Update balance"),
                     fontWeight = FontWeight.Bold,
                     color = FinflowTextPrimary
                 )
@@ -732,7 +733,7 @@ fun QuickUpdateAssetDialog(
                 OutlinedTextField(
                     value = newAmountText,
                     onValueChange = { newAmountText = it },
-                    label = { Text(tr("Novo Valor de Mercado (€)", "New Market Value (€)")) },
+                    label = { Text(tr("Novo valor de mercado (€)", "New market value (€)")) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()

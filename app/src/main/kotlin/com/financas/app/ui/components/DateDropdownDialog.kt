@@ -1,5 +1,7 @@
 package com.financas.app.ui.components
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -13,10 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -78,9 +79,9 @@ fun DateDropdownDialog(
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(FinflowShapes.Card)
                 .background(DarkSurface)
-                .border(1.dp, DarkBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, DarkBorder, FinflowShapes.Card)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -90,7 +91,7 @@ fun DateDropdownDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = tr("Escolher Data", "Choose Date"),
+                    text = tr("Escolher data", "Choose date"),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -99,14 +100,14 @@ fun DateDropdownDialog(
                 if (onSwitchToCalendar != null) {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .clickable { onSwitchToCalendar() }
                             .padding(horizontal = 6.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.CalendarMonth,
+                            imageVector = Icons.Outlined.CalendarMonth,
                             contentDescription = tr("Ver calendário", "View calendar"),
                             tint = AccentBlue,
                             modifier = Modifier.size(16.dp)
@@ -137,12 +138,12 @@ fun DateDropdownDialog(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(if (isSelected) AccentBlue.copy(alpha = 0.25f) else DarkSurfaceVariant)
                             .border(
                                 1.dp,
                                 if (isSelected) AccentBlue else DarkBorder,
-                                RoundedCornerShape(10.dp)
+                                FinflowShapes.Control
                             )
                             .clickable {
                                 selectedDay = date.dayOfMonth
@@ -180,9 +181,9 @@ fun DateDropdownDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(DarkSurfaceHighlight)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                             .clickable { dayExpanded = true }
                             .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
@@ -199,7 +200,7 @@ fun DateDropdownDialog(
                                 color = TextPrimary
                             )
                             Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
+                                imageVector = Icons.Outlined.ArrowDropDown,
                                 contentDescription = null,
                                 tint = AccentBlue,
                                 modifier = Modifier.size(18.dp)
@@ -213,7 +214,7 @@ fun DateDropdownDialog(
                         modifier = Modifier
                             .heightIn(max = 280.dp)
                             .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                     ) {
                         for (d in 1..maxDays) {
                             DropdownMenuItem(
@@ -238,9 +239,9 @@ fun DateDropdownDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(DarkSurfaceHighlight)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                             .clickable { monthExpanded = true }
                             .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
@@ -258,7 +259,7 @@ fun DateDropdownDialog(
                                 maxLines = 1
                             )
                             Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
+                                imageVector = Icons.Outlined.ArrowDropDown,
                                 contentDescription = null,
                                 tint = AccentBlue,
                                 modifier = Modifier.size(18.dp)
@@ -272,7 +273,7 @@ fun DateDropdownDialog(
                         modifier = Modifier
                             .heightIn(max = 280.dp)
                             .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                     ) {
                         DateDropdownUtils.MONTH_NAMES_PT.forEachIndexed { index, name ->
                             val monthNum = index + 1
@@ -299,9 +300,9 @@ fun DateDropdownDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(DarkSurfaceHighlight)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                             .clickable { yearExpanded = true }
                             .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
@@ -318,7 +319,7 @@ fun DateDropdownDialog(
                                 color = TextPrimary
                             )
                             Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
+                                imageVector = Icons.Outlined.ArrowDropDown,
                                 contentDescription = null,
                                 tint = AccentBlue,
                                 modifier = Modifier.size(18.dp)
@@ -332,7 +333,7 @@ fun DateDropdownDialog(
                         modifier = Modifier
                             .heightIn(max = 280.dp)
                             .background(DarkSurface)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                     ) {
                         DateDropdownUtils.DEFAULT_YEARS.forEach { y ->
                             DropdownMenuItem(
@@ -370,7 +371,7 @@ fun DateDropdownDialog(
                         onDismiss()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = FinflowShapes.Control
                 ) {
                     Text(tr("Confirmar", "Confirm"), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }

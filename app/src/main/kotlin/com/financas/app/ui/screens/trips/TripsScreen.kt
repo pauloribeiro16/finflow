@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.trips
 
+import androidx.compose.material.icons.outlined.Luggage
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -190,9 +193,9 @@ private fun TripsHeader(tripCount: Int, totalCents: Long, onCreate: () -> Unit) 
         Button(
             onClick = onCreate,
             colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-            shape = RoundedCornerShape(14.dp)
+            shape = FinflowShapes.Control
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(Icons.Outlined.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(6.dp))
             Text(tr("Nova viagem", "New trip"), color = Color.White, fontWeight = FontWeight.SemiBold)
         }
@@ -207,7 +210,7 @@ private fun EmptyTripsCard(onCreate: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("🧳", fontSize = 36.sp)
+            Icon(Icons.Outlined.Luggage, contentDescription = null, tint = TextMuted, modifier = Modifier.size(36.dp))
             Text(tr("Junta os gastos de uma viagem", "Group a trip's spending"), fontWeight = FontWeight.SemiBold, color = TextPrimary)
             Text(
                 tr(
@@ -227,7 +230,7 @@ private fun TripListCard(item: TripWithSummary, onClick: () -> Unit) {
     val s = item.summary
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {
@@ -288,7 +291,7 @@ private fun TripListCard(item: TripWithSummary, onClick: () -> Unit) {
 internal fun TripCard(title: String? = null, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {

@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.addsheet
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,9 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,14 +49,14 @@ internal fun AddSheetTripChooser(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FinflowShapes.Card)
             .background(FinflowSurfaceContainerLow)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(
-                imageVector = Icons.Default.Flight,
+                imageVector = Icons.Outlined.Flight,
                 contentDescription = null,
                 tint = if (selected != null) FinflowPrimary else FinflowTextMuted,
                 modifier = Modifier.size(20.dp)
@@ -91,7 +92,7 @@ internal fun AddSheetTripChooser(
 
 @Composable
 private fun TripChip(label: String, isSelected: Boolean, isSuggested: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = FinflowShapes.Control
     Row(
         modifier = Modifier
             .clip(shape)

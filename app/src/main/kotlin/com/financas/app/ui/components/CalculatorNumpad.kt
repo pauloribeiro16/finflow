@@ -1,5 +1,7 @@
 package com.financas.app.ui.components
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -12,10 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +69,7 @@ fun CalculatorNumpad(
                 onClick = onBackspace
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Backspace,
+                    imageVector = Icons.AutoMirrored.Outlined.Backspace,
                     contentDescription = tr("Apagar", "Delete"),
                     tint = TextSecondary
                 )
@@ -136,7 +137,7 @@ fun CalculatorNumpad(
                 onClick = onConfirm
             ) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Icons.Outlined.Check,
                     contentDescription = tr("Concluir", "Done"),
                     tint = Color.Black
                 )
@@ -157,7 +158,7 @@ private fun NumpadKey(
     Box(
         modifier = modifier
             .height(52.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FinflowShapes.Card)
             .background(backgroundColor)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -182,7 +183,7 @@ private fun NumpadIconKey(
     Box(
         modifier = modifier
             .height(52.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FinflowShapes.Card)
             .background(backgroundColor)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -230,13 +231,13 @@ fun FinflowNumpad(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FinflowShapes.Control)
                     .background(FinflowSurfaceContainerLow)
                     .clickable(onClick = onBackspace),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Backspace,
+                    imageVector = Icons.AutoMirrored.Outlined.Backspace,
                     contentDescription = tr("Apagar", "Delete"),
                     tint = FinflowTextPrimary,
                     modifier = Modifier.size(20.dp)
@@ -255,7 +256,7 @@ private fun FinflowNumpadKey(
     Box(
         modifier = modifier
             .height(48.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FinflowShapes.Control)
             .background(FinflowSurfaceContainerLow)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center

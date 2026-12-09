@@ -125,9 +125,9 @@ data class AnnualAnalysisUi(
 )
 
 enum class ComparisonBaseline(val label: String) {
-    PREVIOUS_MONTH("Mês Anterior"),
-    MONTHLY_AVERAGE("Média Mensal"),
-    SAME_MONTH_LAST_YEAR("Ano Anterior")
+    PREVIOUS_MONTH("Mês anterior"),
+    MONTHLY_AVERAGE("Média mensal"),
+    SAME_MONTH_LAST_YEAR("Ano anterior")
 }
 
 data class SubcategoryItem(
@@ -893,13 +893,13 @@ class AnalyticsViewModel(
         val methodLabelMap = buildMap {
             putAll(DefaultSeed.PAYMENT_METHODS.associate { it.code to it.label })
             put("CARD", tr("Cartão", "Card"))
-            put("DIRECT_DEBIT", tr("Débito Direto", "Direct Debit"))
+            put("DIRECT_DEBIT", tr("Débito direto", "Direct debit"))
             put("TRANSFER", tr("Transferência", "Transfer"))
             put("CASH", tr("Dinheiro", "Cash"))
             put("DEBITO", tr("Cartão", "Card"))
             put("DINHEIRO", tr("Dinheiro", "Cash"))
             put("TRANSFERENCIA", tr("Transferência", "Transfer"))
-            put("DEBITO_DIRETO", tr("Débito Direto", "Direct Debit"))
+            put("DEBITO_DIRETO", tr("Débito direto", "Direct debit"))
         }
         val paymentMethods = expenseTxs.groupBy {
             when (it.paymentMethod.uppercase()) {

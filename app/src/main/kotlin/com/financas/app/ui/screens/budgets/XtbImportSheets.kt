@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.budgets
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.background
@@ -17,12 +19,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -90,7 +91,7 @@ fun XtbImportChooserSheet(
             ) {
                 Column {
                     Text(
-                        text = tr("Importar Relatório XTB", "Import XTB Report"),
+                        text = tr("Importar relatório XTB", "Import XTB Report"),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextPrimary
@@ -107,7 +108,7 @@ fun XtbImportChooserSheet(
                         .size(36.dp)
                         .background(FinflowSurfaceContainer, CircleShape)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextPrimary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextPrimary, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -117,12 +118,12 @@ fun XtbImportChooserSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Control,
                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimaryContainer)
             ) {
-                Icon(Icons.Default.FileUpload, contentDescription = null, tint = Color.White)
+                Icon(Icons.Outlined.FileUpload, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("Escolher Ficheiro XTB (.csv / .xlsx / .txt)", "Choose XTB File (.csv / .xlsx / .txt)"), fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(tr("Escolher ficheiro XTB (.csv / .xlsx / .txt)", "Choose XTB File (.csv / .xlsx / .txt)"), fontWeight = FontWeight.SemiBold, color = Color.White)
             }
 
             Row(
@@ -131,7 +132,7 @@ fun XtbImportChooserSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box(modifier = Modifier.weight(1f).height(1.dp).background(FinflowBorderSubtle))
-                Text(tr("OU COLAR TEXTO DO RELATÓRIO", "OR PASTE THE REPORT TEXT"), fontSize = 11.sp, color = FinflowTextSecondary, fontWeight = FontWeight.Bold)
+                Text(tr("Ou colar texto do relatório", "Or paste the report text"), fontSize = 11.sp, color = FinflowTextSecondary, fontWeight = FontWeight.Bold)
                 Box(modifier = Modifier.weight(1f).height(1.dp).background(FinflowBorderSubtle))
             }
 
@@ -142,7 +143,7 @@ fun XtbImportChooserSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(130.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = FinflowShapes.Control
             )
 
             Button(
@@ -151,10 +152,10 @@ fun XtbImportChooserSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(46.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = FinflowShapes.Control,
                 colors = ButtonDefaults.buttonColors(containerColor = FinflowSecondary)
             ) {
-                Text(tr("Analisar Texto Colado", "Analyse Pasted Text"), fontWeight = FontWeight.Bold, color = Color.White)
+                Text(tr("Analisar texto colado", "Analyse pasted text"), fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
@@ -190,7 +191,7 @@ fun XtbImportPreviewSheet(
             ) {
                 Column {
                     Text(
-                        text = tr("📊 Relatório XTB Detetado", "📊 XTB Report Detected"),
+                        text = tr("Relatório XTB detetado", "XTB report detected"),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextPrimary
@@ -207,14 +208,14 @@ fun XtbImportPreviewSheet(
                         .size(36.dp)
                         .background(FinflowSurfaceContainer, CircleShape)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextPrimary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextPrimary, modifier = Modifier.size(18.dp))
                 }
             }
 
             // Resumo dos Totais XTB
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = FinflowSurfaceContainer)
             ) {
                 Row(
@@ -225,11 +226,11 @@ fun XtbImportPreviewSheet(
                 ) {
                     val isPrivacy = LocalPrivacyMode.current
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(tr("Valor de Mercado", "Market Value"), fontSize = 11.sp, color = FinflowTextSecondary)
+                        Text(tr("Valor de mercado", "Market value"), fontSize = 11.sp, color = FinflowTextSecondary)
                         Text(if (isPrivacy) MoneyCents.MASKED_STRING else MoneyCents.formatCents(report.openPositionValueCents, false), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(tr("Lucro Total", "Total Profit"), fontSize = 11.sp, color = FinflowTextSecondary)
+                        Text(tr("Lucro total", "Total profit"), fontSize = 11.sp, color = FinflowTextSecondary)
                         val isPos = report.openPositionProfitCents >= 0
                         val pColor = if (isPos) FinflowSecondary else FinflowCoral
                         val pSign = if (isPos) "+" else ""
@@ -239,7 +240,7 @@ fun XtbImportPreviewSheet(
             }
 
             // Lista das posições detetadas
-            Text(tr("Posições a Sincronizar:", "Positions to Sync:"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+            Text(tr("Posições a sincronizar:", "Positions to sync:"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val isPrivacy = LocalPrivacyMode.current
@@ -247,7 +248,7 @@ fun XtbImportPreviewSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(FinflowSurfaceContainerLow, RoundedCornerShape(12.dp))
+                            .background(FinflowSurfaceContainerLow, FinflowShapes.Card)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -274,7 +275,7 @@ fun XtbImportPreviewSheet(
                 }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FinflowShapes.Card,
                     colors = CardDefaults.cardColors(containerColor = FinflowSurfaceContainer)
                 ) {
                     Column(
@@ -287,7 +288,7 @@ fun XtbImportPreviewSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(tr("Registar Dividendos e Juros", "Record Dividends and Interest"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary)
+                                Text(tr("Registar dividendos e juros", "Record dividends and interest"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary)
                                 Text(tr("${dividendsAndInterest.size} movimentos detetados (com anti-duplicação)", "${dividendsAndInterest.size} transactions detected (with de-duplication)"), fontSize = 11.sp, color = FinflowTextSecondary)
                             }
                             Switch(
@@ -306,12 +307,12 @@ fun XtbImportPreviewSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(24.dp),
+                shape = FinflowShapes.Control,
                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimaryContainer)
             ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color.White)
+                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("Confirmar Sincronização", "Confirm Sync"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(tr("Confirmar sincronização", "Confirm sync"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }

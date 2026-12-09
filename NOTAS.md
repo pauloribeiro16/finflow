@@ -88,3 +88,8 @@ Fonte: `contracts/CONTRACT-phase-19.md`.
 A fila de pendentes mostrava a lista toda com um seletor de ~todas as categorias; agora é um de cada vez com 3 sugestões de `PendingCategorySuggester` (sugerida → mesmo comerciante → mais usadas do tipo) e "Outra…" em grupos → subcategorias. Os Movimentos tinham 3 filas de cápsulas sempre visíveis; passaram para um botão "Filtros" com etiquetas removíveis, e ganharam filtros de categoria e viagem.
 Gotcha: escolher uma categoria grava-a no pendente (para o "Confirmar todos" a usar), o que recalcula as sugestões; a folha congela as sugestões de cada item quando o mostra, senão os botões trocavam de sítio debaixo do dedo.
 Fonte: `contracts/CONTRACT-phase-20.md`.
+
+## 2026-12-09 — Design sóbrio em toda a app (fase 21)
+Havia 16 raios de canto diferentes (2 a 28 dp), emojis como ícones e títulos em Maiúsculas Em Cada Palavra ou TUDO EM MAIÚSCULAS. Ficou: `FinflowShapes.Card` (12) / `Control` (8) / `Sheet`, ícones `Icons.Outlined`, frases com maiúscula só no início e `FinflowTopBar` como barra única.
+Gotcha: a conversão automática para minúsculas precisa de uma lista de nomes protegidos (Finflow, Android, Yahoo Finance, Trade Republic, Banco Invest…) e não deve tocar em `CategoryTranslator.kt` — os nomes das categorias são dados do utilizador. Os testes instrumentados (`androidTest`) procuram textos exatos e já estavam desatualizados desde a fase 18 (lentes antigas da Análise); só compilam, não correm sem emulador.
+Fonte: `contracts/CONTRACT-phase-21.md`.

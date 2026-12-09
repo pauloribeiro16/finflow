@@ -17,17 +17,31 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.12.0"
-    const val CURRENT_BUILD = 34
+    const val CURRENT_VERSION = "2.13.0"
+    const val CURRENT_BUILD = 35
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "2.13.0",
+            buildCode = 35,
+            date = "9 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Design mais sóbrio",
+            description = "Cantos, ícones, textos e barra de topo iguais em toda a app.",
+            changes = listOf(
+                "Cartões com cantos de 12 e botões, campos e etiquetas com cantos de 8, em todos os ecrãs.",
+                "Ícones de linha em vez de emojis e de ícones cheios; os emojis das tuas viagens ficam.",
+                "Textos com maiúscula só no início (\"Confirmar todos\" em vez de \"Confirmar Todos\" ou \"CONFIRMAR TODOS\").",
+                "A mesma barra de topo nos separadores, na Conta (agora com seta de voltar) e nas páginas de viagem."
+            )
+        ),
         AppRelease(
             version = "2.12.0",
             buildCode = 34,
             date = "9 Dez 2026",
             type = ReleaseType.MINOR,
-            title = "Pendentes e Filtros Mais Simples",
+            title = "Pendentes e filtros mais simples",
             description = "Os pendentes passam a rever-se um de cada vez com 3 categorias sugeridas, e os Movimentos ficam com pesquisa, período e um só botão de filtros.",
             changes = listOf(
                 "Pendentes um a um, com anterior e seguinte; ao confirmar ou descartar passa ao próximo.",
@@ -42,7 +56,7 @@ object AppReleaseManager {
             buildCode = 33,
             date = "8 Dez 2026",
             type = ReleaseType.MINOR,
-            title = "Viagens Mais Completas",
+            title = "Viagens mais completas",
             description = "Cada viagem mostra onde gastaste por subcategoria, os gastos de cada dia e o orçamento por dia; dá para comparar viagens e partilhar um resumo.",
             changes = listOf(
                 "Onde gastaste: as tuas subcategorias (alojamento, museus, lembranças…) em vez só da categoria-mãe; tocar numa mostra os gastos.",
@@ -59,7 +73,7 @@ object AppReleaseManager {
             buildCode = 32,
             date = "8 Dez 2026",
             type = ReleaseType.MINOR,
-            title = "Análise Simplificada e Novas Cores",
+            title = "Análise simplificada e novas cores",
             description = "A Análise passa de 8 separadores para 3 (Mês, Ano e Viagens), sem informação repetida, e o modo noturno ganha uma paleta nova.",
             changes = listOf(
                 "Mês: resumo com a diferença face ao mês anterior, à média ou ao ano anterior; categorias numa só lista com a variação; secções que se abrem para onde gastaste, fixos e subscrições, e dia a dia.",
@@ -88,7 +102,7 @@ object AppReleaseManager {
             buildCode = 30,
             date = "24 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Backups Cifrados, Segurança Verificada e Inglês",
+            title = "Backups cifrados, segurança verificada e inglês",
             description = "Exportação cifrada (.finflow), tempo de bloqueio configurável, tradução completa para inglês e invariantes de segurança verificados formalmente com TLA+/TLC.",
             changes = listOf(
                 "Backups cifrados (.finflow) com PBKDF2-HMAC-SHA256 (600k iterações) + AES-256-GCM, medidor de força de palavra-passe e restauro atómico em transação.",
@@ -103,7 +117,7 @@ object AppReleaseManager {
             buildCode = 29,
             date = "10 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Modo Privacidade e Registo em Passos",
+            title = "Modo privacidade e registo em passos",
             description = "Ocultação instantânea de montantes para apresentações seguras, novo fluxo guiado em 3 passos para adicionar movimentos e melhorias na deteção de comerciantes.",
             changes = listOf(
                 "Botão de olho (👁️) na barra superior e em Conta para mascarar todos os valores monetários com '•••• €', preservando percentagens, categorias e gráficos.",
@@ -116,7 +130,7 @@ object AppReleaseManager {
             buildCode = 28,
             date = "09 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Segurança Reforçada e Android Atualizado",
+            title = "Segurança reforçada e Android atualizado",
             description = "Backups privados, bloqueio da app mais robusto, atualizações verificadas e base técnica atualizada para as versões mais recentes do Android.",
             changes = listOf(
                 "O backup automático antes de atualizar fica guardado em privado na app; exportar JSON/CSV deixa-te escolher onde guardar.",
@@ -132,7 +146,7 @@ object AppReleaseManager {
             buildCode = 27,
             date = "07 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Alocação Livre e Correções PT-PT",
+            title = "Alocação livre e correções PT-PT",
             description = "Saldo a alocar 100% editável, modo claro legível, substituição do termo brasileiro 'Aporte' por 'Reforço' e deteção de notificações do moey! com cartão de crédito.",
             changes = listOf(
                 "O valor a alocar é agora livre e totalmente editável, com atalhos de percentagem (25%, 50%, 75%, Tudo).",
@@ -146,7 +160,7 @@ object AppReleaseManager {
             buildCode = 26,
             date = "07 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Notificações Alargadas e Atualizador",
+            title = "Notificações alargadas e atualizador",
             description = "Suporte para notificações da XTB, corretoras e cartões de refeição, e prioridade absoluta para a app principal nas atualizações.",
             changes = listOf(
                 "Captura automática de notificações alargada a XTB, Trade Republic, DEGIRO, Wise, N26, Openbank e cartões de refeição (Coverflex, Edenred, Pluxee, etc.).",
@@ -158,7 +172,7 @@ object AppReleaseManager {
             buildCode = 25,
             date = "06 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Dois Pilares de Poupança e Alocação Modular",
+            title = "Dois pilares de poupança e alocação modular",
             description = "Organização clara entre Poupança Segura e Investimentos de Longo Prazo, e gestão direta de transferências sem ativos temporários a poluir a carteira.",
             changes = listOf(
                 "Painel de destaque 'Saldo por Alocar' no topo do separador Investimentos para alocação rápida.",
@@ -173,7 +187,7 @@ object AppReleaseManager {
             buildCode = 24,
             date = "05 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Atualizações da Demo",
+            title = "Atualizações da demo",
             description = "A app demo passa a atualizar-se com o seu próprio APK em vez de tentar instalar o da app real.",
             changes = listOf(
                 "Cada release inclui agora o APK da demo (Finflow-Demo-<versão>.apk), assinado com a mesma chave.",
@@ -185,7 +199,7 @@ object AppReleaseManager {
             buildCode = 23,
             date = "05 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Investimentos em Dois Toques",
+            title = "Investimentos em dois toques",
             description = "Categorizar um movimento como investimento passa a mostrar logo para onde foi o dinheiro, e dá para somar dinheiro diretamente a um ativo.",
             changes = listOf(
                 "Ao categorizar um pendente como 'Poupança / Investimento' escolhes tu o destino (um ativo ou 'Decidir depois (XTB)'); nada vem selecionado e deixa de contar como despesa.",
@@ -200,7 +214,7 @@ object AppReleaseManager {
             buildCode = 22,
             date = "04 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Backup com Definições e Foto",
+            title = "Backup com definições e foto",
             description = "O backup passa a guardar também as definições da app e a foto de perfil, que voltam como estavam ao restaurar.",
             changes = listOf(
                 "Backup inclui nome, foto de perfil, moeda, ciclo mensal, tema, idioma, biometria, captura de notificações e etiquetas de contexto.",
@@ -213,7 +227,7 @@ object AppReleaseManager {
             buildCode = 21,
             date = "04 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Atualizações Seguras",
+            title = "Atualizações seguras",
             description = "O atualizador guarda um backup automático antes de instalar e avisa com clareza se a assinatura não for compatível.",
             changes = listOf(
                 "Antes de instalar uma atualização, é guardado automaticamente um backup em Downloads.",
@@ -226,7 +240,7 @@ object AppReleaseManager {
             buildCode = 20,
             date = "04 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Backup em Ficheiro",
+            title = "Backup em ficheiro",
             description = "O backup completo passa a ser guardado como ficheiro na pasta Downloads, mais fiável do que partilhar o texto.",
             changes = listOf(
                 "Exportar Backup (JSON) e CSV guardam o ficheiro em Downloads e só recorrem à partilha se não for possível.",
@@ -238,7 +252,7 @@ object AppReleaseManager {
             buildCode = 19,
             date = "04 Nov 2026",
             type = ReleaseType.MINOR,
-            title = "Transferências para XTB & Optimize",
+            title = "Transferências para XTB & optimize",
             description = "Os envios para corretoras e plataformas de investimento passam a ser tratados como investimento, e não como despesa.",
             changes = listOf(
                 "Movimentos pendentes da XTB ou Optimize perguntam para que ativo foi o dinheiro e deixam de contar como despesa.",
@@ -252,7 +266,7 @@ object AppReleaseManager {
             buildCode = 18,
             date = "04 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Assinatura Fixa & Atualizações Simples",
+            title = "Assinatura fixa & atualizações simples",
             description = "A partir desta versão todas as releases são assinadas com a mesma chave, permitindo atualizar diretamente por cima da anterior.",
             changes = listOf(
                 "Releases assinadas sempre com a mesma chave: o botão 'Tap to Install' atualiza a app sem perder dados.",
@@ -264,7 +278,7 @@ object AppReleaseManager {
             buildCode = 17,
             date = "04 Nov 2026",
             type = ReleaseType.PATCH,
-            title = "Consistência Visual & Modo Claro/Escuro",
+            title = "Consistência visual & modo claro/escuro",
             description = "Correções de UI, formatação PT-PT e botão de tema disponível em todos os ecrãs.",
             changes = listOf(
                 "Botão de modo diurno/noturno disponível em todos os separadores e na Conta.",
@@ -279,7 +293,7 @@ object AppReleaseManager {
             buildCode = 16,
             date = "29 Out 2026",
             type = ReleaseType.MINOR,
-            title = "Transições Fluidas & Dinâmicas (Material 3 Expressive)",
+            title = "Transições fluidas & dinâmicas (Material 3 expressive)",
             description = "Transições modernas de alto nível com física spring e animações táteis inspiradas nos melhores softwares atuais.",
             changes = listOf(
                 "Navegação com transições direccionais: deslize fluido (slide + fade + scale) entre Início, Movimentos, Análise, Orçamentos e Conta.",
@@ -294,7 +308,7 @@ object AppReleaseManager {
             buildCode = 15,
             date = "29 Out 2026",
             type = ReleaseType.PATCH,
-            title = "Sincronização de Meses & Barra de Movimentos",
+            title = "Sincronização de meses & barra de movimentos",
             description = "Correção da ancoragem de mês em Movimentos e integração de navegação completa de 5 pontos.",
             changes = listOf(
                 "Sincronização bidirecional: o separador de Movimentos agora abre e ancora no mês visualizado no Início.",
@@ -308,7 +322,7 @@ object AppReleaseManager {
             buildCode = 14,
             date = "28 Out 2026",
             type = ReleaseType.MINOR,
-            title = "Visão Anual 360° & Dados Discriminados",
+            title = "Visão anual 360° & dados discriminados",
             description = "Análise aprofundada multi-ano com movimentos discriminados por subcategoria.",
             changes = listOf(
                 "Nova lente Anual no ecrã de Análise com seletor de anos (2024, 2025, 2026) e gráfico interativo de 12 meses.",
@@ -321,7 +335,7 @@ object AppReleaseManager {
             buildCode = 10,
             date = "28 Out 2026",
             type = ReleaseType.MAJOR,
-            title = "Redesign Finflow (Stitch Modern Wealth)",
+            title = "Redesign Finflow (stitch modern wealth)",
             description = "Transformação visual completa com base no design system Stitch Finflow.",
             changes = listOf(
                 "Interface limpa em fundo claro e destaques índigo vibrante e verde esmeralda.",
@@ -334,7 +348,7 @@ object AppReleaseManager {
             buildCode = 5,
             date = "27 Out 2026",
             type = ReleaseType.MINOR,
-            title = "Orçamentos e Metas de Poupança",
+            title = "Orçamentos e metas de poupança",
             description = "Definição de tetos mensais por categoria e metas de poupança dedicadas.",
             changes = listOf(
                 "Ecrã de Orçamentos com barra de progresso em tempo real.",
@@ -346,7 +360,7 @@ object AppReleaseManager {
             buildCode = 3,
             date = "26 Out 2026",
             type = ReleaseType.MINOR,
-            title = "Calculadora Numpad & Sugestões Rápidas",
+            title = "Calculadora numpad & sugestões rápidas",
             description = "Entrada rápida com cálculos matemáticos integrados e pré-preenchimento.",
             changes = listOf(
                 "Teclado numérico com operações aritméticas (+, -, *, /) diretamente no montante.",
@@ -358,7 +372,7 @@ object AppReleaseManager {
             buildCode = 1,
             date = "25 Out 2026",
             type = ReleaseType.MAJOR,
-            title = "Lançamento Inicial Offline-First",
+            title = "Lançamento inicial offline-first",
             description = "Arquitetura financeira com SQLite Room e matemática monetária segura em cêntimos.",
             changes = listOf(
                 "Base de dados SQLite Room 100% offline no dispositivo sem telemetria.",

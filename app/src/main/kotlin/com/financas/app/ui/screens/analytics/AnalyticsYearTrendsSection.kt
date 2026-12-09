@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.BorderStroke
@@ -18,12 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -76,7 +77,7 @@ internal fun YearTrendsSection(
         if (categoryTrend != null && uiState.trendChips.isNotEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
@@ -110,12 +111,12 @@ internal fun YearTrendsSection(
                             val isSelected = chip.selected
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSelected) AccentBlue.copy(alpha = 0.15f) else DarkSurfaceVariant)
                                     .border(
                                         width = 1.dp,
                                         color = if (isSelected) AccentBlue.copy(alpha = 0.5f) else DarkBorder,
-                                        shape = RoundedCornerShape(10.dp)
+                                        shape = FinflowShapes.Control
                                     )
                                     .clickable { onSelectEvolutionCategory(chip.categoryId) }
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -182,7 +183,7 @@ internal fun YearTrendsSection(
                                     val isAbove = dev > 0.0
                                     val devColor = if (isAbove) AccentCoral else AccentEmerald
                                     Icon(
-                                        imageVector = if (isAbove) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
+                                        imageVector = if (isAbove) Icons.AutoMirrored.Outlined.TrendingUp else Icons.AutoMirrored.Outlined.TrendingDown,
                                         contentDescription = null,
                                         tint = devColor,
                                         modifier = Modifier.size(14.dp)
@@ -206,7 +207,7 @@ internal fun YearTrendsSection(
         if (savingsRateTrend != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
@@ -218,7 +219,7 @@ internal fun YearTrendsSection(
                 ) {
                     Column {
                         Text(
-                            text = tr("Taxa de Poupança", "Savings Rate"),
+                            text = tr("Taxa de poupança", "Savings rate"),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -262,7 +263,7 @@ internal fun YearTrendsSection(
         if (uiState.yearComparison.isNotEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
@@ -274,7 +275,7 @@ internal fun YearTrendsSection(
                 ) {
                     Column {
                         Text(
-                            text = tr("Comparação Anual", "Year-over-Year Comparison"),
+                            text = tr("Comparação anual", "Year-over-Year Comparison"),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -298,7 +299,7 @@ internal fun YearTrendsSection(
         if (uiState.yearTotals.isNotEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
@@ -310,7 +311,7 @@ internal fun YearTrendsSection(
                 ) {
                     Column {
                         Text(
-                            text = tr("Totais por Ano", "Totals per Year"),
+                            text = tr("Totais por ano", "Totals per Year"),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -326,7 +327,7 @@ internal fun YearTrendsSection(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(DarkSurfaceVariant)
                                 .padding(10.dp)
                         ) {
@@ -388,7 +389,7 @@ internal fun EvolutionMetricCard(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant)
             .padding(10.dp)
     ) {

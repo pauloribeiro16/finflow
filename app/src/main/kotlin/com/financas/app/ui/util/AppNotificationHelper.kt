@@ -30,7 +30,7 @@ class AppNotificationHelper(private val context: Context) {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Finflow Updates"
+            val name = "Finflow updates"
             val descriptionText = tr("Notificações de novas versões e atualizações da aplicação", "Notifications about new versions and app updates")
             val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {

@@ -1,5 +1,7 @@
 package com.financas.app.ui.components
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import android.graphics.Paint
@@ -394,7 +396,7 @@ fun InteractiveMonthlyBarChart(
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(tr("Média Despesa", "Avg. Expense"), fontSize = 11.sp, color = TextSecondary)
+                Text(tr("Média despesa", "Avg. Expense"), fontSize = 11.sp, color = TextSecondary)
             }
         }
 
@@ -1006,11 +1008,11 @@ private fun CalendarDayCell(
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant)
             .background(AccentCoral.copy(alpha = intensity))
             .background(if (isSelected) AccentBlue.copy(alpha = 0.30f) else Color.Transparent)
-            .border(borderWidth, borderColor, RoundedCornerShape(8.dp))
+            .border(borderWidth, borderColor, FinflowShapes.Control)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

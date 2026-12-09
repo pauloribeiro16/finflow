@@ -1,5 +1,7 @@
 package com.financas.app.ui.components
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -61,8 +62,8 @@ fun FilterChipsRow(
 
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, borderColor, RoundedCornerShape(20.dp))
+                    .clip(FinflowShapes.Control)
+                    .border(1.dp, borderColor, FinflowShapes.Control)
                     .background(bgColor)
                     .clickable { onSelect(option.id) }
                     .padding(horizontal = 12.dp, vertical = 7.dp),

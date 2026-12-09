@@ -1,5 +1,10 @@
 package com.financas.app.ui.screens.analytics
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.Icons
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.BorderStroke
@@ -67,7 +72,7 @@ internal fun WhereSection(uiState: AnalyticsUiState) {
         // Contexts Pareto Bars Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
@@ -79,7 +84,7 @@ internal fun WhereSection(uiState: AnalyticsUiState) {
             ) {
                 Column {
                     Text(
-                        text = tr("Gastos por Contexto", "Spending by Context"),
+                        text = tr("Gastos por contexto", "Spending by context"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -122,7 +127,7 @@ internal fun WhereSection(uiState: AnalyticsUiState) {
         // Top 10 Merchants (Pareto Ranking) Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
@@ -223,7 +228,7 @@ internal fun HowSection(uiState: AnalyticsUiState) {
         // Rigidity Structure Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
@@ -235,7 +240,7 @@ internal fun HowSection(uiState: AnalyticsUiState) {
             ) {
                 Column {
                     Text(
-                        text = tr("Estrutura de Rigidez", "Fixed-Cost Structure"),
+                        text = tr("Estrutura de rigidez", "Fixed-Cost Structure"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -294,7 +299,7 @@ internal fun HowSection(uiState: AnalyticsUiState) {
         // Payment Methods Breakdown Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
@@ -306,7 +311,7 @@ internal fun HowSection(uiState: AnalyticsUiState) {
             ) {
                 Column {
                     Text(
-                        text = tr("Meios de Pagamento", "Payment Methods"),
+                        text = tr("Meios de pagamento", "Payment methods"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -393,9 +398,9 @@ internal fun RigidityMiniCard(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant)
-            .border(1.dp, DarkBorder, RoundedCornerShape(10.dp))
+            .border(1.dp, DarkBorder, FinflowShapes.Control)
             .padding(10.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -440,7 +445,7 @@ fun SubscriptionsCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {
@@ -458,7 +463,7 @@ fun SubscriptionsCard(
             ) {
                 Column {
                     Text(
-                        text = tr("Subscrições & Custos Recorrentes", "Subscriptions & Recurring Costs"),
+                        text = tr("Subscrições & custos recorrentes", "Subscriptions & recurring costs"),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -473,9 +478,9 @@ fun SubscriptionsCard(
                 if (subscriptionReport.subscriptions.isNotEmpty()) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .background(DarkSurfaceVariant)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Card)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
@@ -495,13 +500,13 @@ fun SubscriptionsCard(
             ) {
                 Card(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = FinflowShapes.Card,
                     colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
                     border = BorderStroke(1.dp, DarkBorder)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = tr("Total Mensal", "Monthly Total"),
+                            text = tr("Total mensal", "Monthly total"),
                             fontSize = 11.sp,
                             color = TextSecondary
                         )
@@ -518,13 +523,13 @@ fun SubscriptionsCard(
 
                 Card(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = FinflowShapes.Card,
                     colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
                     border = BorderStroke(1.dp, DarkBorder)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = tr("Custo Anualizado", "Annualised Cost"),
+                            text = tr("Custo anualizado", "Annualised cost"),
                             fontSize = 11.sp,
                             color = TextSecondary
                         )
@@ -545,19 +550,16 @@ fun SubscriptionsCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(AccentCoral.copy(alpha = 0.12f))
-                        .border(1.dp, AccentCoral.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                        .border(1.dp, AccentCoral.copy(alpha = 0.4f), FinflowShapes.Card)
                         .padding(12.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "⚠️",
-                            fontSize = 16.sp
-                        )
+                        Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = AccentCoral, modifier = Modifier.size(18.dp))
                         Column {
                             val isPrivacy = LocalPrivacyMode.current
                             val hikeText = when {
@@ -618,12 +620,12 @@ internal fun SubscriptionItemRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant)
             .border(
                 width = 1.dp,
                 color = if (subscription.isPriceHike) AccentCoral.copy(alpha = 0.5f) else DarkBorder,
-                shape = RoundedCornerShape(10.dp)
+                shape = FinflowShapes.Control
             )
             .padding(12.dp)
     ) {

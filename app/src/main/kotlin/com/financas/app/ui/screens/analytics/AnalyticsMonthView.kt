@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,8 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -113,7 +115,7 @@ private fun MonthSummaryCard(
     val comparison = uiState.comparison
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface)
     ) {
         Column(
@@ -192,8 +194,8 @@ private fun BaselineSelector(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .border(1.dp, FinflowBorder, RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
+            .border(1.dp, FinflowBorder, FinflowShapes.Control)
     ) {
         ComparisonBaseline.entries.forEach { baseline ->
             val isSelected = baseline == selected
@@ -273,7 +275,7 @@ private fun MonthCategoriesCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = FinflowSurface)
     ) {
         Column(
@@ -366,7 +368,7 @@ private fun MonthCategoriesCard(
                                 color = FinflowTextPrimary
                             )
                             Icon(
-                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                 contentDescription = if (isExpanded) tr("Recolher", "Collapse") else tr("Expandir", "Expand"),
                                 tint = FinflowTextMuted,
                                 modifier = Modifier.size(18.dp)
@@ -407,7 +409,7 @@ private fun MonthCategoriesCard(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(FinflowSurfaceContainerLow)
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
@@ -476,9 +478,9 @@ private fun ExpandableSection(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(FinflowShapes.Card)
                 .clickable { expanded = !expanded },
-            shape = RoundedCornerShape(12.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface),
             border = if (expanded) BorderStroke(1.dp, FinflowBorder) else null
         ) {
@@ -493,7 +495,7 @@ private fun ExpandableSection(
                     Text(text = subtitle, fontSize = 12.sp, color = FinflowTextSecondary)
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                     contentDescription = if (expanded) tr("Recolher", "Collapse") else tr("Expandir", "Expand"),
                     tint = FinflowTextMuted
                 )

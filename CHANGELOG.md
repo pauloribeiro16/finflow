@@ -9,6 +9,13 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [2.13.0] — 2026-12-09 (Minor Release)
+### Alterado
+- **Formas** num só sítio (`FinflowShapes` + `MaterialTheme.shapes`): cartões, folhas e painéis com raio 12; botões, campos, etiquetas e seletores com raio 8.
+- **Ícones de linha** (Material Outlined) em toda a interface; os emojis decorativos (investimentos, metas, avisos, bandeiras de idioma) passam a ícones. Os emojis escolhidos para cada viagem mantêm-se.
+- **Maiúscula só no início** em títulos, botões e rótulos (PT e EN). Siglas, marcas e nomes de categorias não mudam.
+- **Barra de topo única** (`FinflowTopBar`) nos separadores, na Conta (com seta de voltar) e nas páginas de viagem.
+
 ## [2.12.0] — 2026-12-09 (Minor Release)
 ### Alterado
 - **Pendentes** revistos um de cada vez (x de n, anterior / seguinte), com 3 categorias sugeridas (`PendingCategorySuggester`: a sugerida → as usadas com o mesmo comerciante → as mais usadas desse tipo) e "Outra…" em dois passos (grupos → subcategorias, com pesquisa). Viagem sugerida quando a data cai numa viagem, nunca escolhida automaticamente; "Confirmar todos" não atribui viagens.

@@ -1,5 +1,13 @@
 package com.financas.app.ui.screens.budgets
 
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.CurrencyBitcoin
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.AccountBalance
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import android.net.Uri
@@ -20,18 +28,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AirplanemodeActive
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.AirplanemodeActive
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,7 +138,7 @@ fun BudgetsGoalsScreen(
         if (xtbStatusMessage != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = FinflowSurfaceContainer),
                 border = BorderStroke(1.dp, FinflowSecondary.copy(alpha = 0.5f))
             ) {
@@ -153,19 +160,19 @@ fun BudgetsGoalsScreen(
                         onClick = { xtbStatusMessage = null },
                         modifier = Modifier.size(24.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextSecondary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextSecondary, modifier = Modifier.size(16.dp))
                     }
                 }
             }
         }
 
-        // 3-way Segmented Control: [ 🏛️ Investimentos | 🎯 Metas | 📊 Orçamentos ]
+        // 3-way Segmented Control: [ Investimentos | Metas | Orçamentos ]
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FinflowShapes.Control)
                 .background(FinflowSurface)
-                .border(1.dp, FinflowBorderSubtle, RoundedCornerShape(16.dp))
+                .border(1.dp, FinflowBorderSubtle, FinflowShapes.Control)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -178,14 +185,14 @@ fun BudgetsGoalsScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(tabBg)
                         .clickable { viewModel.selectTab(tab) }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = tab.localizedIconLabel(strings),
+                        text = tab.localizedTitle(strings),
                         fontSize = 12.sp,
                         fontWeight = tabFontWeight,
                         color = tabTextColor,
@@ -348,7 +355,7 @@ fun BudgetsGoalsScreen(
             onConfirmSync = { importCashOperations ->
                 viewModel.importXtbReport(report, importCashOperations) { result ->
                     pendingXtbReport = null
-                    xtbStatusMessage = "✅ XTB Sincronizado: ${result.updatedAssetsCount} atualizados, ${result.newAssetsCount} novos, ${result.importedTransactionsCount} movimentos (${result.skippedTransactionsCount} duplicados ignorados)."
+                    xtbStatusMessage = "XTB sincronizado: ${result.updatedAssetsCount} atualizados, ${result.newAssetsCount} novos, ${result.importedTransactionsCount} movimentos (${result.skippedTransactionsCount} duplicados ignorados)."
                 }
             }
         )
@@ -393,14 +400,14 @@ fun colorForInvestmentType(type: InvestmentType): Color {
     }
 }
 
-fun emojiForInvestmentType(type: InvestmentType): String {
+fun iconForInvestmentType(type: InvestmentType): ImageVector {
     return when (type) {
-        InvestmentType.PPR -> "🏛️"
-        InvestmentType.DEPOSITO_PRAZO -> "🏦"
-        InvestmentType.ETF -> "📈"
-        InvestmentType.CERTIFICADOS_AFORRO -> "📜"
-        InvestmentType.CRYPTO -> "🪙"
-        InvestmentType.OUTRO -> "💎"
+        InvestmentType.PPR -> Icons.Outlined.AccountBalance
+        InvestmentType.DEPOSITO_PRAZO -> Icons.Outlined.Savings
+        InvestmentType.ETF -> Icons.AutoMirrored.Outlined.ShowChart
+        InvestmentType.CERTIFICADOS_AFORRO -> Icons.Outlined.Description
+        InvestmentType.CRYPTO -> Icons.Outlined.CurrencyBitcoin
+        InvestmentType.OUTRO -> Icons.Outlined.Category
     }
 }
 
@@ -445,14 +452,14 @@ fun parseEuroToCents(text: String): Long {
 
 fun iconForCategory(iconName: String): ImageVector {
     return when (iconName) {
-        "shopping_cart", "supermarket" -> Icons.Default.ShoppingBag
-        "restaurant", "food" -> Icons.Default.Restaurant
-        "car", "transport" -> Icons.Default.DirectionsCar
-        "home", "house" -> Icons.Default.Home
-        "airplane", "travel" -> Icons.Default.AirplanemodeActive
-        "security", "health" -> Icons.Default.Security
-        "person", "personal" -> Icons.Default.Person
-        else -> Icons.Default.AccountBalanceWallet
+        "shopping_cart", "supermarket" -> Icons.Outlined.ShoppingBag
+        "restaurant", "food" -> Icons.Outlined.Restaurant
+        "car", "transport" -> Icons.Outlined.DirectionsCar
+        "home", "house" -> Icons.Outlined.Home
+        "airplane", "travel" -> Icons.Outlined.AirplanemodeActive
+        "security", "health" -> Icons.Outlined.Security
+        "person", "personal" -> Icons.Outlined.Person
+        else -> Icons.Outlined.AccountBalanceWallet
     }
 }
 

@@ -1,11 +1,13 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import android.provider.Settings
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,12 +22,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -85,7 +86,7 @@ internal fun ProfileTabContent(
         // Card 1: Preferências Pessoais & Moeda
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -108,7 +109,7 @@ internal fun ProfileTabContent(
                     )
                     TextButton(onClick = onEditProfile) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            imageVector = Icons.Outlined.Edit,
                             contentDescription = null,
                             tint = AccentBlue,
                             modifier = Modifier.size(14.dp)
@@ -167,7 +168,7 @@ internal fun ProfileTabContent(
 
                 HorizontalDivider(color = DarkBorder, thickness = 1.dp)
 
-                val languageLabel = if (uiState.appLanguage.equals("PT", ignoreCase = true)) "🇵🇹 Português" else "🇬🇧 English"
+                val languageLabel = if (uiState.appLanguage.equals("PT", ignoreCase = true)) "Português" else "English"
                 ProfileInfoRow(
                     label = strings.languageSetting,
                     value = languageLabel,
@@ -202,7 +203,7 @@ internal fun ProfileTabContent(
         // Card 2: Segurança do Perfil
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -213,7 +214,7 @@ internal fun ProfileTabContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = tr("Segurança do Perfil", "Profile Security"),
+                    text = tr("Segurança do perfil", "Profile security"),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
@@ -282,7 +283,7 @@ internal fun ProfileTabContent(
         // Card 3: Garantia de Privacidade Local
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -297,7 +298,7 @@ internal fun ProfileTabContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Shield,
+                        imageVector = Icons.Outlined.Shield,
                         contentDescription = null,
                         tint = AccentEmerald,
                         modifier = Modifier.size(18.dp)
@@ -375,7 +376,7 @@ internal fun EditProfileDialog(
         containerColor = DarkSurface,
         title = {
             Text(
-                text = tr("Configurações do Perfil", "Profile Settings"),
+                text = tr("Configurações do perfil", "Profile settings"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -391,7 +392,7 @@ internal fun EditProfileDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(tr("Nome de Utilizador", "User Name"), color = TextSecondary) },
+                    label = { Text(tr("Nome de utilizador", "User name"), color = TextSecondary) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
@@ -405,7 +406,7 @@ internal fun EditProfileDialog(
                 // Moeda
                 Column {
                     Text(
-                        text = tr("Moeda Principal", "Main Currency"),
+                        text = tr("Moeda principal", "Main currency"),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextPrimary
@@ -420,9 +421,9 @@ internal fun EditProfileDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSel) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceVariant)
-                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, RoundedCornerShape(10.dp))
+                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, FinflowShapes.Control)
                                     .clickable { currency = cur }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -441,7 +442,7 @@ internal fun EditProfileDialog(
                 // Início do Ciclo Mensal
                 Column {
                     Text(
-                        text = tr("Início do Ciclo Mensal: Dia $cycleDay", "Monthly Cycle Start: Day $cycleDay"),
+                        text = tr("Início do ciclo mensal: Dia $cycleDay", "Monthly cycle start: day $cycleDay"),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextPrimary
@@ -461,9 +462,9 @@ internal fun EditProfileDialog(
                             val isSel = cycleDay == day
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(if (isSel) AccentBlue.copy(alpha = 0.25f) else DarkSurfaceVariant)
-                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, FinflowShapes.Control)
                                     .clickable { cycleDay = day }
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
@@ -510,7 +511,7 @@ internal fun PhotoOptionsDialog(
         containerColor = DarkSurface,
         title = {
             Text(
-                text = tr("Foto de Perfil", "Profile Photo"),
+                text = tr("Foto de perfil", "Profile photo"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -532,12 +533,12 @@ internal fun PhotoOptionsDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PhotoCamera,
+                        imageVector = Icons.Outlined.PhotoCamera,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(tr("Escolher Foto da Galeria", "Choose Photo from Gallery"), color = Color.White)
+                    Text(tr("Escolher foto da galeria", "Choose photo from gallery"), color = Color.White)
                 }
                 if (hasCustomPhoto) {
                     Button(
@@ -549,13 +550,13 @@ internal fun PhotoOptionsDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = AccentCoral.copy(alpha = 0.2f))
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Delete,
+                            imageVector = Icons.Outlined.Delete,
                             contentDescription = null,
                             tint = AccentCoral,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(tr("Remover Foto", "Remove Photo"), color = AccentCoral)
+                        Text(tr("Remover foto", "Remove photo"), color = AccentCoral)
                     }
                 }
             }
@@ -576,16 +577,16 @@ internal fun ThemeSelectionDialog(
     onDismiss: () -> Unit
 ) {
     val options = listOf(
-        Triple("LIGHT", "Modo Diurno (Claro)", tr("Cores claras otimizadas para ambientes iluminados", "Light colours optimised for bright environments")),
-        Triple("DARK", "Modo Noturno (Escuro)", tr("Cores escuras de alto contraste para menor fadiga ocular", "High-contrast dark colours for less eye strain")),
-        Triple("SYSTEM", "Seguir o Sistema", tr("Adapta-se automaticamente à configuração do Android", "Adapts automatically to your Android setting"))
+        Triple("LIGHT", "Modo diurno (claro)", tr("Cores claras otimizadas para ambientes iluminados", "Light colours optimised for bright environments")),
+        Triple("DARK", "Modo noturno (escuro)", tr("Cores escuras de alto contraste para menor fadiga ocular", "High-contrast dark colours for less eye strain")),
+        Triple("SYSTEM", "Seguir o sistema", tr("Adapta-se automaticamente à configuração do Android", "Adapts automatically to your Android setting"))
     )
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = tr("Modo de Visualização", "Display Mode"),
+                text = tr("Modo de visualização", "Display mode"),
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
                 color = TextPrimary
@@ -601,9 +602,9 @@ internal fun ThemeSelectionDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .background(if (isSelected) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceHighlight)
-                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, RoundedCornerShape(12.dp))
+                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Card)
                             .clickable { onSelectMode(mode) }
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
@@ -630,7 +631,7 @@ internal fun ThemeSelectionDialog(
                             if (isSelected) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
                                     tint = AccentBlue,
                                     modifier = Modifier.size(18.dp)
@@ -647,7 +648,7 @@ internal fun ThemeSelectionDialog(
             }
         },
         containerColor = DarkSurface,
-        shape = RoundedCornerShape(16.dp)
+        shape = FinflowShapes.Card
     )
 }
 
@@ -659,8 +660,8 @@ internal fun LanguageSelectionDialog(
 ) {
     val strings = LocalAppStrings.current
     val options = listOf(
-        Triple("EN", "English (Global)", "Default English version for global international use 🇬🇧"),
-        Triple("PT", "Português", tr("Versão em Português com terminologia adaptada a Portugal 🇵🇹", "Portuguese version with terminology adapted to Portugal 🇵🇹"))
+        Triple("EN", "English (Global)", "Default English version for global international use"),
+        Triple("PT", "Português", tr("Versão em Português com terminologia adaptada a Portugal", "Portuguese version with terminology adapted to Portugal"))
     )
 
     AlertDialog(
@@ -683,9 +684,9 @@ internal fun LanguageSelectionDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .background(if (isSelected) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceHighlight)
-                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, RoundedCornerShape(12.dp))
+                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Card)
                             .clickable { onSelectLanguage(code) }
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
@@ -712,7 +713,7 @@ internal fun LanguageSelectionDialog(
                             if (isSelected) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
                                     tint = AccentBlue,
                                     modifier = Modifier.size(18.dp)
@@ -729,6 +730,6 @@ internal fun LanguageSelectionDialog(
             }
         },
         containerColor = DarkSurface,
-        shape = RoundedCornerShape(16.dp)
+        shape = FinflowShapes.Card
     )
 }

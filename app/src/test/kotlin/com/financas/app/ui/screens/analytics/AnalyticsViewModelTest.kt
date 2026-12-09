@@ -442,7 +442,7 @@ class AnalyticsViewModelTest {
         assertEquals(ComparisonBaseline.PREVIOUS_MONTH, viewModel.uiState.value.comparisonBaseline)
         val comparison = viewModel.uiState.value.comparison
         assertNotNull(comparison)
-        assertEquals("Mês Anterior", comparison!!.baselineLabel)
+        assertEquals("Mês anterior", comparison!!.baselineLabel)
 
         // Expense: 1000 € vs 850 € -> +150,00 € (+17,6%)
         assertEquals("1.000,00 €", comparison.currentExpense)
@@ -525,7 +525,7 @@ class AnalyticsViewModelTest {
         assertEquals(ComparisonBaseline.SAME_MONTH_LAST_YEAR, viewModel.uiState.value.comparisonBaseline)
         val yearComparison = viewModel.uiState.value.comparison
         assertNotNull(yearComparison)
-        assertEquals("Ano Anterior", yearComparison!!.baselineLabel)
+        assertEquals("Ano anterior", yearComparison!!.baselineLabel)
         assertEquals("600,00 €", yearComparison.baselineExpense)
         assertEquals("+200,00 €", yearComparison.expenseDelta)
 
@@ -534,7 +534,7 @@ class AnalyticsViewModelTest {
         assertEquals(ComparisonBaseline.MONTHLY_AVERAGE, viewModel.uiState.value.comparisonBaseline)
         val averageComparison = viewModel.uiState.value.comparison
         assertNotNull(averageComparison)
-        assertEquals("Média Mensal", averageComparison!!.baselineLabel)
+        assertEquals("Média mensal", averageComparison!!.baselineLabel)
         // Only October 2026 is active in the year: average expense = 800 € -> delta 0
         assertEquals("800,00 €", averageComparison.baselineExpense)
         assertEquals("0,00 €", averageComparison.expenseDelta)
@@ -773,7 +773,7 @@ class AnalyticsViewModelTest {
         assertEquals(ComparisonBaseline.MONTHLY_AVERAGE, viewModel.uiState.value.comparisonBaseline)
         val comparison = viewModel.uiState.value.comparison
         assertNotNull(comparison)
-        assertEquals("Média Mensal", comparison!!.baselineLabel)
+        assertEquals("Média mensal", comparison!!.baselineLabel)
 
         assertEquals("3.000,00 €", comparison.currentExpense)
         assertEquals("2.000,00 €", comparison.baselineExpense)

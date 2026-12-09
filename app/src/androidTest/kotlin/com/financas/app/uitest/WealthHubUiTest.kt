@@ -32,19 +32,19 @@ class WealthHubUiTest {
         openWealthHub()
         val assetName = uniqueToken("UIAtivo")
 
-        composeRule.onNodeWithText("Nova Aplicação").performClick()
+        composeRule.onNodeWithText("Nova aplicação").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Nova Aplicação / Ativo").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Nova aplicação / ativo").fetchSemanticsNodes().isNotEmpty()
         }
 
         // Ordem de composição dos campos do diálogo:
         // 0 Nome, 1 Entidade, 2 Capital investido, 3 Valor atual, 4 Reforço, 5 Notas
-        composeRule.fillTextField("Nome da Aplicação", assetName, fallbackIndex = 0)
-        composeRule.fillTextField("Entidade / Corretora / Banco", "Banco Teste", fallbackIndex = 1)
-        composeRule.fillTextField("Capital Investido (€)", "1000", fallbackIndex = 2)
-        composeRule.fillTextField("Saldo Atual (€)", "1250", fallbackIndex = 3)
+        composeRule.fillTextField("Nome da aplicação", assetName, fallbackIndex = 0)
+        composeRule.fillTextField("Entidade / corretora / banco", "Banco teste", fallbackIndex = 1)
+        composeRule.fillTextField("Capital investido (€)", "1000", fallbackIndex = 2)
+        composeRule.fillTextField("Saldo atual (€)", "1250", fallbackIndex = 3)
 
-        composeRule.onNodeWithText("Guardar Aplicação").performScrollTo().performClick()
+        composeRule.onNodeWithText("Guardar aplicação").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule.onAllNodesWithText(assetName).fetchSemanticsNodes().isNotEmpty()
         }
@@ -69,17 +69,17 @@ class WealthHubUiTest {
 
         composeRule.onNodeWithText("🎯 Metas").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Metas de Poupança").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Metas de poupança").fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNodeWithText("+ Nova Meta").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Nova Meta de Poupança").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Nova meta de poupança").fetchSemanticsNodes().isNotEmpty()
         }
 
         // Ordem de composição: 0 Nome da meta, 1 Montante alvo
-        composeRule.fillTextField("Nome da Meta", goalName, fallbackIndex = 0)
-        composeRule.fillTextField("Montante Alvo (€)", "1500", fallbackIndex = 1)
+        composeRule.fillTextField("Nome da meta", goalName, fallbackIndex = 0)
+        composeRule.fillTextField("Montante alvo (€)", "1500", fallbackIndex = 1)
 
         composeRule.onNodeWithText("Criar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
@@ -103,9 +103,9 @@ class WealthHubUiTest {
             composeRule.onAllNodesWithText("ORÇAMENTO GLOBAL").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("Novo Orçamento de Categoria").performScrollTo().performClick()
+        composeRule.onNodeWithText("Novo orçamento de categoria").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo Orçamento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Novo orçamento").fetchSemanticsNodes().isNotEmpty()
         }
 
         // Dropdown de categoria (o item do menu é o único nó clicável com este texto)
@@ -124,7 +124,7 @@ class WealthHubUiTest {
 
         composeRule.onNodeWithText("Criar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Categorias Ativas").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Categorias ativas").fetchSemanticsNodes().isNotEmpty()
         }
 
         assertTrue(

@@ -84,6 +84,7 @@ fun FinancasTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
+            shapes = FinflowMaterialShapes,
             content = content
         )
     }

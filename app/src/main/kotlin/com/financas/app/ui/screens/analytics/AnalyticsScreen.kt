@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.animation.core.Spring
@@ -24,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.financas.app.ui.theme.FinflowBorderSubtle
 import com.financas.app.ui.theme.FinflowSecondary
@@ -32,7 +33,7 @@ import com.financas.app.ui.theme.FinflowSurfaceContainerLow
 import com.financas.app.ui.theme.FinflowTextMuted
 import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.theme.FinflowTextSecondary
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -98,9 +99,9 @@ fun AnalyticsScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(FinflowShapes.Control)
                     .background(DarkSurfaceVariant)
-                    .border(1.dp, DarkBorder, RoundedCornerShape(20.dp))
+                    .border(1.dp, DarkBorder, FinflowShapes.Control)
                     .clickable(onClick = { viewModel.toggleDisplayMode() })
                     .padding(3.dp)
             ) {
@@ -110,7 +111,7 @@ fun AnalyticsScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(FinflowShapes.Control)
                             .background(if (uiState.displayMode == DisplayMode.EURO) AccentBlue else Color.Transparent)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
@@ -124,7 +125,7 @@ fun AnalyticsScreen(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(FinflowShapes.Control)
                             .background(if (uiState.displayMode == DisplayMode.INCOME_PERCENTAGE) AccentBlue else Color.Transparent)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
@@ -150,7 +151,7 @@ fun AnalyticsScreen(
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Share,
+                    imageVector = Icons.Outlined.Share,
                     contentDescription = tr("Partilhar relatório", "Share report"),
                     tint = TextSecondary,
                     modifier = Modifier.size(18.dp)
@@ -278,12 +279,12 @@ internal fun LensSelectorTabs(
                         scaleX = scale
                         scaleY = scale
                     }
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(FinflowShapes.Card)
                     .background(bgColor)
                     .border(
                         width = if (isSelected) 1.dp else 0.dp,
                         color = borderColor,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = FinflowShapes.Card
                     )
                     .clickable { onSelectLens(lens) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -318,9 +319,9 @@ internal fun DiscriminatedTransactionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FinflowShapes.Control)
             .background(DarkSurfaceVariant)
-            .border(0.5.dp, FinflowBorderSubtle, RoundedCornerShape(10.dp))
+            .border(0.5.dp, FinflowBorderSubtle, FinflowShapes.Control)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -332,7 +333,7 @@ internal fun DiscriminatedTransactionRow(
         ) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(FinflowShapes.Control)
                     .background(FinflowSurfaceContainerLow)
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center

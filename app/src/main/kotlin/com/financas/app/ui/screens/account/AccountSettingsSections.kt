@@ -1,12 +1,14 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,19 +25,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -89,7 +90,7 @@ internal fun ProfileHeaderCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -116,7 +117,7 @@ internal fun ProfileHeaderCard(
                 if (profileBitmap != null) {
                     Image(
                         bitmap = profileBitmap,
-                        contentDescription = tr("Foto de Perfil", "Profile Photo"),
+                        contentDescription = tr("Foto de perfil", "Profile photo"),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape),
@@ -150,8 +151,8 @@ internal fun ProfileHeaderCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.PhotoCamera,
-                        contentDescription = tr("Alterar Foto", "Change Photo"),
+                        imageVector = Icons.Outlined.PhotoCamera,
+                        contentDescription = tr("Alterar foto", "Change photo"),
                         tint = Color.White,
                         modifier = Modifier.size(14.dp)
                     )
@@ -178,8 +179,8 @@ internal fun ProfileHeaderCard(
                         modifier = Modifier.size(22.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = tr("Editar Nome", "Edit Name"),
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = tr("Editar nome", "Edit name"),
                             tint = AccentBlue,
                             modifier = Modifier.size(15.dp)
                         )
@@ -187,7 +188,7 @@ internal fun ProfileHeaderCard(
                 }
 
                 Text(
-                    text = tr("Conta Pessoal · Finflow Pro", "Personal Account · Finflow Pro"),
+                    text = tr("Conta pessoal · Finflow Pro", "Personal account · Finflow Pro"),
                     fontSize = 12.sp,
                     color = TextSecondary
                 )
@@ -223,7 +224,7 @@ internal fun CategoriesSettingsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -239,7 +240,7 @@ internal fun CategoriesSettingsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = tr("Categorias Pai & Subcategorias", "Parent Categories & Subcategories"),
+                    text = tr("Categorias pai & subcategorias", "Parent categories & subcategories"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary
@@ -250,13 +251,13 @@ internal fun CategoriesSettingsCard(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Outlined.Add,
                         contentDescription = null,
                         tint = AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr("Nova Subcategoria", "New Subcategory"), color = AccentBlue, fontSize = 12.sp)
+                    Text(tr("Nova subcategoria", "New subcategory"), color = AccentBlue, fontSize = 12.sp)
                 }
             }
 
@@ -289,13 +290,13 @@ internal fun CategoriesSettingsCard(
                 )
                 TextButton(onClick = onAddContext) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Outlined.Add,
                         contentDescription = null,
                         tint = AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr("Novo Contexto", "New Context"), color = AccentBlue, fontSize = 12.sp)
+                    Text(tr("Novo contexto", "New context"), color = AccentBlue, fontSize = 12.sp)
                 }
             }
 
@@ -306,9 +307,9 @@ internal fun CategoriesSettingsCard(
                 uiState.contextTags.forEach { tag ->
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .background(DarkSurfaceVariant)
-                            .border(1.dp, DarkBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, DarkBorder, FinflowShapes.Control)
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -337,7 +338,7 @@ internal fun BudgetsGoalsSettingsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -353,20 +354,20 @@ internal fun BudgetsGoalsSettingsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = tr("Orçamentos Mensais", "Monthly Budgets"),
+                    text = tr("Orçamentos mensais", "Monthly budgets"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary
                 )
                 TextButton(onClick = onAddBudget) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Outlined.Add,
                         contentDescription = null,
                         tint = AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr("Novo Orçamento", "New Budget"), color = AccentBlue, fontSize = 12.sp)
+                    Text(tr("Novo orçamento", "New budget"), color = AccentBlue, fontSize = 12.sp)
                 }
             }
 
@@ -396,20 +397,20 @@ internal fun BudgetsGoalsSettingsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = tr("Metas de Poupança", "Savings Goals"),
+                    text = tr("Metas de poupança", "Savings goals"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary
                 )
                 TextButton(onClick = onAddGoal) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Outlined.Add,
                         contentDescription = null,
                         tint = AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr("Nova Meta", "New Goal"), color = AccentBlue, fontSize = 12.sp)
+                    Text(tr("Nova meta", "New goal"), color = AccentBlue, fontSize = 12.sp)
                 }
             }
 
@@ -440,7 +441,7 @@ internal fun BackupSettingsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -452,9 +453,9 @@ internal fun BackupSettingsCard(
         ) {
             // Export JSON Button
             ActionButtonItem(
-                icon = Icons.Default.FileUpload,
+                icon = Icons.Outlined.FileUpload,
                 iconTint = AccentBlue,
-                title = tr("Exportar Backup Completo", "Export Full Backup"),
+                title = tr("Exportar backup completo", "Export full backup"),
                 subtitle = tr("Cópia completa de categorias, movimentos, orçamentos e metas, cifrada com palavra-passe", "Full copy of categories, transactions, budgets and goals, encrypted with a password"),
                 onClick = {
                     onExportBackup()
@@ -465,9 +466,9 @@ internal fun BackupSettingsCard(
 
             // Export CSV Button
             ActionButtonItem(
-                icon = Icons.Default.TableChart,
+                icon = Icons.Outlined.TableChart,
                 iconTint = AccentEmerald,
-                title = tr("Exportar para Folha de Cálculo (CSV)", "Export to Spreadsheet (CSV)"),
+                title = tr("Exportar para folha de cálculo (CSV)", "Export to spreadsheet (CSV)"),
                 subtitle = tr("Compatível com Excel em PT-PT com as 4 dimensões completas", "Excel-compatible (PT-PT) with all 4 dimensions"),
                 onClick = {
                     onExportCsv()
@@ -478,9 +479,9 @@ internal fun BackupSettingsCard(
 
             // Restore JSON Button
             ActionButtonItem(
-                icon = Icons.Default.FileDownload,
+                icon = Icons.Outlined.FileDownload,
                 iconTint = com.financas.app.ui.theme.FinflowAmber,
-                title = tr("Restaurar Backup (JSON)", "Restore Backup (JSON)"),
+                title = tr("Restaurar backup (JSON)", "Restore backup (JSON)"),
                 subtitle = tr("Importação atómica e idempotente de categorias, movimentos, orçamentos e metas", "Atomic, idempotent import of categories, transactions, budgets and goals"),
                 onClick = {
                     onRestore()
@@ -499,7 +500,7 @@ internal fun SecuritySettingsCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -526,7 +527,7 @@ internal fun SecuritySettingsCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Fingerprint,
+                            imageVector = Icons.Outlined.Fingerprint,
                             contentDescription = null,
                             tint = AccentBlue,
                             modifier = Modifier.size(20.dp)
@@ -535,7 +536,7 @@ internal fun SecuritySettingsCard(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = tr("Bloqueio Biométrico", "Biometric Lock"),
+                            text = tr("Bloqueio biométrico", "Biometric lock"),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TextPrimary
@@ -572,7 +573,7 @@ internal fun SecuritySettingsCard(
                         val selected = uiState.lockTimeoutMs == timeoutMs
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(if (selected) AccentBlue.copy(alpha = 0.22f) else DarkSurfaceVariant)
                                 .clickable(enabled = !selected) { onChangeLockTimeout(timeoutMs) }
                                 .padding(horizontal = 10.dp, vertical = 7.dp)
@@ -629,7 +630,7 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = FinflowShapes.Card,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
     ) {
@@ -656,7 +657,7 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.NotificationsActive,
+                            imageVector = Icons.Outlined.NotificationsActive,
                             contentDescription = null,
                             tint = AccentEmerald,
                             modifier = Modifier.size(20.dp)
@@ -665,7 +666,7 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = tr("Captura Local de Notificações", "Local Notification Capture"),
+                            text = tr("Captura local de notificações", "Local notification capture"),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TextPrimary
@@ -697,14 +698,14 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(AccentAmber.copy(alpha = 0.15f))
-                        .border(1.dp, AccentAmber.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                        .border(1.dp, AccentAmber.copy(alpha = 0.4f), FinflowShapes.Card)
                         .padding(12.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = tr("Permissão do Android Necessária", "Android Permission Required"),
+                            text = tr("Permissão do Android necessária", "Android permission required"),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = AccentAmber
@@ -722,7 +723,7 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                                 } catch (_: Exception) {}
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = AccentAmber),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = FinflowShapes.Control,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(tr("1. Ativar Acesso a Notificações", "1. Enable Notification Access"), color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -745,7 +746,7 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                                 } catch (_: Exception) {}
                             },
                             border = androidx.compose.foundation.BorderStroke(1.dp, AccentAmber.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = FinflowShapes.Control,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(tr("2. Abrir Info da App (Desbloquear Restritas)", "2. Open App Info (Unlock Restricted Settings)"), color = AccentAmber, fontSize = 11.sp)
@@ -756,18 +757,18 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(FinflowShapes.Control)
                         .background(AccentEmerald.copy(alpha = 0.15f))
-                        .border(1.dp, AccentEmerald.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .border(1.dp, AccentEmerald.copy(alpha = 0.4f), FinflowShapes.Control)
                         .padding(10.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AccentEmerald, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = AccentEmerald, modifier = Modifier.size(18.dp))
                         Text(
-                            text = tr("Serviço Ativo e Autorizado no Android", "Service Active and Authorised in Android"),
+                            text = tr("Serviço ativo e autorizado no Android", "Service active and authorised in Android"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = AccentEmerald
@@ -796,17 +797,17 @@ internal fun NotificationCaptureCard(viewModel: AccountViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceHighlight),
                 border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
-                shape = RoundedCornerShape(10.dp)
+                shape = FinflowShapes.Control
             ) {
                 Icon(
-                    imageVector = Icons.Default.Science,
+                    imageVector = Icons.Outlined.Science,
                     contentDescription = null,
                     tint = AccentBlue,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = tr("Simular Notificação de Teste (12,50 € MB WAY)", "Simulate Test Notification (12,50 € MB WAY)"),
+                    text = tr("Simular notificação de teste (12,50 € MB WAY)", "Simulate test notification (12,50 € MB WAY)"),
                     color = TextPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium

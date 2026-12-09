@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.home
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.animation.AnimatedContent
@@ -32,21 +34,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalHospital
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LocalHospital
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -79,7 +81,6 @@ import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.domain.model.MoneyCents
 import com.financas.app.ui.theme.FinflowAmber
 import com.financas.app.ui.theme.FinflowAmberLight
-import com.financas.app.ui.theme.FinflowAmber
 import com.financas.app.ui.theme.FinflowBackground
 import com.financas.app.ui.theme.FinflowBorderSubtle
 import com.financas.app.ui.theme.FinflowCoral
@@ -162,7 +163,7 @@ fun HomeScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(FinflowSecondaryLight)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
@@ -171,7 +172,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Savings,
+                            imageVector = Icons.Outlined.Savings,
                             contentDescription = null,
                             tint = FinflowSecondary,
                             modifier = Modifier.size(14.dp)
@@ -192,9 +193,9 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(FinflowShapes.Card)
                     .background(FinflowPrimaryLight.copy(alpha = 0.35f))
-                    .border(1.dp, FinflowPrimary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                    .border(1.dp, FinflowPrimary.copy(alpha = 0.4f), FinflowShapes.Card)
                     .clickable {
                         try {
                             val intent = android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
@@ -221,7 +222,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.NotificationsActive,
+                                imageVector = Icons.Outlined.NotificationsActive,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
@@ -229,7 +230,7 @@ fun HomeScreen(
                         }
                         Column {
                             Text(
-                                text = tr("Ativar Deteção MB WAY & Bancos", "Enable MB WAY & Bank Detection"),
+                                text = tr("Ativar deteção MB WAY & bancos", "Enable MB WAY & Bank Detection"),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = FinflowTextPrimary
@@ -256,7 +257,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(FinflowShapes.Card)
                     .background(FinflowAmberLight)
                     .clickable { showPendingSheet = true }
                     .padding(14.dp)
@@ -272,14 +273,14 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.NotificationsActive,
+                            imageVector = Icons.Outlined.NotificationsActive,
                             contentDescription = null,
                             tint = FinflowAmber,
                             modifier = Modifier.size(24.dp)
                         )
                         Column {
                             Text(
-                                text = tr("Movimentos Pendentes (${uiState.pendingCount})", "Pending Transactions (${uiState.pendingCount})"),
+                                text = tr("Movimentos pendentes (${uiState.pendingCount})", "Pending transactions (${uiState.pendingCount})"),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = FinflowTextPrimary
@@ -295,7 +296,7 @@ fun HomeScreen(
                     Button(
                         onClick = { showPendingSheet = true },
                         colors = ButtonDefaults.buttonColors(containerColor = FinflowAmber),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = FinflowShapes.Control
                     ) {
                         Text(
                             text = tr("Rever", "Review"),
@@ -325,7 +326,7 @@ fun HomeScreen(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
         ) {
@@ -342,7 +343,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = tr("DESPESAS DESTE MÊS", "SPENDING THIS MONTH"),
+                        text = tr("Despesas deste mês", "Spending this month"),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = FinflowTextMuted,
@@ -351,7 +352,7 @@ fun HomeScreen(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FinflowShapes.Card)
                             .background(if (isWithinBudget) FinflowSecondaryLight else FinflowCoralLight)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
@@ -439,7 +440,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onNavigateToInvestments() },
-            shape = RoundedCornerShape(12.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface)
         ) {
             Row(
@@ -473,7 +474,7 @@ fun HomeScreen(
                     )
                 }
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                     contentDescription = tr("Ver património", "View wealth"),
                     tint = FinflowTextMuted,
                     modifier = Modifier.size(16.dp)
@@ -484,7 +485,7 @@ fun HomeScreen(
         // Últimos movimentos do mês
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface)
         ) {
             Column(
@@ -511,7 +512,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.Medium,
                         color = FinflowPrimary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .clickable(onClick = { onNavigateToTransactions(uiState.selectedYearMonth) })
                             .padding(4.dp)
                     )
@@ -578,7 +579,7 @@ fun HomeScreen(
     pendingDelete?.let { tx ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text(text = tr("Eliminar Movimento", "Delete Transaction"), fontWeight = FontWeight.Bold) },
+            title = { Text(text = tr("Eliminar movimento", "Delete transaction"), fontWeight = FontWeight.Bold) },
             text = { Text(tr("Tens a certeza que queres eliminar '${tx.merchant}' (${MoneyCents(tx.amountCents).formatPt(isPrivacyMode)})?", "Are you sure you want to delete '${tx.merchant}' (${MoneyCents(tx.amountCents).formatPt(isPrivacyMode)})?")) },
             confirmButton = {
                 Button(
@@ -641,11 +642,11 @@ fun FinflowTransactionRow(
 
     val iconVector: ImageVector = when {
         rootCategoryName?.contains("Aliment", ignoreCase = true) == true ||
-                rootCategoryName?.contains("Mercado", ignoreCase = true) == true -> Icons.Default.Restaurant
-        rootCategoryName?.contains("Transp", ignoreCase = true) == true -> Icons.Default.DirectionsCar
-        rootCategoryName?.contains("Habita", ignoreCase = true) == true -> Icons.Default.Home
-        rootCategoryName?.contains("Saúde", ignoreCase = true) == true -> Icons.Default.LocalHospital
-        else -> Icons.Default.ShoppingBag
+                rootCategoryName?.contains("Mercado", ignoreCase = true) == true -> Icons.Outlined.Restaurant
+        rootCategoryName?.contains("Transp", ignoreCase = true) == true -> Icons.Outlined.DirectionsCar
+        rootCategoryName?.contains("Habita", ignoreCase = true) == true -> Icons.Outlined.Home
+        rootCategoryName?.contains("Saúde", ignoreCase = true) == true -> Icons.Outlined.LocalHospital
+        else -> Icons.Outlined.ShoppingBag
     }
 
     val iconBgColor = when {
@@ -672,7 +673,7 @@ fun FinflowTransactionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FinflowShapes.Card)
             .clickable(onClick = onEdit)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -686,7 +687,7 @@ fun FinflowTransactionRow(
             Box(
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(FinflowShapes.Card)
                     .background(iconBgColor),
                 contentAlignment = Alignment.Center
             ) {

@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.home
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,15 +26,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -154,7 +156,7 @@ fun PendingReviewBottomSheet(
                 }
                 if (pendingList.size > 1) {
                     TextButton(onClick = onConfirmAll) {
-                        Icon(Icons.Default.DoneAll, contentDescription = null, tint = AccentEmerald, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.DoneAll, contentDescription = null, tint = AccentEmerald, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(tr("Confirmar todos", "Confirm all"), fontSize = 12.sp, color = AccentEmerald, fontWeight = FontWeight.SemiBold)
                     }
@@ -211,12 +213,12 @@ fun PendingReviewBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { index = (position - 1).coerceAtLeast(0) }, enabled = position > 0) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = null)
                             Text(tr("Anterior", "Previous"))
                         }
                         TextButton(onClick = { index = (position + 1).coerceAtMost(pendingList.size - 1) }, enabled = position < pendingList.size - 1) {
                             Text(tr("Seguinte", "Next"))
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
                         }
                     }
                 }
@@ -260,7 +262,7 @@ fun PendingReviewBottomSheet(
                 TextButton(onClick = { pickingContext = false }) { Text(tr("Cancelar", "Cancel"), color = AccentBlue) }
             },
             containerColor = DarkSurface,
-            shape = RoundedCornerShape(16.dp)
+            shape = FinflowShapes.Card
         )
     }
 }
@@ -297,9 +299,9 @@ private fun PendingItemCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FinflowShapes.Card)
             .background(DarkSurfaceVariant)
-            .border(1.dp, DarkBorder, RoundedCornerShape(14.dp))
+            .border(1.dp, DarkBorder, FinflowShapes.Card)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -333,13 +335,13 @@ private fun PendingItemCard(
 
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(FinflowShapes.Control)
                 .clickable(onClick = onPickContext)
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+            Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
             Text(tr("Contexto:", "Context:"), fontSize = 12.sp, color = TextSecondary)
             Text(
                 DefaultSeed.CONTEXTS.firstOrNull { it.tag == contextTag }?.label ?: contextTag,
@@ -400,9 +402,9 @@ private fun PendingItemCard(
                 enabled = !isInvestment || chosenAssetId != null,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
-                shape = RoundedCornerShape(8.dp)
+                shape = FinflowShapes.Control
             ) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     if (isInvestment && chosenAssetId == null) tr("Escolhe o ativo", "Choose the asset") else tr("Confirmar", "Confirm"),
@@ -414,13 +416,13 @@ private fun PendingItemCard(
                 onClick = { onEdit(categoryId, contextTag) },
                 modifier = Modifier.size(40.dp).clip(CircleShape).background(DarkSurfaceHighlight)
             ) {
-                Icon(Icons.Default.Edit, contentDescription = tr("Editar", "Edit"), tint = TextSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Edit, contentDescription = tr("Editar", "Edit"), tint = TextSecondary, modifier = Modifier.size(18.dp))
             }
             IconButton(
                 onClick = onDiscard,
                 modifier = Modifier.size(40.dp).clip(CircleShape).background(AccentCoral.copy(alpha = 0.15f))
             ) {
-                Icon(Icons.Default.Close, contentDescription = tr("Descartar", "Discard"), tint = AccentCoral, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Close, contentDescription = tr("Descartar", "Discard"), tint = AccentCoral, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -428,7 +430,7 @@ private fun PendingItemCard(
 
 @Composable
 private fun CategoryChip(name: String, parentName: String?, isSelected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = FinflowShapes.Control
     Column(
         modifier = Modifier
             .clip(shape)
@@ -449,9 +451,9 @@ private fun OptionRow(label: String, isSelected: Boolean, secondary: String? = n
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(FinflowShapes.Control)
             .background(if (isSelected) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceHighlight)
-            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, RoundedCornerShape(8.dp))
+            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Control)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -465,7 +467,7 @@ private fun OptionRow(label: String, isSelected: Boolean, secondary: String? = n
             if (secondary != null) Text(secondary, color = TextMuted, fontSize = 11.sp)
         }
         if (isSelected) {
-            Icon(Icons.Default.Check, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.Check, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -492,7 +494,7 @@ private fun CategoryPickerDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (openParent != null && query.isBlank()) {
                     IconButton(onClick = { openParentId = null }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = TextPrimary)
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                 }
@@ -510,7 +512,7 @@ private fun CategoryPickerDialog(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text(tr("Pesquisar categoria…", "Search category…"), color = TextMuted, fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentBlue,
@@ -521,7 +523,7 @@ private fun CategoryPickerDialog(
                         unfocusedTextColor = TextPrimary,
                         cursorColor = AccentBlue
                     ),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = FinflowShapes.Control,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -561,6 +563,6 @@ private fun CategoryPickerDialog(
             TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel"), color = AccentBlue) }
         },
         containerColor = DarkSurface,
-        shape = RoundedCornerShape(16.dp)
+        shape = FinflowShapes.Card
     )
 }

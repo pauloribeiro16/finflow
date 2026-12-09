@@ -1,5 +1,7 @@
 package com.financas.app.ui.components
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.animation.AnimatedContent
@@ -24,11 +26,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -97,8 +98,8 @@ fun MonthSelector(
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.ChevronLeft,
-                    contentDescription = "Previous Month",
+                    imageVector = Icons.Outlined.ChevronLeft,
+                    contentDescription = "Previous month",
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -106,7 +107,7 @@ fun MonthSelector(
 
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(FinflowShapes.Control)
                     .clickable { showDialog = true }
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -134,8 +135,8 @@ fun MonthSelector(
                     )
                 }
                 Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = tr("Selecionar Mês", "Select Month"),
+                    imageVector = Icons.Outlined.ArrowDropDown,
+                    contentDescription = tr("Selecionar mês", "Select month"),
                     tint = AccentBlue,
                     modifier = Modifier.size(20.dp)
                 )
@@ -146,8 +147,8 @@ fun MonthSelector(
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = tr("Próximo Mês", "Next Month"),
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = tr("Próximo mês", "Next month"),
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -157,7 +158,7 @@ fun MonthSelector(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FinflowShapes.Card)
                 .background(DarkSurface)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -165,15 +166,15 @@ fun MonthSelector(
         ) {
             IconButton(onClick = onPreviousMonth) {
                 Icon(
-                    imageVector = Icons.Default.ChevronLeft,
-                    contentDescription = tr("Mês Anterior", "Previous Month"),
+                    imageVector = Icons.Outlined.ChevronLeft,
+                    contentDescription = tr("Mês anterior", "Previous month"),
                     tint = TextPrimary
                 )
             }
 
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(FinflowShapes.Control)
                     .clickable { showDialog = true }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -201,8 +202,8 @@ fun MonthSelector(
                     )
                 }
                 Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = tr("Selecionar Mês", "Select Month"),
+                    imageVector = Icons.Outlined.ArrowDropDown,
+                    contentDescription = tr("Selecionar mês", "Select month"),
                     tint = AccentBlue,
                     modifier = Modifier.size(22.dp)
                 )
@@ -210,8 +211,8 @@ fun MonthSelector(
 
             IconButton(onClick = onNextMonth) {
                 Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = tr("Mês Seguinte", "Next Month"),
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = tr("Mês seguinte", "Next month"),
                     tint = TextPrimary
                 )
             }
@@ -249,14 +250,14 @@ fun MonthPickerDialog(
     ) {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
+                .clip(FinflowShapes.Control)
                 .background(DarkSurface)
-                .border(1.dp, DarkBorder, RoundedCornerShape(20.dp))
+                .border(1.dp, DarkBorder, FinflowShapes.Control)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = if (isEnglish) "Select Month and Year" else "Selecionar Mês e Ano",
+                text = if (isEnglish) "Select month and year" else "Selecionar mês e ano",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -272,7 +273,7 @@ fun MonthPickerDialog(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(FinflowShapes.Control)
                             .background(if (isSelected) AccentBlue else DarkSurfaceVariant)
                             .clickable { activeYear = year }
                             .padding(vertical = 8.dp),
@@ -307,7 +308,7 @@ fun MonthPickerDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(
                                         when {
                                             isCurrentSelection -> AccentBlue
@@ -317,7 +318,7 @@ fun MonthPickerDialog(
                                     .border(
                                         1.dp,
                                         if (isCurrentSelection) AccentBlue else DarkBorder,
-                                        RoundedCornerShape(10.dp)
+                                        FinflowShapes.Control
                                     )
                                     .clickable {
                                         onMonthSelected(activeYear * 100 + monthIdx)
@@ -337,7 +338,7 @@ fun MonthPickerDialog(
                 }
             }
 
-            // Footer actions: "Current Month" and "Cancel"
+            // Footer actions: "Current month" and "Cancel"
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -349,7 +350,7 @@ fun MonthPickerDialog(
                         onMonthSelected(now.year * 100 + now.monthValue)
                     }
                 ) {
-                    Text(if (isEnglish) "Current Month" else "Mês Atual", color = AccentBlue, fontSize = 13.sp)
+                    Text(if (isEnglish) "Current month" else "Mês atual", color = AccentBlue, fontSize = 13.sp)
                 }
 
                 TextButton(onClick = onDismiss) {

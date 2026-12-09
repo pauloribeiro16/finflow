@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import com.financas.app.core.i18n.tr
 
 import androidx.compose.foundation.BorderStroke
@@ -36,8 +38,8 @@ import com.financas.app.ui.theme.FinflowSurfaceContainerLow
 import com.financas.app.ui.theme.FinflowTextMuted
 import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.theme.FinflowTextSecondary
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -87,7 +89,7 @@ internal fun YearView(
         // 2. Hero Card: Totais Anuais (Finflow style)
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface),
             border = BorderStroke(1.dp, FinflowBorderSubtle)
         ) {
@@ -107,7 +109,7 @@ internal fun YearView(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "DESPESA TOTAL ANUAL",
+                            text = "Despesa total anual",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = FinflowTextMuted,
@@ -115,7 +117,7 @@ internal fun YearView(
                         )
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(FinflowShapes.Control)
                                 .background(FinflowPrimaryLight)
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
@@ -130,7 +132,7 @@ internal fun YearView(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FinflowShapes.Control)
                             .background(FinflowSecondaryLight)
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
@@ -179,7 +181,7 @@ internal fun YearView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FinflowShapes.Card)
                         .background(FinflowSurfaceContainerLow)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -187,7 +189,7 @@ internal fun YearView(
                 ) {
                     Column {
                         Text(
-                            text = tr("Média Mensal de Gastos", "Average Monthly Spending"),
+                            text = tr("Média mensal de gastos", "Average monthly spending"),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = FinflowTextSecondary
@@ -211,7 +213,7 @@ internal fun YearView(
         // 3. 12-Month Interactive Bar Chart
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = FinflowSurface),
             border = BorderStroke(1.dp, FinflowBorderSubtle)
         ) {
@@ -260,7 +262,7 @@ internal fun YearView(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(FinflowShapes.Card)
                             .background(FinflowSurfaceContainerLow)
                             .padding(12.dp)
                     ) {
@@ -310,7 +312,7 @@ internal fun YearView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(38.dp),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = FinflowShapes.Control,
                                 colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
                             ) {
                                 Text(
@@ -333,7 +335,7 @@ internal fun YearView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = tr("Detalhamento Anual por Categoria (${annual.categories.size})", "Yearly Breakdown by Category (${annual.categories.size})"),
+                text = tr("Detalhamento anual por categoria (${annual.categories.size})", "Yearly breakdown by category (${annual.categories.size})"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = FinflowTextPrimary
@@ -346,9 +348,9 @@ internal fun YearView(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(FinflowShapes.Card)
                     .clickable { onSelectCategory(category.id) },
-                shape = RoundedCornerShape(16.dp),
+                shape = FinflowShapes.Card,
                 colors = CardDefaults.cardColors(containerColor = FinflowSurface),
                 border = BorderStroke(1.dp, FinflowBorderSubtle)
             ) {
@@ -370,7 +372,7 @@ internal fun YearView(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(FinflowShapes.Control)
                                     .background(Color(category.colorHex).copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -394,7 +396,7 @@ internal fun YearView(
                                     )
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(FinflowShapes.Control)
                                             .background(FinflowPrimaryLight)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
@@ -425,7 +427,7 @@ internal fun YearView(
                                 color = FinflowTextPrimary
                             )
                             Icon(
-                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                 contentDescription = if (isExpanded) "Recolher" else "Expandir",
                                 tint = FinflowTextMuted,
                                 modifier = Modifier.size(18.dp)
@@ -449,7 +451,7 @@ internal fun YearView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(FinflowShapes.Card)
                                 .background(FinflowSurfaceContainerLow)
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -460,7 +462,7 @@ internal fun YearView(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(FinflowShapes.Control)
                                         .background(if (isSubExpanded) FinflowSurface else Color.Transparent)
                                         .clickable { onSelectSubcategory(sub.id) }
                                         .padding(8.dp),
@@ -505,7 +507,7 @@ internal fun YearView(
                                                 color = FinflowTextPrimary
                                             )
                                             Icon(
-                                                imageVector = if (isSubExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                imageVector = if (isSubExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                                 contentDescription = null,
                                                 tint = FinflowTextMuted,
                                                 modifier = Modifier.size(16.dp)

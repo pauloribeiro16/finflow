@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.transactions
 
+import com.financas.app.ui.theme.FinflowShapes
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.animateColorAsState
@@ -30,13 +32,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -119,7 +120,7 @@ fun TransactionsScreen(
             },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Default.Search,
+                    imageVector = Icons.Outlined.Search,
                     contentDescription = strings.search,
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
@@ -129,7 +130,7 @@ fun TransactionsScreen(
                 if (uiState.searchQuery.isNotEmpty()) {
                     IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
                         Icon(
-                            imageVector = Icons.Default.Clear,
+                            imageVector = Icons.Outlined.Clear,
                             contentDescription = strings.clear,
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
@@ -141,7 +142,7 @@ fun TransactionsScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
+            shape = FinflowShapes.Control,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = AccentBlue,
                 unfocusedBorderColor = DarkBorder,
@@ -159,7 +160,7 @@ fun TransactionsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(12.dp),
+            shape = FinflowShapes.Card,
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
         ) {
@@ -214,7 +215,7 @@ fun TransactionsScreen(
                 if (showShare) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = if (isEnglish) "Share of Income" else "Peso no Recebido",
+                            text = if (isEnglish) "Share of income" else "Peso no Recebido",
                             fontSize = 11.sp,
                             color = TextSecondary
                         )
@@ -252,7 +253,7 @@ fun TransactionsScreen(
                 label = if (count > 0) tr("Filtros · $count", "Filters · $count") else tr("Filtros", "Filters"),
                 isSelected = count > 0,
                 activeColor = AccentBlue,
-                leadingIcon = Icons.Default.Tune,
+                leadingIcon = Icons.Outlined.Tune,
                 onClick = { showFilters = true }
             )
         }
@@ -417,9 +418,9 @@ internal fun FilterCapsule(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FinflowShapes.Control)
             .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(16.dp))
+            .border(1.dp, borderColor, FinflowShapes.Control)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp)
     ) {
@@ -441,16 +442,16 @@ internal fun FilterCapsule(
 private fun RemovableChip(label: String, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FinflowShapes.Control)
             .background(AccentBlue.copy(alpha = 0.18f))
-            .border(1.dp, AccentBlue.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .border(1.dp, AccentBlue.copy(alpha = 0.6f), FinflowShapes.Control)
             .clickable(onClick = onRemove)
             .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(label, fontSize = 12.sp, color = TextPrimary, maxLines = 1)
-        Icon(Icons.Default.Close, contentDescription = tr("Tirar filtro", "Remove filter"), tint = TextSecondary, modifier = Modifier.size(14.dp))
+        Icon(Icons.Outlined.Close, contentDescription = tr("Tirar filtro", "Remove filter"), tint = TextSecondary, modifier = Modifier.size(14.dp))
     }
 }
 
