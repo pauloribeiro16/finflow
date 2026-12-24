@@ -1,363 +1,161 @@
 package com.financas.app.ui.screens.account
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import android.provider.Settings
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.AccentCoral
-import com.financas.app.ui.theme.AccentEmerald
-import com.financas.app.ui.theme.DarkBorder
-import com.financas.app.ui.theme.DarkSurface
-import com.financas.app.ui.theme.DarkSurfaceHighlight
-import com.financas.app.ui.theme.DarkSurfaceVariant
-import com.financas.app.ui.theme.TextMuted
-import com.financas.app.ui.theme.TextPrimary
-import com.financas.app.ui.theme.TextSecondary
-import com.financas.app.ui.i18n.AppLanguage
-import com.financas.app.ui.i18n.LocalAppLanguage
-import com.financas.app.ui.i18n.LocalAppStrings
+import com.financas.app.BuildConfig
+import com.financas.app.core.i18n.tr
+import com.financas.app.data.service.FinancialNotificationListenerService
+import com.financas.app.domain.model.AppDesign
+import com.financas.app.ui.components.BlockButton
+import com.financas.app.ui.components.BlockChip
+import com.financas.app.ui.components.BlockChipRow
+import com.financas.app.ui.components.BlockDialog
+import com.financas.app.ui.components.BlockInput
+import com.financas.app.ui.components.BlockLabel
+import com.financas.app.ui.components.BlockSegmented
+import com.financas.app.ui.theme.BlockColor
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowSurfaceContainerLow
+import com.financas.app.ui.theme.FinflowTextPrimary
+import com.financas.app.ui.theme.FinflowTextSecondary
 
 @Composable
-internal fun ProfileTabContent(
+internal fun AccountHome(
     uiState: AccountUiState,
-    profileBitmap: androidx.compose.ui.graphics.ImageBitmap?,
+    profileBitmap: ImageBitmap?,
     initials: String,
+    onAvatarClick: () -> Unit,
     onEditProfile: () -> Unit,
-    onEditPhoto: () -> Unit,
-    onToggleBiometrics: (Boolean) -> Unit,
-    onTogglePrivacyMode: (Boolean) -> Unit = {},
+    onOpenPage: (AccountPage) -> Unit,
+    onSelectDesign: (AppDesign) -> Unit,
     onSelectThemeMode: (String) -> Unit,
     onSelectLanguage: (String) -> Unit
 ) {
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showLanguageDialog by remember { mutableStateOf(false) }
-    val strings = LocalAppStrings.current
+    val context = LocalContext.current
+    val categoryCount = uiState.parentCategories.size + uiState.subcategoriesByParent.values.sumOf { it.size }
+    val captureOn = FinancialNotificationListenerService.isCaptureEnabled(context) &&
+        FinancialNotificationListenerService.isNotificationAccessGranted(context)
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // Card 1: Preferências Pessoais & Moeda
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = strings.sectionProfile,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    TextButton(onClick = onEditProfile) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = null,
-                            tint = AccentBlue,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(strings.edit, color = AccentBlue, fontSize = 12.sp)
-                    }
-                }
-
-                val language = LocalAppLanguage.current
-                ProfileInfoRow(
-                    label = if (language == AppLanguage.EN) "Name" else "Nome",
-                    value = uiState.userName,
-                    subtext = tr("Nome exibido no topo e nas mensagens da app", "Name shown at the top and in app messages")
-                )
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                ProfileInfoRow(
-                    label = if (language == AppLanguage.EN) "Photo" else "Foto",
-                    value = if (profileBitmap != null) "Foto personalizada ativa" else tr("Foto padrão ($initials)", "Default photo ($initials)"),
-                    subtext = tr("Toca para alterar ou carregar foto da galeria", "Tap to change or upload a photo from the gallery"),
-                    onClick = onEditPhoto
-                )
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                ProfileInfoRow(
-                    label = strings.currency,
-                    value = uiState.defaultCurrency,
-                    subtext = tr("Formato numérico com precisão em cêntimos", "Number format with cent precision")
-                )
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                ProfileInfoRow(
-                    label = if (language == AppLanguage.EN) "Cycle" else "Ciclo",
-                    value = tr("Dia ${uiState.monthlyCycleDay} de cada mês", "Day ${uiState.monthlyCycleDay} of each month"),
-                    subtext = tr("Data de renovação de metas e orçamentos", "Renewal date for goals and budgets")
-                )
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                val themeLabel = when (uiState.themeMode) {
-                    "DARK" -> strings.themeDark
-                    "LIGHT" -> strings.themeLight
-                    else -> strings.themeSystem
-                }
-
-                ProfileInfoRow(
-                    label = strings.themeMode,
-                    value = themeLabel,
-                    subtext = tr("Alternar entre modo diurno, noturno ou seguir o sistema", "Switch between light, dark or system mode"),
-                    onClick = { showThemeDialog = true }
-                )
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                val languageLabel = if (uiState.appLanguage.equals("PT", ignoreCase = true)) "Português" else "English"
-                ProfileInfoRow(
-                    label = strings.languageSetting,
-                    value = languageLabel,
-                    subtext = strings.languageSelect,
-                    onClick = { showLanguageDialog = true }
-                )
-            }
-        }
-
-        if (showThemeDialog) {
-            ThemeSelectionDialog(
-                currentMode = uiState.themeMode,
-                onSelectMode = { mode ->
-                    onSelectThemeMode(mode)
-                    showThemeDialog = false
-                },
-                onDismiss = { showThemeDialog = false }
-            )
-        }
-
-        if (showLanguageDialog) {
-            LanguageSelectionDialog(
-                currentLanguage = uiState.appLanguage,
-                onSelectLanguage = { lang ->
-                    onSelectLanguage(lang)
-                    showLanguageDialog = false
-                },
-                onDismiss = { showLanguageDialog = false }
-            )
-        }
-
-        // Card 2: Segurança do Perfil
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = tr("Segurança do perfil", "Profile security"),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.biometricLock,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = strings.biometricLockSubtitle,
-                            fontSize = 12.sp,
-                            color = TextSecondary
-                        )
-                    }
-                    Switch(
-                        checked = uiState.isBiometricsEnabled,
-                        onCheckedChange = onToggleBiometrics,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = AccentBlue
-                        )
-                    )
-                }
-
-                HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.privacyModeTitle,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = strings.privacyModeSubtitle,
-                            fontSize = 12.sp,
-                            color = TextSecondary
-                        )
-                    }
-                    Switch(
-                        checked = uiState.isPrivacyMode,
-                        onCheckedChange = onTogglePrivacyMode,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = AccentBlue
-                        )
-                    )
-                }
-            }
-        }
-
-        // Card 3: Garantia de Privacidade Local
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Shield,
-                        contentDescription = null,
-                        tint = AccentEmerald,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = tr("Privacidade: Dados Locais", "Privacy: Local Data"),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                }
-                Text(
-                    text = tr("Todos os seus dados financeiros, nome e fotografia estão salvaguardados exclusivamente na memória segura deste telemóvel. O Finflow não possui servidores, telemetria nem rastreadores externos. Liga-se apenas ao GitHub, para procurar atualizações, e ao Yahoo Finance, para cotações dos tickers que guardar. As consultas automáticas a ambos podem ser desativadas em Versão.", "All your financial data, name and photo are kept only in this phone's secure storage. Finflow has no servers, telemetry or external trackers. It only connects to GitHub, to check for updates, and to Yahoo Finance, for quotes of the tickers you save. Automatic checks for both can be turned off under Version."),
-                    fontSize = 12.sp,
-                    color = TextMuted,
-                    lineHeight = 16.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun ProfileInfoRow(
-    label: String,
-    value: String,
-    subtext: String,
-    onClick: (() -> Unit)? = null
-) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+            .clip(FinflowShapes.Card)
+            .background(FinflowSurfaceContainerLow)
+            .clickable(role = Role.Button, onClick = onEditProfile)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(FinflowShapes.Card)
+                .background(BlockPalette.Pink.container)
+                .clickable(role = Role.Button, onClickLabel = tr("Alterar foto", "Change photo"), onClick = onAvatarClick),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = label,
-                fontSize = 13.sp,
-                color = TextSecondary
-            )
-            Text(
-                text = value,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimary
-            )
+            if (profileBitmap != null) {
+                Image(profileBitmap, contentDescription = tr("Alterar foto", "Change photo"), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(initials, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = BlockPalette.Pink.content)
+            }
         }
-        Text(
-            text = subtext,
-            fontSize = 11.sp,
-            color = TextMuted
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(uiState.userName, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+            Text(tr("${uiState.defaultCurrency}, ciclo começa no dia ${uiState.monthlyCycleDay}", "${uiState.defaultCurrency}, cycle starts on day ${uiState.monthlyCycleDay}"), fontSize = 14.sp, color = FinflowTextSecondary)
+        }
+        Icon(Icons.Outlined.Edit, contentDescription = tr("Editar perfil", "Edit profile"), tint = FinflowTextPrimary)
     }
+
+    val tiles = listOf(
+        AccountTile(AccountPage.CATEGORIES, Icons.Outlined.Category, tr("$categoryCount categorias", "$categoryCount categories"), BlockPalette.Sky),
+        AccountTile(AccountPage.PLANS, Icons.Outlined.Flag, tr("${uiState.budgets.size} e ${uiState.goalItems.size}", "${uiState.budgets.size} and ${uiState.goalItems.size}"), BlockPalette.Sun),
+        AccountTile(AccountPage.BACKUP, Icons.Outlined.Save, ".finflow, CSV", BlockPalette.Mint),
+        AccountTile(AccountPage.SECURITY, Icons.Outlined.Lock, if (uiState.isBiometricsEnabled) tr("bloqueio ligado", "lock on") else tr("bloqueio desligado", "lock off"), BlockPalette.Tomato),
+        AccountTile(AccountPage.CAPTURE, Icons.Outlined.Notifications, if (captureOn) tr("ativa", "on") else tr("desligada", "off"), BlockPalette.Pink),
+        AccountTile(AccountPage.VERSION, Icons.Outlined.Info, BuildConfig.VERSION_NAME, BlockPalette.Stone)
+    )
+    tiles.chunked(2).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { tile ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 118.dp)
+                        .clip(FinflowShapes.Card)
+                        .background(tile.colors.container)
+                        .clickable(role = Role.Button) { onOpenPage(tile.page) }
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Icon(tile.icon, contentDescription = null, tint = tile.colors.content, modifier = Modifier.size(26.dp))
+                    Column(modifier = Modifier.padding(top = 14.dp)) {
+                        Text(tile.page.title(), fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, color = tile.colors.content)
+                        Text(tile.detail, fontSize = 13.sp, color = tile.colors.content)
+                    }
+                }
+            }
+        }
+    }
+
+    BlockLabel(tr("Design e logótipo", "Design and icon"), Modifier.padding(top = 8.dp))
+    DesignPicker(uiState.appDesign, onSelectDesign)
+    BlockLabel(tr("Aspeto", "Appearance"), Modifier.padding(top = 8.dp))
+    BlockSegmented(
+        options = listOf("LIGHT" to tr("Claro", "Light"), "DARK" to tr("Escuro", "Dark"), "SYSTEM" to tr("Automático", "Automatic")),
+        selected = uiState.themeMode.takeIf { it == "LIGHT" || it == "DARK" } ?: "SYSTEM",
+        onSelect = onSelectThemeMode
+    )
+    BlockLabel(tr("Idioma", "Language"), Modifier.padding(top = 4.dp))
+    BlockSegmented(
+        options = listOf("PT" to "Português", "EN" to "English"),
+        selected = if (uiState.appLanguage.equals("PT", ignoreCase = true)) "PT" else "EN",
+        onSelect = onSelectLanguage
+    )
+    Text(tr("Os teus dados ficam só neste telemóvel.", "Your data stays on this phone only."), fontSize = 14.sp, color = FinflowTextSecondary, modifier = Modifier.padding(top = 8.dp))
 }
+
+private data class AccountTile(val page: AccountPage, val icon: ImageVector, val detail: String, val colors: BlockColor)
 
 @Composable
 internal fun EditProfileDialog(
@@ -371,365 +169,47 @@ internal fun EditProfileDialog(
     var currency by remember { mutableStateOf(currentCurrency) }
     var cycleDay by remember { mutableIntStateOf(currentCycleDay) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = DarkSurface,
-        title = {
-            Text(
-                text = tr("Configurações do perfil", "Profile settings"),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // Nome
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(tr("Nome de utilizador", "User name"), color = TextSecondary) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedBorderColor = AccentBlue,
-                        unfocusedBorderColor = DarkBorder
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
+    BlockDialog(
+        title = tr("O teu perfil", "Your profile"),
+        onDismiss = onDismiss,
+        confirmLabel = tr("Guardar", "Save"),
+        onConfirm = {
+            onSave(name, currency, cycleDay)
+            onDismiss()
+        }
+    ) {
+        BlockInput(tr("Nome", "Name"), name, { name = it })
+        BlockLabel(tr("Moeda", "Currency"))
+        BlockSegmented(listOf("EUR (€)", "USD ($)", "GBP (£)").map { it to it }, currency, { currency = it })
+        BlockLabel(tr("O mês começa no dia", "The month starts on day"), hint = tr("para metas e orçamentos", "for goals and budgets"))
+        BlockChipRow {
+            listOf(1, 5, 10, 15, 20, 25, 28).forEach { day -> BlockChip(day.toString(), selected = cycleDay == day) { cycleDay = day } }
+        }
+    }
+}
 
-                // Moeda
-                Column {
-                    Text(
-                        text = tr("Moeda principal", "Main currency"),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf("EUR (€)", "USD ($)", "GBP (£)").forEach { cur ->
-                            val isSel = currency == cur
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(FinflowShapes.Control)
-                                    .background(if (isSel) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceVariant)
-                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, FinflowShapes.Control)
-                                    .clickable { currency = cur }
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = cur,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSel) TextPrimary else TextSecondary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Início do Ciclo Mensal
-                Column {
-                    Text(
-                        text = tr("Início do ciclo mensal: Dia $cycleDay", "Monthly cycle start: day $cycleDay"),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = tr("Dia em que os orçamentos e relatórios mensais renovam.", "Day on which monthly budgets and reports reset."),
-                        fontSize = 11.sp,
-                        color = TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        listOf(1, 5, 10, 15, 20, 25, 28).forEach { day ->
-                            val isSel = cycleDay == day
-                            Box(
-                                modifier = Modifier
-                                    .clip(FinflowShapes.Control)
-                                    .background(if (isSel) AccentBlue.copy(alpha = 0.25f) else DarkSurfaceVariant)
-                                    .border(1.dp, if (isSel) AccentBlue else DarkBorder, FinflowShapes.Control)
-                                    .clickable { cycleDay = day }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = tr("Dia $day", "Day $day"),
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSel) TextPrimary else TextSecondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(
+@Composable
+internal fun PhotoOptionsDialog(hasCustomPhoto: Boolean, onDismiss: () -> Unit, onPickFromGallery: () -> Unit, onRemovePhoto: () -> Unit) {
+    BlockDialog(title = tr("Foto de perfil", "Profile photo"), onDismiss = onDismiss) {
+        BlockButton(
+            tr("Escolher da galeria", "Choose from gallery"),
+            onClick = {
+                onDismiss()
+                onPickFromGallery()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = BlockPalette.Strong
+        )
+        if (hasCustomPhoto) {
+            BlockButton(
+                tr("Tirar a foto", "Remove photo"),
                 onClick = {
-                    onSave(name, currency, cycleDay)
+                    onRemovePhoto()
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
-            ) {
-                Text(tr("Guardar", "Save"), color = Color.White)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Cancelar", "Cancel"), color = TextSecondary)
-            }
-        }
-    )
-}
-
-@Composable
-internal fun PhotoOptionsDialog(
-    hasCustomPhoto: Boolean,
-    onDismiss: () -> Unit,
-    onPickFromGallery: () -> Unit,
-    onRemovePhoto: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = DarkSurface,
-        title = {
-            Text(
-                text = tr("Foto de perfil", "Profile photo"),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = tr("Personalize o avatar da sua conta no Finflow.", "Customise your Finflow account avatar."),
-                    fontSize = 13.sp,
-                    color = TextSecondary
-                )
-                Button(
-                    onClick = {
-                        onDismiss()
-                        onPickFromGallery()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.PhotoCamera,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(tr("Escolher foto da galeria", "Choose photo from gallery"), color = Color.White)
-                }
-                if (hasCustomPhoto) {
-                    Button(
-                        onClick = {
-                            onRemovePhoto()
-                            onDismiss()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentCoral.copy(alpha = 0.2f))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = null,
-                            tint = AccentCoral,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(tr("Remover foto", "Remove photo"), color = AccentCoral)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Cancelar", "Cancel"), color = TextSecondary)
-            }
-        }
-    )
-}
-
-@Composable
-internal fun ThemeSelectionDialog(
-    currentMode: String,
-    onSelectMode: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val options = listOf(
-        Triple("LIGHT", "Modo diurno (claro)", tr("Cores claras otimizadas para ambientes iluminados", "Light colours optimised for bright environments")),
-        Triple("DARK", "Modo noturno (escuro)", tr("Cores escuras de alto contraste para menor fadiga ocular", "High-contrast dark colours for less eye strain")),
-        Triple("SYSTEM", "Seguir o sistema", tr("Adapta-se automaticamente à configuração do Android", "Adapts automatically to your Android setting"))
-    )
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = tr("Modo de visualização", "Display mode"),
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
-                color = TextPrimary
-            )
-        },
-        text = {
-            Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                options.forEach { (mode, label, description) ->
-                    val isSelected = currentMode == mode
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(FinflowShapes.Card)
-                            .background(if (isSelected) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceHighlight)
-                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Card)
-                            .clickable { onSelectMode(mode) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = label,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) AccentBlue else TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = description,
-                                    fontSize = 11.sp,
-                                    color = TextMuted,
-                                    lineHeight = 15.sp
-                                )
-                            }
-                            if (isSelected) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    tint = AccentBlue,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Fechar", "Close"), color = AccentBlue)
-            }
-        },
-        containerColor = DarkSurface,
-        shape = FinflowShapes.Card
-    )
-}
-
-@Composable
-internal fun LanguageSelectionDialog(
-    currentLanguage: String,
-    onSelectLanguage: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val strings = LocalAppStrings.current
-    val options = listOf(
-        Triple("EN", "English (Global)", "Default English version for global international use"),
-        Triple("PT", "Português", tr("Versão em Português com terminologia adaptada a Portugal", "Portuguese version with terminology adapted to Portugal"))
-    )
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = strings.languageSelect,
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
-                color = TextPrimary
+                colors = BlockPalette.Neutral
             )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                options.forEach { (code, label, description) ->
-                    val isSelected = currentLanguage.equals(code, ignoreCase = true)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(FinflowShapes.Card)
-                            .background(if (isSelected) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceHighlight)
-                            .border(1.dp, if (isSelected) AccentBlue else DarkBorder, FinflowShapes.Card)
-                            .clickable { onSelectLanguage(code) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = label,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) AccentBlue else TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = description,
-                                    fontSize = 11.sp,
-                                    color = TextMuted,
-                                    lineHeight = 15.sp
-                                )
-                            }
-                            if (isSelected) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    tint = AccentBlue,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(strings.close, color = AccentBlue)
-            }
-        },
-        containerColor = DarkSurface,
-        shape = FinflowShapes.Card
-    )
+        }
+    }
 }

@@ -1,7 +1,5 @@
 package com.financas.app.ui.components
 
-import com.financas.app.core.i18n.tr
-
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -10,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,11 +26,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.financas.app.ui.theme.FinflowPrimary
-import com.financas.app.ui.theme.FinflowPrimaryLight
+import com.financas.app.core.i18n.tr
+import com.financas.app.domain.model.AppDesign
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.LocalAppDesign
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 @Composable
 fun FinflowProfileAvatar(
@@ -100,12 +100,13 @@ fun FinflowProfileAvatar(
     }
 
     val initials = remember(userName) { profileInitials(userName) }
+    val avatarColors = if (LocalAppDesign.current == AppDesign.BLOCKS) BlockPalette.Pink else BlockPalette.Strong
 
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .background(FinflowPrimaryLight)
+            .clip(FinflowShapes.Avatar)
+            .background(avatarColors.container)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -122,7 +123,7 @@ fun FinflowProfileAvatar(
                 text = initials,
                 fontSize = (size.value * 0.38f).sp,
                 fontWeight = FontWeight.Bold,
-                color = FinflowPrimary
+                color = avatarColors.content
             )
         }
     }

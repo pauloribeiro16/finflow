@@ -1,44 +1,33 @@
 package com.financas.app.ui.navigation
 
-import com.financas.app.ui.components.FinflowTopBar
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
+import androidx.compose.runtime.key
 import androidx.activity.compose.BackHandler
-import androidx.room.withTransaction
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Visibility
@@ -50,7 +39,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,19 +50,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.room.withTransaction
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.PendingTransactionEntity
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.di.AppContainer
+import com.financas.app.domain.model.AppDesign
+import com.financas.app.domain.usecase.PendingRetention
 import com.financas.app.ui.components.FinflowProfileAvatar
+import com.financas.app.ui.components.FinflowTopBar
 import com.financas.app.ui.components.MonthSelector
 import com.financas.app.ui.i18n.AppLanguage
-import com.financas.app.ui.i18n.AppStrings
 import com.financas.app.ui.i18n.EnStrings
 import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalAppStrings
@@ -94,16 +89,15 @@ import com.financas.app.ui.screens.home.HomeScreen
 import com.financas.app.ui.screens.home.HomeViewModel
 import com.financas.app.ui.screens.transactions.TransactionsScreen
 import com.financas.app.ui.screens.transactions.TransactionsViewModel
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.FinflowAmber
+import com.financas.app.ui.screens.trips.TripsView
+import com.financas.app.ui.screens.trips.TripsViewModel
+import com.financas.app.ui.theme.BlockInk
+import com.financas.app.ui.theme.BlockPalette
 import com.financas.app.ui.theme.FinflowBackground
-import com.financas.app.ui.theme.FinflowBorderSubtle
-import com.financas.app.ui.theme.FinflowPrimary
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowTextMuted
+import com.financas.app.ui.theme.FinflowShapes
 import com.financas.app.ui.theme.FinflowTextPrimary
-import com.financas.app.ui.theme.FinflowTextSecondary
 import com.financas.app.ui.theme.FinflowTheme
+import com.financas.app.ui.theme.LocalAppDesign
 import java.time.YearMonth
 import kotlinx.coroutines.launch
 
@@ -130,7 +124,6 @@ fun MainScaffold(
 ) {
     var showAddSheet by remember { mutableStateOf(false) }
     var editingTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
-    val isAppDark = FinflowTheme.colors.isDark
     var pendingIdToClearOnSave by remember { mutableStateOf<Long?>(null) }
 
     val pagerState = rememberPagerState(pageCount = { pagerTabs.size })
@@ -188,7 +181,8 @@ fun MainScaffold(
         factory = com.financas.app.ui.screens.trips.TripsViewModel.provideFactory(
             tripDao = container.tripDao,
             transactionDao = container.transactionDao,
-            categoryDao = container.categoryDao
+            categoryDao = container.categoryDao,
+            userProfileStore = container.userProfileStore
         )
     )
 
@@ -313,10 +307,6 @@ fun MainScaffold(
                         analyticsViewModel = analyticsViewModel,
                         budgetsViewModel = budgetsViewModel,
                         onMonthChanged = propagateMonth,
-                        isAppDark = isAppDark,
-                        onToggleTheme = {
-                            container.userProfileStore.setThemeMode(if (isAppDark) "LIGHT" else "DARK")
-                        },
                         isPrivacyMode = isPrivacyMode,
                         onTogglePrivacy = {
                             com.financas.app.ui.screens.account.requestPrivacyModeChange(scaffoldContext, !isPrivacyMode) {
@@ -350,6 +340,18 @@ fun MainScaffold(
                                                 pagerState.animateScrollToPage(NavTab.BUDGETS.visualOrder)
                                             }
                                         },
+                                        onOpenCategory = { categoryId ->
+                                            if (categoryId == null) {
+                                                analyticsViewModel.setActiveLens(AnalyticsLens.MES)
+                                            } else if (transactionsViewModel.uiState.value.categoryFilter != categoryId) {
+                                                transactionsViewModel.onCategoryFilterChanged(categoryId)
+                                            }
+                                            coroutineScope.launch {
+                                                pagerState.animateScrollToPage(
+                                                    if (categoryId == null) NavTab.ANALYTICS.visualOrder else NavTab.TRANSACTIONS.visualOrder
+                                                )
+                                            }
+                                        },
                                         onEdit = startEdit,
                                         onEditPending = startPendingEdit
                                     )
@@ -364,7 +366,10 @@ fun MainScaffold(
                                     AnalyticsScreen(
                                         viewModel = analyticsViewModel,
                                         onGlobalMonthChanged = propagateMonth,
-                                        tripsContent = { com.financas.app.ui.screens.trips.TripsView(tripsViewModel) }
+                                        tripsContent = { com.financas.app.ui.screens.trips.TripsView(tripsViewModel) { tripId ->
+                                            startNewEntry()
+                                            addTransactionViewModel.onTripSelected(tripId)
+                                        } }
                                     )
                                 }
                                 NavTab.BUDGETS -> {
@@ -421,8 +426,6 @@ private fun FinflowFixedHeader(
     analyticsViewModel: AnalyticsViewModel,
     budgetsViewModel: BudgetsViewModel,
     onMonthChanged: (Int) -> Unit,
-    isAppDark: Boolean,
-    onToggleTheme: () -> Unit,
     isPrivacyMode: Boolean,
     onTogglePrivacy: () -> Unit,
     onOpenAccount: () -> Unit,
@@ -431,156 +434,65 @@ private fun FinflowFixedHeader(
     userName: String?
 ) {
     val homeUiState by homeViewModel.uiState.collectAsState()
-    val transactionsUiState by transactionsViewModel.uiState.collectAsState()
     val analyticsUiState by analyticsViewModel.uiState.collectAsState()
     val budgetsUiState by budgetsViewModel.uiState.collectAsState()
     val strings = LocalAppStrings.current
+    val onAccount = selectedTab == NavTab.ACCOUNT
+    val showsYear = selectedTab == NavTab.ANALYTICS && analyticsUiState.activeLens == AnalyticsLens.ANO
+    val fixedTitle = when {
+        onAccount -> strings.navAccount
+        selectedTab == NavTab.ANALYTICS && analyticsUiState.activeLens == AnalyticsLens.VIAGENS -> strings.navAnalytics
+        selectedTab == NavTab.BUDGETS && budgetsUiState.selectedTab == WealthTab.INVESTMENTS -> strings.navWealth
+        else -> null
+    }
 
     FinflowTopBar(
-        title = when (selectedTab) {
-                    NavTab.HOME -> strings.navHome
-                    NavTab.TRANSACTIONS -> strings.navTransactions
-                    NavTab.ANALYTICS -> strings.navAnalytics
-                    NavTab.BUDGETS -> when (budgetsUiState.selectedTab) {
-                        WealthTab.BUDGETS -> strings.tabBudgets
-                        WealthTab.GOALS -> strings.tabGoals
-                        WealthTab.INVESTMENTS -> strings.tabInvestments
-                    }
-                    NavTab.ACCOUNT -> strings.navAccount
-                },
-        onBack = if (selectedTab == NavTab.ACCOUNT) onCloseAccount else null
+        title = fixedTitle,
+        onBack = if (onAccount) onCloseAccount else null,
+        leading = {
+            if (showsYear) {
+                val year = analyticsUiState.annualAnalysis.selectedYear
+                IconButton(onClick = { analyticsViewModel.selectAnnualPreviousYear() }) {
+                    Icon(Icons.Outlined.ChevronLeft, contentDescription = tr("Ano anterior", "Previous year"), tint = FinflowTextPrimary)
+                }
+                Text(year.toString(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+                IconButton(onClick = { analyticsViewModel.selectAnnualNextYear() }) {
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = tr("Ano seguinte", "Next year"), tint = FinflowTextPrimary)
+                }
+            } else {
+                MonthSelector(
+                    monthTitle = homeUiState.monthTitle,
+                    selectedYearMonth = homeUiState.selectedYearMonth,
+                    onPreviousMonth = { onMonthChanged(shiftYearMonth(homeUiState.selectedYearMonth, -1L)) },
+                    onNextMonth = { onMonthChanged(shiftYearMonth(homeUiState.selectedYearMonth, 1L)) },
+                    onSelectYearMonth = { onMonthChanged(it) }
+                )
+            }
+        }
     ) {
-            when (selectedTab) {
-                NavTab.HOME -> {
-                    MonthSelector(
-                        monthTitle = homeUiState.monthTitle,
-                        selectedYearMonth = homeUiState.selectedYearMonth,
-                        onPreviousMonth = { onMonthChanged(shiftYearMonth(homeUiState.selectedYearMonth, -1L)) },
-                        onNextMonth = { onMonthChanged(shiftYearMonth(homeUiState.selectedYearMonth, 1L)) },
-                        onSelectYearMonth = { onMonthChanged(it) },
-                        compact = true
-                    )
-                }
-                NavTab.TRANSACTIONS -> {
-                    MonthSelector(
-                        monthTitle = transactionsUiState.monthTitle,
-                        selectedYearMonth = transactionsUiState.currentYearMonth,
-                        onPreviousMonth = { onMonthChanged(shiftYearMonth(transactionsUiState.currentYearMonth, -1L)) },
-                        onNextMonth = { onMonthChanged(shiftYearMonth(transactionsUiState.currentYearMonth, 1L)) },
-                        onSelectYearMonth = { onMonthChanged(it) },
-                        compact = true
-                    )
-                }
-                NavTab.ANALYTICS -> {
-                    if (analyticsUiState.activeLens == AnalyticsLens.VIAGENS) {
-                        Spacer(modifier = Modifier.size(1.dp))
-                    } else if (analyticsUiState.activeLens == AnalyticsLens.ANO) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            IconButton(
-                                onClick = { analyticsViewModel.selectAnnualPreviousYear() },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.ChevronLeft,
-                                    contentDescription = tr("Ano anterior", "Previous year"),
-                                    tint = FinflowTextSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            Text(
-                                text = tr("Ano ${analyticsUiState.annualAnalysis.selectedYear}", "Year ${analyticsUiState.annualAnalysis.selectedYear}"),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowTextPrimary,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-
-                            IconButton(
-                                onClick = { analyticsViewModel.selectAnnualNextYear() },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.ChevronRight,
-                                    contentDescription = tr("Ano seguinte", "Next year"),
-                                    tint = FinflowTextSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        MonthSelector(
-                            monthTitle = analyticsUiState.monthTitle,
-                            selectedYearMonth = analyticsUiState.selectedYearMonth,
-                            onPreviousMonth = { onMonthChanged(shiftYearMonth(analyticsUiState.selectedYearMonth, -1L)) },
-                            onNextMonth = { onMonthChanged(shiftYearMonth(analyticsUiState.selectedYearMonth, 1L)) },
-                            onSelectYearMonth = { onMonthChanged(it) },
-                            compact = true
-                        )
-                    }
-                }
-                NavTab.BUDGETS -> {
-                    if (budgetsUiState.selectedTab != WealthTab.INVESTMENTS) {
-                        MonthSelector(
-                            monthTitle = budgetsUiState.monthTitle,
-                            selectedYearMonth = budgetsUiState.selectedYearMonth,
-                            onPreviousMonth = { onMonthChanged(shiftYearMonth(budgetsUiState.selectedYearMonth, -1L)) },
-                            onNextMonth = { onMonthChanged(shiftYearMonth(budgetsUiState.selectedYearMonth, 1L)) },
-                            onSelectYearMonth = { onMonthChanged(it) },
-                            compact = true
-                        )
-                    }
-                }
-                NavTab.ACCOUNT -> Unit
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(if (isPrivacyMode) AccentBlue.copy(alpha = 0.2f) else FinflowSurface)
-                    .border(
-                        1.dp,
-                        if (isPrivacyMode) AccentBlue else FinflowBorderSubtle,
-                        CircleShape
-                    )
-                    .clickable(onClick = onTogglePrivacy),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = if (isPrivacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (isPrivacyMode) "Modo privacidade ativo (mostrar valores)" else "Ativar modo privacidade (ocultar valores)",
-                    tint = if (isPrivacyMode) AccentBlue else FinflowTextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(FinflowSurface)
-                    .border(1.dp, FinflowBorderSubtle, CircleShape)
-                    .clickable(onClick = onToggleTheme),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = if (isAppDark) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
-                    contentDescription = if (isAppDark) "Alternar para modo diurno" else "Alternar para modo noturno",
-                    tint = if (isAppDark) FinflowAmber else FinflowTextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            FinflowProfileAvatar(
-                photoUri = photoUri,
-                userName = userName ?: "",
-                onClick = onOpenAccount,
-                size = 36.dp
+        IconButton(onClick = onTogglePrivacy) {
+            Icon(
+                imageVector = if (isPrivacyMode) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                contentDescription = if (isPrivacyMode) tr("Mostrar valores", "Show amounts") else tr("Ocultar valores", "Hide amounts"),
+                tint = FinflowTextPrimary
             )
+        }
+        if (!onAccount) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(FinflowShapes.Control)
+                    .clickable(onClickLabel = strings.navAccount, onClick = onOpenAccount),
+                contentAlignment = Alignment.Center
+            ) {
+                FinflowProfileAvatar(
+                    photoUri = photoUri,
+                    userName = userName ?: "",
+                    onClick = onOpenAccount,
+                    size = 34.dp
+                )
+            }
+        }
     }
 }
 
@@ -590,173 +502,82 @@ fun FinflowBottomNavBar(
     onSelectTab: (NavTab) -> Unit,
     onAddClick: () -> Unit
 ) {
-    val strings = LocalAppStrings.current
-    Box(
+    when (LocalAppDesign.current) {
+        AppDesign.BLOCKS -> BlocksNavBar(selectedTab, onSelectTab, onAddClick)
+        AppDesign.CLASSIC -> ClassicNavBar(selectedTab, onSelectTab, onAddClick)
+        AppDesign.STATEMENT -> StatementNavBar(selectedTab, onSelectTab, onAddClick)
+        AppDesign.LEVEL -> LevelNavBar(selectedTab, onSelectTab, onAddClick)
+    }
+}
+
+@Composable
+private fun BlocksNavBar(
+    selectedTab: NavTab,
+    onSelectTab: (NavTab) -> Unit,
+    onAddClick: () -> Unit
+) {
+    val barColor = if (FinflowTheme.colors.isDark) FinflowTheme.colors.surfaceContainerLow else BlockInk
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(FinflowSurface)
-            .border(1.dp, FinflowBorderSubtle)
+            .background(FinflowBackground)
             .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .padding(horizontal = 6.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+                .weight(1f)
+                .height(64.dp)
+                .clip(FinflowShapes.Nav)
+                .background(barColor)
+                .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Tab 1: Home
-            FinflowNavItem(
-                label = strings.navHome,
-                icon = Icons.Outlined.GridView,
-                isSelected = selectedTab == NavTab.HOME,
-                onClick = { onSelectTab(NavTab.HOME) }
-            )
-
-            // Tab 2: Transactions
-            FinflowNavItem(
-                label = strings.navTransactions,
-                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                isSelected = selectedTab == NavTab.TRANSACTIONS,
-                onClick = { onSelectTab(NavTab.TRANSACTIONS) }
-            )
-
-            // Tab 3: Quick Add
-            FinflowCenterActionItem(
-                onClick = onAddClick
-            )
-
-            // Tab 4: Analytics
-            FinflowNavItem(
-                label = strings.navAnalytics,
-                icon = Icons.Outlined.PieChart,
-                isSelected = selectedTab == NavTab.ANALYTICS,
-                onClick = { onSelectTab(NavTab.ANALYTICS) }
-            )
-
-            // Tab 5: Wealth
-            FinflowNavItem(
-                label = strings.navWealth,
-                icon = Icons.Outlined.AccountBalanceWallet,
-                isSelected = selectedTab == NavTab.BUDGETS,
-                onClick = { onSelectTab(NavTab.BUDGETS) }
+            navEntries().forEach { entry -> FinflowNavItem(entry.label, entry.icon, selectedTab == entry.tab) { onSelectTab(entry.tab) } }
+        }
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(FinflowShapes.Nav)
+                .background(BlockPalette.Tomato.container)
+                .clickable(role = Role.Button, onClick = onAddClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Add,
+                contentDescription = tr("Novo movimento", "New transaction"),
+                tint = BlockPalette.Tomato.content,
+                modifier = Modifier.size(30.dp)
             )
         }
     }
 }
 
 @Composable
-private fun FinflowNavItem(
+private fun RowScope.FinflowNavItem(
     label: String,
     icon: ImageVector,
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.15f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "navIconScale"
-    )
-
-    val pillAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 0.12f else 0.0f,
-        animationSpec = tween(220, easing = FastOutSlowInEasing),
-        label = "navPillAlpha"
-    )
-
-    val contentColor by animateColorAsState(
-        targetValue = if (isSelected) FinflowPrimary else FinflowTextMuted,
-        animationSpec = tween(200),
-        label = "navContentColor"
-    )
-
-    Column(
+    val weight by animateFloatAsState(if (isSelected) 2.7f else 1f, tween(220), label = "navWeight")
+    val container by animateColorAsState(if (isSelected) Color(0xFFFFFFFF) else Color.Transparent, tween(180), label = "navContainer")
+    val content = if (isSelected) BlockInk else Color(0xFFFFFFFF)
+    Row(
         modifier = Modifier
+            .weight(weight)
+            .fillMaxHeight()
             .clip(FinflowShapes.Control)
-            .background(FinflowPrimary.copy(alpha = pillAlpha))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .background(container)
+            .semantics { selected = isSelected }
+            .clickable(role = Role.Tab, onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = contentColor,
-            modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer {
-                    scaleX = iconScale
-                    scaleY = iconScale
-                }
-        )
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            color = contentColor,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-        )
-    }
-}
-
-@Composable
-private fun FinflowCenterActionItem(
-    onClick: () -> Unit
-) {
-    var isPressed by remember { mutableStateOf(false) }
-    val buttonScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.88f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "centerActionScale"
-    )
-
-    Column(
-        modifier = Modifier.padding(horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(46.dp)
-                .graphicsLayer {
-                    scaleX = buttonScale
-                    scaleY = buttonScale
-                }
-                .clip(CircleShape)
-                .background(AccentBlue)
-                .border(
-                    width = 1.dp,
-                    color = Color.White.copy(alpha = 0.12f),
-                    shape = CircleShape
-                )
-                .clickable {
-                    isPressed = true
-                    onClick()
-                    isPressed = false
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Add,
-                contentDescription = tr("Nova transação", "New transaction"),
-                tint = Color.White,
-                modifier = Modifier.size(26.dp)
-            )
+        Icon(icon, contentDescription = if (isSelected) null else label, tint = content, modifier = Modifier.size(23.dp))
+        if (isSelected) {
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = content, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
         }
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = tr("Nova", "New"),
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = FinflowPrimary
-        )
     }
 }

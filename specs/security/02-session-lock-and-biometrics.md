@@ -7,14 +7,14 @@ Proteger o acesso visual e ações sensíveis (exportação de dados, desmascara
 - `app/src/main/kotlin/com/financas/app/core/security/SessionLockPolicy.kt`
 - `app/src/main/kotlin/com/financas/app/ui/screens/account/BiometricLockGate.kt`
 - `app/src/main/kotlin/com/financas/app/ui/screens/account/PrivacyModeRequest.kt`
-- `app/src/main/kotlin/com/financas/app/MainActivity.kt`
+- `app/src/main/kotlin/com/financas/app/FinflowActivity.kt`
 
 ## Requisitos Funcionais e de Segurança (EARS)
-1. **Arranque a frio bloqueado:** WHEN `biometricsEnabled == true` e `MainActivity.onCreate` executa, THE SYSTEM SHALL iniciar com `sessionLocked = true` e não renderizar `MainScaffold` até autenticação bem-sucedida.
-2. **Bloqueio por inatividade em background:** WHEN `MainActivity.onResume` ocorre após `onPause` com `biometricsEnabled == true`, THE SYSTEM SHALL bloquear a sessão (`sessionLocked = true`) se `elapsed < 0` (recuo de relógio), se `timeoutMs == 0` (imediato, fora de fluxo externo), ou se `elapsed > timeoutMs`.
+1. **Arranque a frio bloqueado:** WHEN `biometricsEnabled == true` e `FinflowActivity.onCreate` executa, THE SYSTEM SHALL iniciar com `sessionLocked = true` e não renderizar `MainScaffold` até autenticação bem-sucedida.
+2. **Bloqueio por inatividade em background:** WHEN `FinflowActivity.onResume` ocorre após `onPause` com `biometricsEnabled == true`, THE SYSTEM SHALL bloquear a sessão (`sessionLocked = true`) se `elapsed < 0` (recuo de relógio), se `timeoutMs == 0` (imediato, fora de fluxo externo), ou se `elapsed > timeoutMs`.
 3. **Janela de graça para fluxos externos:** WHEN um seletor de ficheiros / intent externo é esperado (`externalFlowExpected == true`), THE SYSTEM SHALL aplicar graça de `max(timeoutMs, 120_000 ms)` apenas nesse regresso e repor `externalFlowExpected = false` no `onResume`.
 4. **Ações sensíveis autenticadas:** WHEN `biometricsEnabled == true` e o utilizador tenta desativar o modo privacidade, exportar dados (JSON/CSV) ou alterar o tempo de bloqueio, THE SYSTEM SHALL exigir autenticação via `BiometricLockGate.authenticate` antes de executar a ação.
-5. **Proteção de janela:** WHEN `MainActivity` é criada em build de release (`!BuildConfig.DEBUG`), THE SYSTEM SHALL aplicar `FLAG_SECURE`; em todos os builds SHALL ativar proteção contra tapjacking (`setHideOverlayWindows(true)` em API ≥ 31, `filterTouchesWhenObscured = true` em API < 31).
+5. **Proteção de janela:** WHEN `FinflowActivity` é criada em build de release (`!BuildConfig.DEBUG`), THE SYSTEM SHALL aplicar `FLAG_SECURE`; em todos os builds SHALL ativar proteção contra tapjacking (`setHideOverlayWindows(true)` em API ≥ 31, `filterTouchesWhenObscured = true` em API < 31).
 6. **Normalização do timeout:** WHEN um valor de timeout é lido ou gravado, THE SYSTEM SHALL restringi-lo a `{0, 30_000, 60_000, 300_000}` ms (omissão `30_000` ms).
 
 ## Acceptance Criteria

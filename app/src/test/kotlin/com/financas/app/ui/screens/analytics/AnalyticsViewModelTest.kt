@@ -299,13 +299,23 @@ class AnalyticsViewModelTest {
         assertEquals(30000L, topMerchants[0].amountCents)
         assertEquals(3, topMerchants[0].transactionCount)
         assertEquals(10000L, topMerchants[0].averagePerVisitCents)
-        assertEquals("100,00 € / ida", topMerchants[0].formattedAverageTicket)
+        assertEquals("100,00 €", topMerchants[0].formattedAverageTicket)
+        topMerchants.forEach { shop ->
+            assertEquals(shop.transactionCount, shop.transactions.size)
+            assertEquals(shop.amountCents, shop.transactions.sumOf { it.amountCents })
+        }
+        viewModel.uiState.value.contexts.forEach { context ->
+            assertEquals(context.amountCents, context.transactions.sumOf { it.amountCents })
+        }
+        viewModel.uiState.value.paymentMethods.forEach { method ->
+            assertEquals(method.amountCents, method.transactions.sumOf { it.amountCents })
+        }
 
         assertEquals("Pingo Doce", topMerchants[1].merchant)
         assertEquals(8000L, topMerchants[1].amountCents)
         assertEquals(1, topMerchants[1].transactionCount)
         assertEquals(8000L, topMerchants[1].averagePerVisitCents)
-        assertEquals("80,00 € / ida", topMerchants[1].formattedAverageTicket)
+        assertEquals("80,00 €", topMerchants[1].formattedAverageTicket)
 
         // Check Contexts: CASA (300 €) > TRABALHO (80 €)
         val contexts = viewModel.uiState.value.contexts

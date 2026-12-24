@@ -8,16 +8,19 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.financas.app.domain.model.AppDesign
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+val LocalAppDesign = staticCompositionLocalOf { AppDesign.DEFAULT }
 
 private fun createDarkColorScheme(colors: FinflowColors) = darkColorScheme(
     primary = colors.primary,
     onPrimary = colors.textInverse,
     primaryContainer = colors.primaryContainer,
-    onPrimaryContainer = Color.White,
+    onPrimaryContainer = colors.textInverse,
     secondary = colors.secondary,
     onSecondary = colors.textInverse,
     secondaryContainer = colors.secondaryLight,
@@ -60,9 +63,10 @@ private fun createLightColorScheme(colors: FinflowColors) = lightColorScheme(
 @Composable
 fun FinancasTheme(
     darkTheme: Boolean = true,
+    design: AppDesign = AppDesign.DEFAULT,
     content: @Composable () -> Unit
 ) {
-    val colors = if (darkTheme) DarkFinflowColors else LightFinflowColors
+    val colors = finflowColorsFor(design, darkTheme)
     val colorScheme = if (darkTheme) createDarkColorScheme(colors) else createLightColorScheme(colors)
 
     val view = LocalView.current
@@ -71,20 +75,25 @@ fun FinancasTheme(
             val window = (view.context as? Activity)?.window
             if (window != null) {
                 window.statusBarColor = colors.background.toArgb()
-                window.navigationBarColor = colors.surface.toArgb()
+                window.navigationBarColor = (if (design == AppDesign.LEVEL) LevelNavColor else colors.background).toArgb()
                 WindowCompat.getInsetsController(window, view).apply {
                     isAppearanceLightStatusBars = !darkTheme
-                    isAppearanceLightNavigationBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme && design != AppDesign.LEVEL
                 }
             }
         }
     }
 
-    CompositionLocalProvider(LocalFinflowColors provides colors) {
+    CompositionLocalProvider(
+        LocalAppDesign provides design,
+        LocalFinflowColors provides colors,
+        LocalBlockPalette provides blockPaletteFor(design, darkTheme),
+        LocalDesignShapes provides designShapesFor(design)
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
-            shapes = FinflowMaterialShapes,
+            typography = typographyFor(design),
+            shapes = materialShapesFor(design),
             content = content
         )
     }

@@ -17,10 +17,12 @@ class BackupSettingsRoundTripTest {
             defaultCurrency = "EUR (€)",
             monthlyCycleDay = 5,
             themeMode = "LIGHT",
+            appDesign = "LEVEL",
             appLanguage = "PT",
             biometricsEnabled = true,
             notificationCaptureEnabled = false,
             customContextTags = listOf("GINASIO", "FERIAS 2026"),
+            visitedCountries = listOf("JP", "PT"),
             profilePhotoBase64 = "QUJDREVGRw=="
         )
 

@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 class NavigationUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
     fun bottomBarReachesEveryPrimaryTab() {
@@ -35,7 +35,7 @@ class NavigationUiTest {
         // 1. Início
         composeRule.onNodeWithContentDescription("Início").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("DESPESAS DESTE MÊS").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Gasto este mês").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O ecrã Início deve mostrar o título 'Início'",
@@ -56,7 +56,7 @@ class NavigationUiTest {
         // 3. Análise
         composeRule.onNodeWithContentDescription("Análise").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Visão anual").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Viagens").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "A barra inferior deve continuar a mostrar 'Análise'",
@@ -66,7 +66,7 @@ class NavigationUiTest {
         // 4. Património
         composeRule.onNodeWithContentDescription("Património").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("TOTAL APLICADO").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Vale hoje").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O separador Património deve continuar visível",
@@ -78,18 +78,18 @@ class NavigationUiTest {
     fun centerFabOpensNewTransactionSheet() {
         composeRule.waitForAppReady()
 
-        composeRule.onNodeWithContentDescription("Nova transação").performClick()
+        composeRule.onNodeWithContentDescription("Novo movimento").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O FAB central deve abrir a folha 'Nova Despesa'",
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isNotEmpty()
         )
 
         composeRule.onNodeWithContentDescription("Fechar").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isEmpty()
         }
     }
 
@@ -98,7 +98,7 @@ class NavigationUiTest {
         composeRule.waitForAppReady()
         composeRule.onNodeWithContentDescription("Património").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("TOTAL APLICADO").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Vale hoje").fetchSemanticsNodes().isNotEmpty()
         }
 
         // Investimentos (separador por omissão)
@@ -108,9 +108,9 @@ class NavigationUiTest {
         )
 
         // Metas
-        composeRule.onNodeWithText("🎯 Metas").performClick()
+        composeRule.onNodeWithText("Metas").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Metas de poupança").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Nova").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O hub deve mostrar o título 'Metas'",
@@ -118,9 +118,9 @@ class NavigationUiTest {
         )
 
         // Orçamentos
-        composeRule.onNodeWithText("📊 Orçamentos").performClick()
+        composeRule.onNodeWithText("Orçamentos").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("ORÇAMENTO GLOBAL").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Por categoria").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O hub deve mostrar o título 'Orçamentos'",
@@ -134,16 +134,16 @@ class NavigationUiTest {
         composeRule.openAccountScreen()
 
         assertTrue(
-            "O ecrã Conta deve mostrar o separador 'Perfil'",
-            composeRule.onAllNodesWithText("Perfil").fetchSemanticsNodes().isNotEmpty()
+            "O ecrã Conta deve mostrar o separador 'Segurança'",
+            composeRule.onAllNodesWithText("Segurança").fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
-            "O ecrã Conta deve mostrar o separador 'Configurações'",
-            composeRule.onAllNodesWithText("Preferências").fetchSemanticsNodes().isNotEmpty()
+            "O ecrã Conta deve mostrar o separador 'Cópias de segurança'",
+            composeRule.onAllNodesWithText("Cópias de segurança").fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
             "O ecrã Conta deve mostrar o separador 'Versão & Sistema'",
-            composeRule.onAllNodesWithText("Sistema & versão").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Versão e sistema").fetchSemanticsNodes().isNotEmpty()
         )
     }
 
@@ -157,7 +157,7 @@ class NavigationUiTest {
 
         // O Início mostra apenas 5 movimentos: expandimos a lista para poder
         // tocar num movimento determinístico.
-        val showMore = composeRule.onAllNodes(hasText("Mostrar mais", substring = true))
+        val showMore = composeRule.onAllNodes(hasText("Ver todos", substring = true))
         if (showMore.fetchSemanticsNodes().isNotEmpty()) {
             showMore.onFirst().performScrollTo().performClick()
             composeRule.waitForIdle()
@@ -165,17 +165,17 @@ class NavigationUiTest {
 
         composeRule.onAllNodesWithText(merchant).onFirst().performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Editar movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "Tocar numa linha de movimento deve abrir a folha 'Editar Despesa'",
-            composeRule.onAllNodesWithText("Editar movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isNotEmpty()
         )
-        composeRule.onNodeWithText("Editar movimento").assertIsDisplayed()
+        composeRule.onNodeWithText("Guardar alterações").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Fechar").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Editar movimento").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isEmpty()
         }
     }
 }

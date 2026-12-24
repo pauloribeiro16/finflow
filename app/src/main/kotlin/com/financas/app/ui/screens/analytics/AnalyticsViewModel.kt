@@ -165,7 +165,8 @@ data class ContextItem(
     val formattedValue: String,
     val percentageOfExpense: Double,
     val percentageOfIncome: Double,
-    val transactionCount: Int
+    val transactionCount: Int,
+    val transactions: List<TransactionEntity> = emptyList()
 )
 
 data class MerchantItem(
@@ -176,7 +177,8 @@ data class MerchantItem(
     val percentageOfIncome: Double,
     val transactionCount: Int,
     val averagePerVisitCents: Long,
-    val formattedAverageTicket: String
+    val formattedAverageTicket: String,
+    val transactions: List<TransactionEntity> = emptyList()
 )
 
 data class MethodItem(
@@ -186,7 +188,8 @@ data class MethodItem(
     val formattedValue: String,
     val percentageOfExpense: Double,
     val percentageOfIncome: Double,
-    val transactionCount: Int
+    val transactionCount: Int,
+    val transactions: List<TransactionEntity> = emptyList()
 )
 
 data class RigidityStructure(
@@ -848,7 +851,8 @@ class AnalyticsViewModel(
                 formattedValue = formatValue(amount, totalIncomeCents, displayMode),
                 percentageOfExpense = MonthlyAnalyticsCalculator.calculateExpenseShare(amount, totalExpenseCents),
                 percentageOfIncome = MonthlyAnalyticsCalculator.calculateIncomeShare(amount, totalIncomeCents),
-                transactionCount = txs.size
+                transactionCount = txs.size,
+                transactions = txs.sortedByDescending { it.amountCents }
             )
         }.sortedByDescending { it.amountCents }
 
@@ -867,11 +871,8 @@ class AnalyticsViewModel(
                     percentageOfIncome = MonthlyAnalyticsCalculator.calculateIncomeShare(amount, totalIncomeCents),
                     transactionCount = count,
                     averagePerVisitCents = avgTicket,
-                    formattedAverageTicket = if (userProfileStore?.isPrivacyModeEnabled() == true || MoneyCents.isPrivacyModeEnabled) {
-                        "${MoneyCents.MASKED_STRING} / ida"
-                    } else {
-                        "${MoneyCents.formatCents(avgTicket, false)} / ida"
-                    }
+                    formattedAverageTicket = MoneyCents.formatCents(avgTicket, userProfileStore?.isPrivacyModeEnabled() == true || MoneyCents.isPrivacyModeEnabled),
+                    transactions = txs.sortedByDescending { it.amountCents }
                 )
             }
             .sortedByDescending { it.amountCents }
@@ -918,7 +919,8 @@ class AnalyticsViewModel(
                 formattedValue = formatValue(amount, totalIncomeCents, displayMode),
                 percentageOfExpense = MonthlyAnalyticsCalculator.calculateExpenseShare(amount, totalExpenseCents),
                 percentageOfIncome = MonthlyAnalyticsCalculator.calculateIncomeShare(amount, totalIncomeCents),
-                transactionCount = txs.size
+                transactionCount = txs.size,
+                transactions = txs.sortedByDescending { it.amountCents }
             )
         }.sortedByDescending { it.amountCents }
 
@@ -1077,13 +1079,11 @@ class AnalyticsViewModel(
 
         // 9. Multi-year aggregates (year vs year)
         val yearAggregates = trendCalculator.calculateYearAggregates(cachedAllTransactions, categories)
-        val yearPalette = listOf(Color(0xFF8FB0D3), Color(0xFFD8B871), Color(0xFFC996A9), Color(0xFF9DC59A))
-        val yearComparison = yearAggregates.mapIndexed { index, aggregate ->
+        val yearComparison = yearAggregates.map { aggregate ->
             YearlyBarData(
                 year = aggregate.year,
                 monthlyExpenseCents = aggregate.monthlyExpenseCents,
-                totalExpenseCents = aggregate.expenseCents,
-                color = yearPalette[index % yearPalette.size]
+                totalExpenseCents = aggregate.expenseCents
             )
         }
         val yearTotals = yearAggregates.map { aggregate ->

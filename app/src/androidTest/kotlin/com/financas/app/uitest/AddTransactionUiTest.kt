@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 class AddTransactionUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
     fun registersNewExpenseAndUpdatesIt() {
@@ -34,15 +34,15 @@ class AddTransactionUiTest {
         val merchant = uniqueToken("UI")
 
         // --- Passo 1: Valor ---------------------------------------------------
-        composeRule.onNodeWithContentDescription("Nova transação").performClick()
+        composeRule.onNodeWithContentDescription("Novo movimento").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("+10 €").performClick()
+        composeRule.onNodeWithText("+10").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("10,00").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("10,00 €").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Seguinte").performScrollTo().performClick()
+        composeRule.onNodeWithText("Escolher categoria").performClick()
 
         // --- Passo 2: Categoria e subcategoria (avança para os detalhes) -------
         composeRule.waitUntil {
@@ -56,12 +56,12 @@ class AddTransactionUiTest {
 
         // --- Passo 3: Detalhes ------------------------------------------------
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Guardar despesa").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar movimento").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.fillOnlyEmptyTextField(merchant)
-        composeRule.onNodeWithText("Guardar despesa").performScrollTo().performClick()
+        composeRule.onNodeWithText("Guardar movimento").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Guardar despesa").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Guardar movimento").fetchSemanticsNodes().isEmpty()
         }
 
         // --- O novo movimento aparece no Início --------------------------------
@@ -72,34 +72,34 @@ class AddTransactionUiTest {
         // --- Reabrir em edição (abre nos Detalhes) ----------------------------
         composeRule.onAllNodesWithText(merchant).onFirst().performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Editar movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Atualizar despesa").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isNotEmpty()
         }
 
         // --- Voltar ao valor e somar +5 € (10,00 -> 15,00) ----------------------
-        composeRule.onAllNodesWithText("Alterar").onFirst().performClick()
+        composeRule.onNodeWithContentDescription("Alterar valor").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("+5 €").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("+5").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("+5 €").performClick()
+        composeRule.onNodeWithText("+5").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("15,00").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("15,00 €").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Seguinte").performScrollTo().performClick()
+        composeRule.onNodeWithText("Escolher categoria").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Seguinte").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Continuar").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Seguinte").performScrollTo().performClick()
+        composeRule.onNodeWithText("Continuar").performClick()
 
         // --- Atualizar --------------------------------------------------------
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Atualizar despesa").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Atualizar despesa").performScrollTo().performClick()
+        composeRule.onNodeWithText("Guardar alterações").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Atualizar despesa").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Guardar alterações").fetchSemanticsNodes().isEmpty()
         }
         composeRule.waitUntil(timeoutMillis = 20_000) {
             composeRule.onAllNodes(hasText("15,00", substring = true)).fetchSemanticsNodes().isNotEmpty()
@@ -111,13 +111,13 @@ class AddTransactionUiTest {
     fun newSheetShowsAmountShortcutsAndPaymentRow() {
         composeRule.waitForAppReady()
 
-        composeRule.onNodeWithContentDescription("Nova transação").performClick()
+        composeRule.onNodeWithContentDescription("Novo movimento").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isNotEmpty()
         }
 
         // Atalhos rápidos de montante
-        listOf("+5 €", "+10 €", "+20 €", "+50 €").forEach { shortcut ->
+        listOf("+5", "+10", "+20", "+50").forEach { shortcut ->
             assertTrue(
                 "O atalho '$shortcut' deve existir na folha",
                 composeRule.onAllNodesWithText(shortcut).fetchSemanticsNodes().isNotEmpty()
@@ -134,7 +134,7 @@ class AddTransactionUiTest {
 
         composeRule.onNodeWithContentDescription("Fechar").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Novo movimento").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Escolher categoria").fetchSemanticsNodes().isEmpty()
         }
     }
 }

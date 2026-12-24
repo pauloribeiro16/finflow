@@ -105,14 +105,20 @@ class BackupSanitizerTest {
                 userName = "n".repeat(500),
                 monthlyCycleDay = 99,
                 themeMode = "NEON",
+                appDesign = "NEON",
                 appLanguage = "xx",
+                visitedCountries = listOf("PT", "ZZ", "PT"),
                 customContextTags = listOf(" GINASIO ", "", "t".repeat(500), "GINASIO")
             )
         )
         assertEquals(80, settings.userName.length)
         assertEquals(28, settings.monthlyCycleDay)
         assertEquals("DARK", settings.themeMode)
+        assertEquals("", settings.appDesign)
+        assertEquals("LEVEL", BackupSanitizer.sanitizeSettings(AppSettingsBackup(appDesign = "LEVEL")).appDesign)
         assertEquals("EN", settings.appLanguage)
+        assertEquals(listOf("PT"), settings.visitedCountries)
+        assertEquals(null, BackupSanitizer.sanitizeSettings(AppSettingsBackup()).visitedCountries)
         assertEquals(listOf("GINASIO"), settings.customContextTags)
         assertTrue(BackupSanitizer.sanitizeSettings(AppSettingsBackup(monthlyCycleDay = -3)).monthlyCycleDay == 1)
     }

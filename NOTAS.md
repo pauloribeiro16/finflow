@@ -93,3 +93,19 @@ Fonte: `contracts/CONTRACT-phase-20.md`.
 Havia 16 raios de canto diferentes (2 a 28 dp), emojis como ícones e títulos em Maiúsculas Em Cada Palavra ou TUDO EM MAIÚSCULAS. Ficou: `FinflowShapes.Card` (12) / `Control` (8) / `Sheet`, ícones `Icons.Outlined`, frases com maiúscula só no início e `FinflowTopBar` como barra única.
 Gotcha: a conversão automática para minúsculas precisa de uma lista de nomes protegidos (Finflow, Android, Yahoo Finance, Trade Republic, Banco Invest…) e não deve tocar em `CategoryTranslator.kt` — os nomes das categorias são dados do utilizador. Os testes instrumentados (`androidTest`) procuram textos exatos e já estavam desatualizados desde a fase 18 (lentes antigas da Análise); só compilam, não correm sem emulador.
 Fonte: `contracts/CONTRACT-phase-21.md`.
+
+## 2026-12-24 — Redesenho "Blocos" (fase 22)
+Só os composables foram refeitos; ViewModels, base de dados e cálculos ficaram. Componentes comuns em `Blocks.kt` e `BlockDialogs.kt`; cores em `BlockColors.kt` (uma por categoria-mãe, `BlockPalette.forCategory`). A área dos blocos vem de `TreemapLayout` (puro, testado) e a meta do Início de `HomeTargetResolver`, que nunca inventa um valor.
+Gotcha: os testes instrumentados foram adaptados aos textos novos mas só compilam; ninguém os correu.
+Fonte: `contracts/CONTRACT-phase-22.md`, `docs/INVENTARIO_FUNCIONALIDADES.md`.
+
+## 2026-12-24 — Quatro designs com as mesmas funcionalidades (fase 22)
+`AppDesign` (BLOCKS, CLASSIC, STATEMENT, LEVEL) escolhe cores (`DesignColors`), paleta (`BlockColors`), formas e letra. As funcionalidades ficam num sítio só: `HomeFeatures` junta dados e ações do Início e cada `Home*.kt` só desenha; os outros ecrãs mudam pelas peças comuns (`Blocks.kt`, `DesignShares.kt`). Uma função nova entra em `HomeFeatures` e tem de ser desenhada nos 4.
+Logótipo: um `activity-alias` por design, trocado em `onStop` (`LauncherIconSwitcher`). A classe passou a `FinflowActivity` e o alias do design inicial ficou com o nome antigo `.MainActivity`, para o atalho no ecrã principal sobreviver à atualização.
+Gotcha: a Demo não declara o leitor de notificações (`app/src/demo/AndroidManifest.xml`) porque o Play Protect bloqueia a instalação por ficheiro. `aapt2 dump badging` não lista os alias como `launchable-activity`; confirmar com `dump xmltree`.
+Fonte: `contracts/CONTRACT-phase-22.md`.
+
+## 2026-12-24 — Globo das viagens (fase 22)
+Os países de uma viagem são as bandeiras do campo `emoji` (`Countries.inEmoji`, até 4), por isso não houve mudança de esquema. Os marcados à mão ficam em `UserProfileStore.visitedCountriesFlow` e vão no backup (`visitedCountries`).
+Mapa: `assets/world_borders.txt`, simplificado de Natural Earth 1:50m (domínio público, nvkelso/natural-earth-vector), coordenadas em 1/20 de grau e lados partilhados entre vizinhos. Projeção em `GlobeProjection`, sem rede nem bibliotecas.
+Gotcha: o Natural Earth mostra quem controla o território, não uma posição legal (ex.: Crimeia); os testes do globo leem o ficheiro real.

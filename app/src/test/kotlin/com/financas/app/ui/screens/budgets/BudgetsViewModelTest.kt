@@ -170,16 +170,6 @@ class BudgetsViewModelTest {
     }
 
     @Test
-    fun toggleRolloverChangesFlag() = runTest {
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.rolloverEnabled)
-        viewModel.toggleRollover()
-        assertTrue(viewModel.uiState.value.rolloverEnabled)
-    }
-
-    @Test
     fun selectTab_switchesBetweenInvestmentsGoalsAndBudgets() = runTest {
         val viewModel = createViewModel()
         advanceUntilIdle()

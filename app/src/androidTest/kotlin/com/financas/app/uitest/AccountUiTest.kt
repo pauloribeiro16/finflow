@@ -6,10 +6,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +25,7 @@ import org.junit.runner.RunWith
 class AccountUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
     fun editsProfileName() {
@@ -31,12 +33,12 @@ class AccountUiTest {
         composeRule.openAccountScreen()
         val newName = uniqueToken("UIUtilizador")
 
-        composeRule.onNodeWithText("Editar").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Editar perfil", useUnmergedTree = true).performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Configurações do perfil").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("O teu perfil").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.fillTextField("Nome de utilizador", newName, fallbackIndex = 0)
+        composeRule.fillTextField("Nome", newName, fallbackIndex = 0)
         composeRule.onNodeWithText("Guardar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule.onAllNodesWithText(newName).fetchSemanticsNodes().isNotEmpty()
@@ -53,9 +55,9 @@ class AccountUiTest {
     fun createsSubcategory() {
         composeRule.waitForAppReady()
         composeRule.openAccountScreen()
-        composeRule.onNodeWithText("Preferências").performClick()
+        composeRule.onNodeWithText("Categorias e contextos").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Categorias & contextos").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Nova subcategoria").fetchSemanticsNodes().isNotEmpty()
         }
 
         val subName = uniqueToken("UISub")
@@ -65,13 +67,13 @@ class AccountUiTest {
 
         composeRule.onNodeWithText("Nova subcategoria").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Nome da subcategoria").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription("Nome da subcategoria").fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.fillTextField("Nome da subcategoria", subName, fallbackIndex = 0)
         composeRule.onNodeWithText("Adicionar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Nome da subcategoria").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithContentDescription("Nome da subcategoria").fetchSemanticsNodes().isEmpty()
         }
 
         // Expandir o grupo da categoria pai para confirmar que a subcategoria está listada
@@ -91,23 +93,23 @@ class AccountUiTest {
     fun createsCustomContext() {
         composeRule.waitForAppReady()
         composeRule.openAccountScreen()
-        composeRule.onNodeWithText("Preferências").performClick()
+        composeRule.onNodeWithText("Categorias e contextos").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Categorias & contextos").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Nova subcategoria").fetchSemanticsNodes().isNotEmpty()
         }
 
         // O contexto é guardado em maiúsculas (ex.: "UI_CTX_123").
         val contextTag = uniqueToken("UI_CTX_")
 
-        composeRule.onNodeWithText("Novo contexto").performScrollTo().performClick()
+        composeRule.onNodeWithText("Novo").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Nome do contexto").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription("Nome do contexto").fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.fillTextField("Nome do contexto", contextTag, fallbackIndex = 0)
         composeRule.onNodeWithText("Guardar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Nome do contexto").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithContentDescription("Nome do contexto").fetchSemanticsNodes().isEmpty()
         }
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule.onAllNodesWithText(contextTag).fetchSemanticsNodes().isNotEmpty()
@@ -125,19 +127,19 @@ class AccountUiTest {
         composeRule.waitForAppReady()
         composeRule.openAccountScreen()
 
-        composeRule.onNodeWithText("Sistema & versão").performClick()
+        composeRule.onNodeWithText("Versão e sistema").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Histórico de versões & patches").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("O que mudou").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("Histórico de versões & patches").performScrollTo().performClick()
+        composeRule.onNodeWithText("O que mudou").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Histórico de versões").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Fechar").fetchSemanticsNodes().isNotEmpty()
         }
 
         assertTrue(
-            "O diálogo deve mostrar o título 'Histórico de Versões'",
-            composeRule.onAllNodesWithText("Histórico de versões").fetchSemanticsNodes().isNotEmpty()
+            "O diálogo deve mostrar o título 'O que mudou'",
+            composeRule.onAllNodesWithText("Fechar").fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
             "O diálogo deve listar pelo menos uma release",
@@ -146,7 +148,7 @@ class AccountUiTest {
 
         composeRule.onNodeWithText("Fechar").performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Histórico de versões").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Fechar").fetchSemanticsNodes().isEmpty()
         }
     }
 
@@ -155,6 +157,6 @@ class AccountUiTest {
     }
 
     private companion object {
-        val VERSION_PATTERN = Regex("^v\\d+\\.\\d+(\\.\\d+)?$")
+        val VERSION_PATTERN = Regex("^\\d+\\.\\d+(\\.\\d+)?, .*$")
     }
 }

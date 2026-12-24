@@ -1,90 +1,73 @@
 package com.financas.app.ui.screens.account
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.financas.app.FinancasApplication
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.BudgetEntity
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.GoalEntity
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.DarkBackground
-import com.financas.app.ui.theme.DarkBorder
-import com.financas.app.ui.theme.DarkSurface
-import com.financas.app.ui.theme.TextPrimary
-import com.financas.app.ui.theme.TextSecondary
-import com.financas.app.ui.util.writeTextToUri
-import com.financas.app.ui.util.readTextLimited
+import com.financas.app.data.repository.BackupCrypto
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowBackground
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.util.copyImageDownscaled
+import com.financas.app.ui.util.readTextLimited
+import com.financas.app.ui.util.writeTextToUri
 import kotlinx.coroutines.launch
-import com.financas.app.ui.i18n.AppStrings
-import com.financas.app.ui.i18n.LocalAppLanguage
-import com.financas.app.ui.i18n.LocalAppStrings
+import kotlinx.coroutines.withContext
 
-enum class AccountSection(val icon: ImageVector) {
-    PROFILE(Icons.Outlined.Person),
-    SETTINGS(Icons.Outlined.Tune),
-    VERSION(Icons.Outlined.Info);
+enum class AccountPage {
+    CATEGORIES, PLANS, BACKUP, SECURITY, CAPTURE, VERSION;
 
-    fun label(strings: AppStrings): String = when (this) {
-        PROFILE -> strings.sectionProfile
-        SETTINGS -> strings.sectionSettings
-        VERSION -> strings.sectionVersion
+    fun title(): String = when (this) {
+        CATEGORIES -> tr("Categorias e contextos", "Categories and contexts")
+        PLANS -> tr("Orçamentos e metas", "Budgets and goals")
+        BACKUP -> tr("Cópias de segurança", "Backups")
+        SECURITY -> tr("Segurança", "Security")
+        CAPTURE -> tr("Captura automática", "Automatic capture")
+        VERSION -> tr("Versão e sistema", "Version and system")
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountScreen(
     viewModel: AccountViewModel,
@@ -117,10 +100,8 @@ fun AccountScreen(
             viewModel.updateLockTimeout(timeoutMs)
         }
     }
-    val strings = LocalAppStrings.current
-    val language = LocalAppLanguage.current
 
-    var selectedAccountSection by remember { mutableStateOf(AccountSection.PROFILE) }
+    var page by rememberSaveable { mutableStateOf<AccountPage?>(null) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showPhotoOptionsDialog by remember { mutableStateOf(false) }
     var showAddSubcategoryDialog by remember { mutableStateOf(false) }
@@ -207,7 +188,7 @@ fun AccountScreen(
         uri?.let { target ->
             coroutineScope.launch {
                 val ok = writeTextToUri(context, target, viewModel.exportJson())
-                Toast.makeText(context, if (ok) "Backup guardado." else tr("Não foi possível guardar o backup.", "Could not save the backup."), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, if (ok) tr("Backup guardado.", "Backup saved.") else tr("Não foi possível guardar o backup.", "Could not save the backup."), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -218,7 +199,7 @@ fun AccountScreen(
         uri?.let { target ->
             coroutineScope.launch {
                 val ok = writeTextToUri(context, target, viewModel.exportCsv())
-                Toast.makeText(context, if (ok) "CSV guardado." else tr("Não foi possível guardar o CSV.", "Could not save the CSV."), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, if (ok) tr("CSV guardado.", "CSV saved.") else tr("Não foi possível guardar o CSV.", "Could not save the CSV."), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -238,7 +219,7 @@ fun AccountScreen(
                 } catch (_: Exception) {
                     false
                 }
-                Toast.makeText(context, if (ok) "Backup cifrado guardado." else tr("Não foi possível guardar o backup.", "Could not save the backup."), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, if (ok) tr("Backup cifrado guardado.", "Encrypted backup saved.") else tr("Não foi possível guardar o backup.", "Could not save the backup."), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -264,19 +245,36 @@ fun AccountScreen(
         }
     }
 
-    LazyColumn(
+    BackHandler(enabled = page != null) { page = null }
+
+    val scrollState = rememberScrollState()
+    LaunchedEffect(page) { scrollState.scrollTo(0) }
+
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkBackground)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(FinflowBackground)
+            .verticalScroll(scrollState)
+            .padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Hero Profile Header Card
-        item {
-            ProfileHeaderCard(
+        uiState.message?.let { message ->
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(FinflowShapes.Control).background(BlockPalette.Sun.container).padding(start = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(message, fontSize = 15.sp, lineHeight = 20.sp, color = BlockPalette.Sun.content, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+                IconButton(onClick = { viewModel.dismissMessage() }) {
+                    Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = BlockPalette.Sun.content)
+                }
+            }
+        }
+
+        val current = page
+        if (current == null) {
+            AccountHome(
                 uiState = uiState,
                 profileBitmap = profileBitmap,
-                hasCustomPhoto = hasCustomPhoto,
                 initials = initials,
                 onAvatarClick = {
                     if (hasCustomPhoto) showPhotoOptionsDialog = true else run {
@@ -284,152 +282,24 @@ fun AccountScreen(
                         photoPickerLauncher.launch("image/*")
                     }
                 },
-                onEditProfile = { showEditProfileDialog = true }
+                onEditProfile = { showEditProfileDialog = true },
+                onOpenPage = { page = it },
+                onSelectDesign = { viewModel.updateAppDesign(it) },
+                onSelectThemeMode = { viewModel.updateThemeMode(it) },
+                onSelectLanguage = { viewModel.updateAppLanguage(it) }
             )
-        }
-
-        // Segmented Navigation Bar: Perfil | Configurações | Versão
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(FinflowShapes.Card)
-                    .background(DarkSurface)
-                    .border(1.dp, DarkBorder, FinflowShapes.Card)
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                AccountSection.entries.forEach { section ->
-                    val isSelected = selectedAccountSection == section
-                    val bgAlpha by animateFloatAsState(
-                        targetValue = if (isSelected) 0.18f else 0.0f,
-                        animationSpec = tween(180),
-                        label = "tabBgAlpha"
-                    )
-                    val textColor by animateColorAsState(
-                        targetValue = if (isSelected) AccentBlue else TextSecondary,
-                        animationSpec = tween(180),
-                        label = "tabTextColor"
-                    )
-                    val scale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.02f else 1.0f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                        label = "tabScale"
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .graphicsLayer { scaleX = scale; scaleY = scale }
-                            .clip(FinflowShapes.Control)
-                            .background(AccentBlue.copy(alpha = bgAlpha))
-                            .clickable { selectedAccountSection = section }
-                            .padding(vertical = 10.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = section.icon,
-                            contentDescription = section.label(strings),
-                            tint = textColor,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = section.label(strings),
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = textColor
-                        )
-                    }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { page = null }) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = FinflowTextPrimary)
                 }
+                Text(current.title(), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary, modifier = Modifier.padding(start = 4.dp))
             }
         }
 
-        // Status / Feedback Banner
-        if (uiState.message != null) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = FinflowShapes.Card,
-                    colors = CardDefaults.cardColors(containerColor = AccentBlue.copy(alpha = 0.15f)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, AccentBlue.copy(alpha = 0.4f))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = uiState.message ?: "",
-                            fontSize = 13.sp,
-                            color = TextPrimary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = { viewModel.dismissMessage() },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = tr("Fechar", "Close"),
-                                tint = TextSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (selectedAccountSection == AccountSection.PROFILE) {
-            item {
-                ProfileTabContent(
-                    uiState = uiState,
-                    profileBitmap = profileBitmap,
-                    initials = initials,
-                    onEditProfile = { showEditProfileDialog = true },
-                    onEditPhoto = {
-                        if (hasCustomPhoto) {
-                            showPhotoOptionsDialog = true
-                        } else {
-                            run {
-                        expectExternalFlow(context)
-                        photoPickerLauncher.launch("image/*")
-                    }
-                        }
-                    },
-                    onToggleBiometrics = { requestBiometricToggle(it) },
-                    onTogglePrivacyMode = { enabled ->
-                        requestPrivacyModeChange(context, enabled) { viewModel.setPrivacyMode(it) }
-                    },
-                    onSelectThemeMode = { viewModel.updateThemeMode(it) },
-                    onSelectLanguage = { viewModel.updateAppLanguage(it) }
-                )
-            }
-        }
-
-        if (selectedAccountSection == AccountSection.SETTINGS) {
-            // ================= SECTION 1: CATEGORIAS & CONTEXTOS =================
-        item {
-            Text(
-                text = tr("Categorias & contextos", "Categories & contexts"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = tr("Organização das 4 dimensões (No Quê e Onde)", "Organisation of the 4 dimensions (What and Where)"),
-                fontSize = 12.sp,
-                color = TextSecondary
-            )
-        }
-
-        item {
-            CategoriesSettingsCard(
+        when (current) {
+            null -> Unit
+            AccountPage.CATEGORIES -> CategoriesPage(
                 uiState = uiState,
                 onAddSubcategory = { parent ->
                     targetParentForSubcategory = parent
@@ -438,55 +308,17 @@ fun AccountScreen(
                 onDeleteSubcategory = { pendingDeleteSubcategory = it },
                 onAddContext = { showAddContextDialog = true }
             )
-        }
-
-        // ================= SECTION 2: ORÇAMENTOS & METAS =================
-        item {
-            Text(
-                text = tr("Orçamentos & metas", "Budgets & goals"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = tr("Limites mensais por categoria e objetivos de poupança", "Monthly limits per category and savings goals"),
-                fontSize = 12.sp,
-                color = TextSecondary
-            )
-        }
-
-        item {
-            BudgetsGoalsSettingsCard(
-                viewModel = viewModel,
+            AccountPage.PLANS -> PlansPage(
                 uiState = uiState,
                 categoriesById = categoriesById,
                 onAddBudget = { showAddBudgetDialog = true },
                 onEditBudget = { editingBudget = it },
                 onDeleteBudget = { pendingDeleteBudget = it },
                 onAddGoal = { showAddGoalDialog = true },
+                onArchiveGoal = { viewModel.archiveGoal(it) },
                 onDeleteGoal = { pendingDeleteGoal = it }
             )
-        }
-
-        // ================= SECTION 3: CÓPIAS DE SEGURANÇA & DADOS =================
-        item {
-            Text(
-                text = tr("Cópias de segurança & dados", "Backups & data"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = tr("Portabilidade total: exportação atómica e sincronização offline", "Full portability: atomic export and offline sync"),
-                fontSize = 12.sp,
-                color = TextSecondary
-            )
-        }
-
-        item {
-            BackupSettingsCard(
+            AccountPage.BACKUP -> BackupPage(
                 onExportBackup = {
                     requireAuthIfLockEnabled(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
                         showBackupPasswordDialog = true
@@ -500,73 +332,24 @@ fun AccountScreen(
                 },
                 onRestore = { showRestoreDialog = true }
             )
-        }
-
-        // ================= SECTION 4: SEGURANÇA & PRIVACIDADE =================
-        item {
-            Text(
-                text = tr("Segurança & privacidade", "Security & privacy"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-        }
-
-        item {
-            SecuritySettingsCard(
-                viewModel,
-                uiState,
+            AccountPage.SECURITY -> SecurityPage(
+                uiState = uiState,
                 onToggleBiometrics = requestBiometricToggle,
-                onChangeLockTimeout = requestLockTimeoutChange
+                onChangeLockTimeout = requestLockTimeoutChange,
+                onTogglePrivacyMode = { enabled -> requestPrivacyModeChange(context, enabled) { viewModel.setPrivacyMode(it) } }
             )
-        }
-
-        // ================= SECTION: CAPTURA DE PAGAMENTOS (MB WAY & BANCOS) =================
-        item {
-            Text(
-                text = tr("Captura automática (MB WAY & bancos)", "Automatic capture (MB WAY & banks)"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = tr("Processado no telemóvel · Nada é enviado · Deteta compras e envia para Pendentes", "Processed on the phone · Nothing is sent · Detects purchases and sends them to Pending"),
-                fontSize = 12.sp,
-                color = TextSecondary
-            )
-        }
-
-        item {
-            NotificationCaptureCard(viewModel)
-        }
-    }
-
-    if (selectedAccountSection == AccountSection.VERSION) {
-        item {
-            VersionTabContent(
+            AccountPage.CAPTURE -> CapturePage(viewModel)
+            AccountPage.VERSION -> VersionPage(
                 uiState = uiState,
                 updateState = updateState,
-                onCheckForUpdates = {
-                    viewModel.checkForUpdates(com.financas.app.BuildConfig.VERSION_NAME)
-                },
-                onDownloadUpdate = { info ->
-                    viewModel.downloadUpdate(info)
-                },
-                onInstallApk = { file ->
-                    viewModel.installApk(file)
-                },
-                onResetUpdateState = {
-                    viewModel.resetUpdateState()
-                },
-                onResetDemoData = {
-                    viewModel.resetDemoData()
-                },
+                onCheckForUpdates = { viewModel.checkForUpdates(com.financas.app.BuildConfig.VERSION_NAME) },
+                onDownloadUpdate = { viewModel.downloadUpdate(it) },
+                onInstallApk = { viewModel.installApk(it) },
+                onResetDemoData = { viewModel.resetDemoData() },
                 onOpenReleaseNotes = { showReleaseNotesDialog = true }
             )
         }
     }
-}
 
     // Dialog: Nova Subcategoria
     if (showAddSubcategoryDialog) {

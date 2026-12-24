@@ -1,70 +1,57 @@
 package com.financas.app.ui.screens.analytics
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import androidx.compose.foundation.BorderStroke
+import com.financas.app.ui.components.BigAmount
+import com.financas.app.ui.theme.LocalAppDesign
+import com.financas.app.domain.model.AppDesign
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import com.financas.app.ui.theme.FinflowBackground
-import com.financas.app.ui.theme.FinflowBorderSubtle
-import com.financas.app.ui.theme.FinflowPrimary
-import com.financas.app.ui.theme.FinflowPrimaryLight
-import com.financas.app.ui.theme.FinflowSecondary
-import com.financas.app.ui.theme.FinflowSecondaryLight
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowSurfaceContainerLow
-import com.financas.app.ui.theme.FinflowTextMuted
-import com.financas.app.ui.theme.FinflowTextPrimary
-import com.financas.app.ui.theme.FinflowTextSecondary
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.domain.model.MoneyCents
-import com.financas.app.ui.components.InteractiveMonthlyBarChart
-import com.financas.app.ui.components.MonthlyBarData
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.AccentCoral
-import com.financas.app.ui.theme.AccentEmerald
+import com.financas.app.ui.components.BlockBar
+import com.financas.app.ui.components.BlockButton
+import com.financas.app.ui.components.BlockCard
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.components.BlockTile
+import com.financas.app.ui.i18n.CategoryTranslator
+import com.financas.app.ui.i18n.LocalAppLanguage
+import com.financas.app.ui.i18n.LocalPrivacyMode
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowBackground
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowSurfaceContainerLow
+import com.financas.app.ui.theme.FinflowTextPrimary
+import com.financas.app.ui.theme.FinflowTextSecondary
+import kotlin.math.abs
 
-// -----------------------------------------------------------------------------
-// Ano: totais, 12 meses, categorias do ano e tendências
-// -----------------------------------------------------------------------------
 @Composable
 internal fun YearView(
     uiState: AnalyticsUiState,
@@ -73,480 +60,213 @@ internal fun YearView(
     onSelectCategory: (String?) -> Unit,
     onSelectSubcategory: (String?) -> Unit,
     onSelectTrendMonth: (Int) -> Unit,
-    onSelectTrendCategory: (String?) -> Unit
+    onSelectTrendCategory: (String?) -> Unit,
+    onToggleDisplay: () -> Unit,
+    onShare: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
     val annual = uiState.annualAnalysis
-
+    val saved = annual.netSavingsCents
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(FinflowBackground)
-            .verticalScroll(scrollState)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
     ) {
-        // 2. Hero Card: Totais Anuais (Finflow style)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = BorderStroke(1.dp, FinflowBorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Despesa total anual",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowTextMuted,
-                            letterSpacing = 0.5.sp
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(FinflowShapes.Control)
-                                .background(FinflowPrimaryLight)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "${annual.selectedYear}",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowPrimary
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(FinflowShapes.Control)
-                            .background(FinflowSecondaryLight)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = tr("Taxa ${annual.formattedSavingsRate}", "Rate ${annual.formattedSavingsRate}"),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowSecondary
-                        )
-                    }
-                }
-
-                Text(
-                    text = annual.formattedTotalExpense,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = FinflowTextPrimary
-                )
-
-                // 3 Highlights: Recebido | Gasto | Poupado
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    EvolutionMetricCard(
-                        title = tr("Recebido", "Received"),
-                        value = annual.formattedTotalIncome,
-                        accentColor = AccentEmerald,
-                        modifier = Modifier.weight(1f)
-                    )
-                    EvolutionMetricCard(
-                        title = tr("Gasto", "Spent"),
-                        value = annual.formattedTotalExpense,
-                        accentColor = AccentCoral,
-                        modifier = Modifier.weight(1f)
-                    )
-                    EvolutionMetricCard(
-                        title = tr("Poupança", "Savings"),
-                        value = annual.formattedNetSavings,
-                        accentColor = AccentBlue,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Average per active month
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(FinflowShapes.Card)
-                        .background(FinflowSurfaceContainerLow)
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = tr("Média mensal de gastos", "Average monthly spending"),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = FinflowTextSecondary
-                        )
-                        Text(
-                            text = tr("Calculada sobre ${annual.activeMonthsCount} meses com despesas", "Calculated over ${annual.activeMonthsCount} months with expenses"),
-                            fontSize = 10.sp,
-                            color = FinflowTextMuted
-                        )
-                    }
-                    Text(
-                        text = annual.formattedMonthlyAverageExpense,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-                }
-            }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            DisplayAndShareActions(uiState, onToggleDisplay, onShare)
         }
-
-        // 3. 12-Month Interactive Bar Chart
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = BorderStroke(1.dp, FinflowBorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Evolução dos 12 Meses (${annual.selectedYear})", "12-Month Evolution (${annual.selectedYear})"),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-                    Text(
-                        text = tr("Receitas vs. Despesas · Toca num mês para ver detalhes", "Income vs. Expenses · Tap a month to see details"),
-                        fontSize = 12.sp,
-                        color = FinflowTextSecondary
-                    )
-                }
-
-                val monthlyData = annual.months.map { m ->
-                    MonthlyBarData(
-                        yearMonth = m.yearMonth,
-                        label = m.monthLabel,
-                        incomeCents = m.incomeCents,
-                        expenseCents = m.expenseCents,
-                        netSavingsCents = m.netSavingsCents,
-                        savingsRatePercent = m.savingsRatePercent
-                    )
-                }
-
-                InteractiveMonthlyBarChart(
-                    months = monthlyData,
-                    selectedYearMonth = annual.selectedMonthDetail?.yearMonth,
-                    onSelectYearMonth = onSelectMonth,
-                    monthlyAverageExpenseCents = annual.monthlyAverageExpenseCents,
-                    modifier = Modifier.fillMaxWidth()
+        if (LocalAppDesign.current == AppDesign.BLOCKS) {
+            Row(modifier = Modifier.fillMaxWidth().height(128.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val total = (annual.totalExpenseCents + kotlin.math.abs(saved)).coerceAtLeast(1L).toFloat()
+                BlockTile(
+                    title = if (saved >= 0L) tr("Poupaste, ${annual.formattedSavingsRate}", "Saved, ${annual.formattedSavingsRate}") else tr("Gastaste a mais", "Overspent"),
+                    value = annual.formattedNetSavings,
+                    colors = if (saved >= 0L) BlockPalette.Mint else BlockPalette.Sun,
+                    padding = 12.dp,
+                    titleSize = 14.sp,
+                    valueSize = 21.sp,
+                    modifier = Modifier.weight((kotlin.math.abs(saved) / total).coerceIn(0.42f, 0.58f)).fillMaxHeight()
                 )
-
-                // Selected month details
-                val selectedMonth = annual.selectedMonthDetail
-                if (selectedMonth != null && selectedMonth.hasActivity) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(FinflowShapes.Card)
-                            .background(FinflowSurfaceContainerLow)
-                            .padding(12.dp)
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${selectedMonth.monthLabel} ${annual.selectedYear}",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowTextPrimary
-                                )
-                                Text(
-                                    text = tr("Taxa ${MoneyCents.formatPercent(selectedMonth.savingsRatePercent)}", "Rate ${MoneyCents.formatPercent(selectedMonth.savingsRatePercent)}"),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FinflowSecondary
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = tr("Rec: ${selectedMonth.formattedIncome}", "Inc: ${selectedMonth.formattedIncome}"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextSecondary
-                                )
-                                Text(
-                                    text = tr("Gasto: ${selectedMonth.formattedExpense}", "Spent: ${selectedMonth.formattedExpense}"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextSecondary
-                                )
-                                Text(
-                                    text = tr("Poup: ${selectedMonth.formattedSavings}", "Sav: ${selectedMonth.formattedSavings}"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextSecondary
-                                )
-                            }
-
-                            Button(
-                                onClick = { onOpenMonthInDetail(selectedMonth.yearMonth) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(38.dp),
-                                shape = FinflowShapes.Control,
-                                colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
-                            ) {
-                                Text(
-                                    text = tr("Ver este mês em detalhe", "Open this month"),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
+                BlockTile(
+                    title = tr("Gastaste", "Spent"),
+                    value = annual.formattedTotalExpense,
+                    colors = BlockPalette.Tomato,
+                    padding = 12.dp,
+                    titleSize = 14.sp,
+                    valueSize = 21.sp,
+                    modifier = Modifier.weight((annual.totalExpenseCents / total).coerceIn(0.42f, 0.58f)).fillMaxHeight()
+                )
             }
-        }
-
-        // 4. Detalhamento Anual por Categoria (Com todos os movimentos discriminados)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Text(
-                text = tr("Detalhamento anual por categoria (${annual.categories.size})", "Yearly breakdown by category (${annual.categories.size})"),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = FinflowTextPrimary
+                tr("Recebeste ${annual.formattedTotalIncome}", "You received ${annual.formattedTotalIncome}"),
+                fontSize = 14.sp,
+                color = FinflowTextPrimary,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        } else {
+            Text(tr("Gastaste em ${annual.selectedYear}", "You spent in ${annual.selectedYear}"), fontSize = 14.sp, color = FinflowTextPrimary)
+            BigAmount(annual.formattedTotalExpense, size = 40.sp)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MonthFigure(tr("Recebeste", "You received"), annual.formattedTotalIncome, null, Modifier.weight(1f))
+                MonthFigure(
+                    if (saved >= 0L) tr("Poupaste, ${annual.formattedSavingsRate}", "You saved, ${annual.formattedSavingsRate}") else tr("Gastaste a mais", "Overspent"),
+                    annual.formattedNetSavings,
+                    null,
+                    Modifier.weight(1f)
+                )
+            }
+        }
+        Text(
+            tr("Gasto médio de ${annual.formattedMonthlyAverageExpense} por mês, em ${annual.activeMonthsCount} meses", "Average spending of ${annual.formattedMonthlyAverageExpense} a month, over ${annual.activeMonthsCount} months"),
+            fontSize = 14.sp,
+            color = FinflowTextPrimary
+        )
+
+        BlockSection(tr("12 meses", "12 months"), Modifier.padding(top = 18.dp, bottom = 4.dp), trailing = tr("toca num mês", "tap a month"))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            ChartKey(BlockPalette.Mint.container, tr("recebido", "received"))
+            ChartKey(BlockPalette.Tomato.container, tr("gasto", "spent"))
+        }
+        MonthColumns(annual, onSelectMonth)
+        annual.selectedMonthDetail?.takeIf { it.hasActivity }?.let { month ->
+            BlockCard(modifier = Modifier.padding(top = 8.dp)) {
+                Text("${month.monthLabel} ${annual.selectedYear}", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+                Text(tr("Recebeste ${month.formattedIncome}", "You received ${month.formattedIncome}"), fontSize = 14.sp, color = FinflowTextPrimary)
+                Text(tr("Gastaste ${month.formattedExpense}", "You spent ${month.formattedExpense}"), fontSize = 14.sp, color = FinflowTextPrimary)
+                Text(tr("Poupaste ${month.formattedSavings}, ${MoneyCents.formatPercent(month.savingsRatePercent)}", "You saved ${month.formattedSavings}, ${MoneyCents.formatPercent(month.savingsRatePercent)}"), fontSize = 14.sp, color = FinflowTextPrimary)
+                BlockButton(
+                    tr("Ver este mês em detalhe", "Open this month"),
+                    onClick = { onOpenMonthInDetail(month.yearMonth) },
+                    colors = BlockPalette.Strong,
+                    height = 48.dp,
+                    fontSize = 15.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                )
+            }
+        }
+
+        if (annual.categories.isNotEmpty()) {
+            BlockSection(tr("Categorias do ano", "Categories this year"), Modifier.padding(top = 22.dp, bottom = 6.dp))
+        }
+        annual.categories.forEach { category ->
+            YearCategory(
+                category = category,
+                isExpanded = category.id == annual.selectedCategoryId,
+                expandedSubcategoryId = annual.expandedSubcategoryId,
+                onSelectCategory = onSelectCategory,
+                onSelectSubcategory = onSelectSubcategory
             )
         }
 
-        annual.categories.forEach { category ->
-            val isExpanded = category.id == annual.selectedCategoryId
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(FinflowShapes.Card)
-                    .clickable { onSelectCategory(category.id) },
-                shape = FinflowShapes.Card,
-                colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-                border = BorderStroke(1.dp, FinflowBorderSubtle)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(FinflowShapes.Control)
-                                    .background(Color(category.colorHex).copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(category.colorHex))
-                                )
-                            }
-                            Column {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = category.name,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = FinflowTextPrimary
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(FinflowShapes.Control)
-                                            .background(FinflowPrimaryLight)
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "${MoneyCents.formatPercent(category.percentageOfExpense)}",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = FinflowPrimary
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = tr("${category.transactionCount} movimentos no ano", "${category.transactionCount} transactions this year"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextSecondary
-                                )
-                            }
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = category.formattedValue,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowTextPrimary
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                contentDescription = if (isExpanded) "Recolher" else "Expandir",
-                                tint = FinflowTextMuted,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-
-                    // Progress bar
-                    LinearProgressIndicator(
-                        progress = { (category.percentageOfExpense / 100.0).toFloat().coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                        color = Color(category.colorHex),
-                        trackColor = FinflowSurfaceContainerLow
-                    )
-
-                    // Subcategories & Discriminated Transactions Drill-down
-                    if (isExpanded && category.subcategories.isNotEmpty()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(FinflowShapes.Card)
-                                .background(FinflowSurfaceContainerLow)
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            category.subcategories.forEach { sub ->
-                                val isSubExpanded = sub.id == annual.expandedSubcategoryId
-
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(FinflowShapes.Control)
-                                        .background(if (isSubExpanded) FinflowSurface else Color.Transparent)
-                                        .clickable { onSelectSubcategory(sub.id) }
-                                        .padding(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(6.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color(sub.colorHex))
-                                            )
-                                            Text(
-                                                text = sub.name,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = FinflowTextPrimary
-                                            )
-                                            Text(
-                                                text = tr("(${sub.transactionCount} mov.)", "(${sub.transactionCount} txns)"),
-                                                fontSize = 11.sp,
-                                                color = FinflowTextMuted
-                                            )
-                                        }
-
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            Text(
-                                                text = sub.formattedValue,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = FinflowTextPrimary
-                                            )
-                                            Icon(
-                                                imageVector = if (isSubExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                                contentDescription = null,
-                                                tint = FinflowTextMuted,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                    }
-
-                                    // Discriminated individual transactions for this subcategory
-                                    if (isSubExpanded && sub.transactions.isNotEmpty()) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 4.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            sub.transactions.forEach { tx ->
-                                                DiscriminatedTransactionRow(
-                                                    transaction = tx,
-                                                    categoryName = sub.name,
-                                                    displayMode = uiState.displayMode,
-                                                    totalIncomeCents = annual.totalIncomeCents
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
+        Spacer(Modifier.height(22.dp))
         YearTrendsSection(
             uiState = uiState,
             onSelectMonth = onSelectTrendMonth,
             onSelectEvolutionCategory = onSelectTrendCategory
         )
+    }
+}
 
-        Spacer(modifier = Modifier.height(8.dp))
+@Composable
+private fun ChartKey(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(10.dp).clip(FinflowShapes.Small).background(color))
+        Text(label, fontSize = 13.sp, color = FinflowTextSecondary)
+    }
+}
+
+@Composable
+private fun MonthColumns(annual: AnnualAnalysisUi, onSelectMonth: (Int) -> Unit) {
+    val max = annual.months.maxOfOrNull { maxOf(it.incomeCents, it.expenseCents) }?.coerceAtLeast(1L) ?: return
+    val isPrivacy = LocalPrivacyMode.current
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        annual.months.forEach { month ->
+            val isSelected = month.yearMonth == annual.selectedMonthDetail?.yearMonth
+            val description = "${month.monthLabel}, " + tr("recebido ${month.formattedIncome}, gasto ${month.formattedExpense}", "received ${month.formattedIncome}, spent ${month.formattedExpense}")
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(FinflowShapes.Chip)
+                    .background(if (isSelected) FinflowSurfaceContainerLow else Color.Transparent)
+                    .clearAndSetSemantics {
+                        contentDescription = if (isPrivacy) month.monthLabel else description
+                        selected = isSelected
+                    }
+                    .clickable { onSelectMonth(month.yearMonth) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(modifier = Modifier.height(132.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+                    MonthColumn(month.incomeCents, max, BlockPalette.Mint.container)
+                    MonthColumn(month.expenseCents, max, BlockPalette.Tomato.container)
+                }
+                Text(month.monthLabel.take(1), fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal, color = FinflowTextPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthColumn(cents: Long, max: Long, color: Color) {
+    val fraction = (cents.toFloat() / max).coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .width(10.dp)
+            .height(if (cents > 0L) (130 * fraction).dp.coerceAtLeast(3.dp) else 0.dp)
+            .clip(FinflowShapes.Small)
+            .background(color)
+    )
+}
+
+@Composable
+private fun YearCategory(
+    category: AnnualCategoryUi,
+    isExpanded: Boolean,
+    expandedSubcategoryId: String?,
+    onSelectCategory: (String?) -> Unit,
+    onSelectSubcategory: (String?) -> Unit
+) {
+    val language = LocalAppLanguage.current
+    val colors = BlockPalette.forCategory(category.id)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(FinflowShapes.Control)
+            .background(if (isExpanded) colors.container else Color.Transparent)
+            .clickable(role = Role.Button) { onSelectCategory(category.id) }
+            .padding(horizontal = if (isExpanded) 14.dp else 0.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        val content = if (isExpanded) colors.content else FinflowTextPrimary
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(CategoryTranslator.translateCategory(category.name, language), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = content)
+                Text(
+                    tr("${category.transactionCount} movimentos, ${MoneyCents.formatPercent(category.percentageOfExpense)}", "${category.transactionCount} transactions, ${MoneyCents.formatPercent(category.percentageOfExpense)}"),
+                    fontSize = 13.sp,
+                    color = if (isExpanded) content else FinflowTextSecondary
+                )
+            }
+            Text(category.formattedValue, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = content)
+        }
+        if (!isExpanded) {
+            BlockBar((category.percentageOfExpense / 100.0).toFloat(), colors.container)
+        } else {
+            category.subcategories.forEach { sub ->
+                val isOpen = sub.id == expandedSubcategoryId
+                Column(
+                    modifier = Modifier.fillMaxWidth().clickable { onSelectSubcategory(sub.id) }.padding(vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row {
+                        Text("${CategoryTranslator.translateCategory(sub.name, language)} (${sub.transactionCount})", fontSize = 15.sp, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(sub.formattedValue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = content)
+                    }
+                    if (isOpen) sub.transactions.forEach { DiscriminatedTransactionRow(transaction = it, categoryName = sub.name, color = content) }
+                }
+            }
+        }
     }
 }

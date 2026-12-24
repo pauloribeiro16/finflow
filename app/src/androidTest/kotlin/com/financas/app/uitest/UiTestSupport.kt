@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -47,7 +48,7 @@ fun ComposeTestRule.waitForAppReady(timeoutMillis: Long = 30_000) {
         onAllNodesWithContentDescription("Início").fetchSemanticsNodes().isNotEmpty()
     }
     waitUntil(timeoutMillis = timeoutMillis) {
-        onAllNodesWithText("FINFLOW").fetchSemanticsNodes().isEmpty()
+        onAllNodesWithText("Finflow").fetchSemanticsNodes().isEmpty()
     }
     waitForIdle()
 }
@@ -92,7 +93,7 @@ fun ComposeTestRule.openAccountScreen(timeoutMillis: Long = 20_000) {
         onAllNodesWithText(currentUserInitials()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
     }
     waitUntil(timeoutMillis = timeoutMillis) {
-        onAllNodesWithText("Sistema & versão").fetchSemanticsNodes().isNotEmpty()
+        onAllNodesWithText("Versão e sistema").fetchSemanticsNodes().isNotEmpty()
     }
 }
 
@@ -130,7 +131,7 @@ fun ComposeTestRule.fillTextField(
     value: String,
     fallbackIndex: Int = 0
 ) {
-    val byLabel = onAllNodes(hasSetTextAction() and hasText(label, substring = true))
+    val byLabel = onAllNodes(hasSetTextAction() and (hasText(label, substring = true) or hasContentDescription(label, substring = true)))
     val target = if (byLabel.fetchSemanticsNodes().size == 1) {
         byLabel.onFirst()
     } else {

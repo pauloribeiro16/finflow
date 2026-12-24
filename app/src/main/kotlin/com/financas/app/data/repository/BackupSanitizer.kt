@@ -1,5 +1,7 @@
 package com.financas.app.data.repository
 
+import com.financas.app.domain.model.AppDesign
+import com.financas.app.domain.model.Countries
 import com.financas.app.domain.model.AppSettingsBackup
 import kotlin.math.abs
 
@@ -124,12 +126,14 @@ object BackupSanitizer {
         defaultCurrency = settings.defaultCurrency.take(16),
         monthlyCycleDay = settings.monthlyCycleDay.coerceIn(1, 28),
         themeMode = settings.themeMode.takeIf { it in THEME_MODES } ?: "DARK",
+        appDesign = settings.appDesign.takeIf { key -> AppDesign.entries.any { it.name == key } }.orEmpty(),
         appLanguage = settings.appLanguage.uppercase().takeIf { it in LANGUAGES } ?: "EN",
         customContextTags = settings.customContextTags
             .map { it.trim() }
             .filter { it.isNotEmpty() && it.length <= MAX_TAG_CHARS }
             .distinct()
-            .take(MAX_CONTEXT_TAGS)
+            .take(MAX_CONTEXT_TAGS),
+        visitedCountries = settings.visitedCountries?.filter { Countries.find(it) != null }?.distinct()
     )
 
     private fun validId(id: String): Boolean = id.isNotBlank() && id.length <= MAX_ID_CHARS

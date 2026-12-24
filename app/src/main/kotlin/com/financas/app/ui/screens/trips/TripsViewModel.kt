@@ -7,16 +7,20 @@ import com.financas.app.data.db.CategoryDao
 import com.financas.app.data.db.TransactionDao
 import com.financas.app.data.db.TripDao
 import com.financas.app.data.entity.CategoryEntity
+import com.financas.app.data.prefs.UserProfileStore
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.data.entity.TripEntity
 import com.financas.app.domain.model.TripComparisonRow
 import com.financas.app.domain.model.TripSummary
+import com.financas.app.domain.usecase.TravelStats
+import com.financas.app.domain.usecase.TravelStatsCalculator
 import com.financas.app.domain.usecase.TripSummaryCalculator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,7 +38,8 @@ data class TripsUiState(
     val categories: Map<String, CategoryEntity> = emptyMap(),
     val selectedTripId: String? = null,
     val comparison: List<TripComparisonRow> = emptyList(),
-    val isLoaded: Boolean = false
+    val isLoaded: Boolean = false,
+    val travel: TravelStats = TravelStats()
 ) {
     val selected: TripWithSummary? get() = trips.firstOrNull { it.trip.id == selectedTripId }
     val tripNames: Map<String, String> get() = trips.associate { it.trip.id to "${it.trip.emoji} ${it.trip.name}".trim() }
@@ -44,6 +49,7 @@ class TripsViewModel(
     private val tripDao: TripDao,
     private val transactionDao: TransactionDao,
     categoryDao: CategoryDao,
+    private val userProfileStore: UserProfileStore? = null,
     private val calculator: TripSummaryCalculator = TripSummaryCalculator(),
     private val today: () -> Long = { LocalDate.now().toEpochDay() }
 ) : ViewModel() {
@@ -54,8 +60,9 @@ class TripsViewModel(
         tripDao.getAll(),
         transactionDao.getAll(),
         categoryDao.getAll(),
-        selectedTripId
-    ) { trips, transactions, categories, selected ->
+        selectedTripId,
+        userProfileStore?.visitedCountriesFlow ?: flowOf(emptySet())
+    ) { trips, transactions, categories, selected, visited ->
         val now = today()
         val summaries = trips.map { trip ->
             val summary = calculator.summarize(trip, transactions, categories)
@@ -66,7 +73,10 @@ class TripsViewModel(
             expenses = transactions.filter { it.type.equals("EXPENSE", ignoreCase = true) },
             categories = categories.associateBy { it.id },
             selectedTripId = selected?.takeIf { id -> trips.any { it.id == id } },
-            comparison = calculator.compare(trips, summaries.map { it.summary }),
+            comparison = trips.filterNot { TravelStatsCalculator.isPlanned(it, now) }.let { started ->
+                calculator.compare(started, summaries.filter { item -> started.any { it.id == item.trip.id } }.map { it.summary })
+            },
+            travel = TravelStatsCalculator.calculate(trips, now, visited),
             isLoaded = true
         )
     }
@@ -76,6 +86,16 @@ class TripsViewModel(
     fun shareText(tripId: String, masked: Boolean): String? {
         val item = uiState.value.trips.firstOrNull { it.trip.id == tripId } ?: return null
         return calculator.shareText(item.trip, item.summary, masked)
+    }
+
+    fun toggleVisited(iso: String) {
+        val store = userProfileStore ?: return
+        val current = store.visitedCountriesFlow.value
+        store.setVisitedCountries(if (iso in current) current - iso else current + iso)
+    }
+
+    fun setVisited(isos: Set<String>) {
+        userProfileStore?.setVisitedCountries(isos)
     }
 
     fun openTrip(id: String?) {
@@ -136,11 +156,12 @@ class TripsViewModel(
         fun provideFactory(
             tripDao: TripDao,
             transactionDao: TransactionDao,
-            categoryDao: CategoryDao
+            categoryDao: CategoryDao,
+            userProfileStore: UserProfileStore? = null
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                TripsViewModel(tripDao, transactionDao, categoryDao) as T
+                TripsViewModel(tripDao, transactionDao, categoryDao, userProfileStore) as T
         }
     }
 }

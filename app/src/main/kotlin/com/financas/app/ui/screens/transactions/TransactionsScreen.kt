@@ -1,52 +1,21 @@
 package com.financas.app.ui.screens.transactions
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,8 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,26 +34,24 @@ import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.TransactionEntity
 import com.financas.app.data.seed.DefaultSeed
 import com.financas.app.domain.model.MoneyCents
+import com.financas.app.ui.components.BigAmount
+import com.financas.app.ui.components.BlockChip
+import com.financas.app.ui.components.BlockChipRow
+import com.financas.app.ui.components.BlockEmpty
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.components.BlockTextField
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.CategoryTranslator
 import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalAppStrings
 import com.financas.app.ui.i18n.LocalPrivacyMode
-import com.financas.app.ui.screens.home.TransactionRowItem
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.AccentCoral
-import com.financas.app.ui.theme.AccentEmerald
+import com.financas.app.ui.screens.home.FinflowTransactionRow
+import com.financas.app.ui.theme.BlockPalette
 import com.financas.app.ui.theme.DarkBackground
-import com.financas.app.ui.theme.DarkBorder
-import com.financas.app.ui.theme.DarkSurface
-import com.financas.app.ui.theme.DarkSurfaceHighlight
-import com.financas.app.ui.theme.DarkSurfaceVariant
-import com.financas.app.ui.theme.TextMuted
+import com.financas.app.ui.theme.FinflowShapes
 import com.financas.app.ui.theme.TextPrimary
-import com.financas.app.ui.theme.TextSecondary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun TransactionsScreen(
@@ -95,242 +60,73 @@ fun TransactionsScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var pendingDelete by remember { mutableStateOf<TransactionEntity?>(null) }
     var showFilters by remember { mutableStateOf(false) }
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
     val isPrivacyMode = LocalPrivacyMode.current
     val isEnglish = language == AppLanguage.EN
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DarkBackground)
-    ) {
-        // Real-Time Search Bar
-        OutlinedTextField(
+    val groupedByDate = uiState.filteredTransactions.groupBy { it.epochDay }
+    val activeChips = activeFilterChips(uiState, language, isEnglish, viewModel)
+
+    Column(modifier = modifier.fillMaxSize().background(DarkBackground).padding(horizontal = 16.dp)) {
+        BlockTextField(
             value = uiState.searchQuery,
             onValueChange = { viewModel.onSearchQueryChanged(it) },
-            placeholder = {
-                Text(
-                    text = strings.searchPlaceholder,
-                    fontSize = 13.sp,
-                    color = TextMuted
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = strings.search,
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            },
-            trailingIcon = {
-                if (uiState.searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Clear,
-                            contentDescription = strings.clear,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            singleLine = true,
-            shape = FinflowShapes.Control,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = AccentBlue,
-                unfocusedBorderColor = DarkBorder,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary,
-                focusedContainerColor = DarkSurface,
-                unfocusedContainerColor = DarkSurface
-            )
+            placeholder = strings.searchPlaceholder,
+            search = true
         )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Dynamic Filter Summary Card: X movimentos · Total: Y,YY € (Z% do recebido)
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "${uiState.filteredCount} ${if (isEnglish) "entries" else "movimentos"}",
-                        fontSize = 12.sp,
-                        color = TextSecondary,
-                        fontWeight = FontWeight.Medium
-                    )
-                    AnimatedContent(
-                        targetState = if (isPrivacyMode) {
-                            MoneyCents.MASKED_STRING
-                        } else if (uiState.flowFilter == FlowFilter.ALL) {
-                            if (isEnglish) {
-                                "Spent: ${MoneyCents.formatCents(uiState.filteredExpenseCents, false)} · " +
-                                        "Income: ${MoneyCents.formatCents(uiState.filteredIncomeCents, false)}"
-                            } else {
-                                "Gasto: ${MoneyCents.formatCents(uiState.filteredExpenseCents, false)} · " +
-                                        "Recebido: ${MoneyCents.formatCents(uiState.filteredIncomeCents, false)}"
-                            }
-                        } else {
-                            MoneyCents.formatCents(uiState.filteredTotalCents, false)
-                        },
-                        transitionSpec = {
-                            fadeIn(tween(160)) togetherWith fadeOut(tween(120))
-                        },
-                        label = "TransactionsSummaryValue"
-                    ) { formattedText ->
-                        Text(
-                            text = formattedText,
-                            fontSize = if (uiState.flowFilter == FlowFilter.ALL) 14.sp else 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                    }
-                }
-
-                val showShare = if (uiState.flowFilter == FlowFilter.ALL) {
-                    uiState.filteredExpenseCents > 0L && uiState.periodIncomeCents > 0L
-                } else {
-                    uiState.periodIncomeCents > 0L
-                }
-
-                if (showShare) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = if (isEnglish) "Share of income" else "Peso no Recebido",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = MoneyCents.formatPercent(uiState.filteredIncomeSharePercent),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AccentBlue
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            for (period in PeriodFilter.entries) {
-                FilterCapsule(
-                    label = periodLabel(period, isEnglish),
-                    isSelected = uiState.periodFilter == period,
-                    activeColor = AccentBlue,
-                    onClick = { viewModel.onPeriodFilterChanged(period) }
-                )
+            PeriodFilter.entries.forEach { period ->
+                BlockChip(periodLabel(period, isEnglish), selected = uiState.periodFilter == period) { viewModel.onPeriodFilterChanged(period) }
             }
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
             val count = uiState.activeFilterCount
-            FilterCapsule(
-                label = if (count > 0) tr("Filtros · $count", "Filters · $count") else tr("Filtros", "Filters"),
-                isSelected = count > 0,
-                activeColor = AccentBlue,
-                leadingIcon = Icons.Outlined.Tune,
-                onClick = { showFilters = true }
-            )
+            BlockChip(
+                label = if (count > 0) tr("Filtros, $count", "Filters, $count") else tr("Filtros", "Filters"),
+                leading = Icons.Outlined.FilterList
+            ) { showFilters = true }
         }
-
-        val activeChips = activeFilterChips(uiState, language, isEnglish, viewModel)
         if (activeChips.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                activeChips.forEach { (label, onRemove) ->
-                    RemovableChip(label = label, onRemove = onRemove)
-                }
+            BlockChipRow(Modifier.padding(top = 6.dp)) {
+                activeChips.forEach { (label, onRemove) -> BlockChip(label, removable = true, onClick = onRemove) }
                 TextButton(onClick = { viewModel.clearFilters() }) {
-                    Text(tr("Limpar", "Clear"), fontSize = 12.sp, color = AccentBlue)
+                    Text(tr("Limpar", "Clear"), fontSize = 14.sp, color = TextPrimary)
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Transaction List Grouped by Date
-        val groupedByDate = uiState.filteredTransactions.groupBy { it.epochDay }
-
-        if (uiState.filteredTransactions.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = strings.emptyTransactionsSearch,
-                    fontSize = 13.sp,
-                    color = TextMuted,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+            contentPadding = PaddingValues(bottom = 16.dp)
+        ) {
+            item(key = "summary") { TransactionsSummary(uiState, isPrivacyMode) }
+            if (uiState.filteredTransactions.isEmpty()) {
+                item(key = "empty") { BlockEmpty(strings.emptyTransactionsSearch, Modifier.padding(top = 8.dp)) }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                for ((epochDay, transactions) in groupedByDate) {
-                    val date = LocalDate.ofEpochDay(epochDay)
-                    val dateHeader = formatEpochHeader(date, language)
-
-                    item(key = "header_$epochDay") {
-                        Text(
-                            text = dateHeader,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
-                        )
-                    }
-
-                    items(transactions, key = { it.id }) { tx ->
-                        TransactionRowItem(
-                            transaction = tx,
-                            category = uiState.categoryMap[tx.categoryId],
-                            parentCategory = uiState.categoryMap[tx.categoryId]?.parentId?.let { uiState.categoryMap[it] },
-                            refundAmountCents = uiState.refundsMap[tx.id] ?: 0L,
-                            onDelete = { pendingDelete = tx },
-                            onEdit = { onEdit(tx) }
-                        )
-                    }
+            groupedByDate.forEach { (epochDay, transactions) ->
+                item(key = "header_$epochDay") {
+                    val spent = transactions
+                        .filter { it.type.equals("EXPENSE", ignoreCase = true) }
+                        .sumOf { (it.amountCents - (uiState.refundsMap[it.id] ?: 0L)).coerceAtLeast(0L) }
+                    BlockSection(
+                        title = formatEpochHeader(LocalDate.ofEpochDay(epochDay), language),
+                        trailing = if (spent > 0L) MoneyCents.formatCents(spent, isPrivacyMode) else null,
+                        modifier = Modifier.padding(top = 16.dp, bottom = 2.dp)
+                    )
                 }
-
-                item {
-                    Spacer(modifier = Modifier.height(60.dp))
+                items(transactions, key = { it.id }) { tx ->
+                    FinflowTransactionRow(
+                        transaction = tx,
+                        category = uiState.categoryMap[tx.categoryId],
+                        refundAmountCents = uiState.refundsMap[tx.id] ?: 0L,
+                        showDate = false,
+                        onEdit = { onEdit(tx) }
+                    )
                 }
             }
         }
@@ -343,115 +139,42 @@ fun TransactionsScreen(
             onDismiss = { showFilters = false }
         )
     }
-
-    pendingDelete?.let { tx ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            containerColor = DarkSurface,
-            title = {
-                Text(
-                    strings.deleteTransactionTitle,
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    strings.deleteTransactionConfirm,
-                    color = TextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.deleteTransaction(tx)
-                        pendingDelete = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentCoral)
-                ) {
-                    Text(strings.delete, color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(strings.cancel, color = TextSecondary)
-                }
-            }
-        )
-    }
 }
 
 @Composable
-internal fun FilterCapsule(
-    label: String,
-    isSelected: Boolean,
-    activeColor: androidx.compose.ui.graphics.Color,
-    leadingIcon: ImageVector? = null,
-    onClick: () -> Unit
-) {
-    val bgColor by animateColorAsState(
-        targetValue = if (isSelected) activeColor.copy(alpha = 0.22f) else DarkSurfaceVariant,
-        animationSpec = tween(180),
-        label = "filterCapsuleBg"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) activeColor else DarkBorder,
-        animationSpec = tween(180),
-        label = "filterCapsuleBorder"
-    )
-    val textColor by animateColorAsState(
-        targetValue = if (isSelected) TextPrimary else TextSecondary,
-        animationSpec = tween(180),
-        label = "filterCapsuleText"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1.04f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "filterCapsuleScale"
-    )
-
-    Box(
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(FinflowShapes.Control)
-            .background(bgColor)
-            .border(1.dp, borderColor, FinflowShapes.Control)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (leadingIcon != null) {
-                Icon(leadingIcon, contentDescription = null, tint = textColor, modifier = Modifier.size(14.dp))
-            }
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                color = textColor,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-            )
-        }
-    }
-}
-
-@Composable
-private fun RemovableChip(label: String, onRemove: () -> Unit) {
+private fun TransactionsSummary(uiState: TransactionsUiState, isPrivacyMode: Boolean) {
+    val showsAll = uiState.flowFilter == FlowFilter.ALL
+    val colors = if (uiState.flowFilter == FlowFilter.INCOMES) BlockPalette.Mint else BlockPalette.Tomato
+    val total = if (showsAll) uiState.filteredExpenseCents else uiState.filteredTotalCents
     Row(
         modifier = Modifier
-            .clip(FinflowShapes.Control)
-            .background(AccentBlue.copy(alpha = 0.18f))
-            .border(1.dp, AccentBlue.copy(alpha = 0.6f), FinflowShapes.Control)
-            .clickable(onClick = onRemove)
-            .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .fillMaxWidth()
+            .clip(FinflowShapes.Card)
+            .background(colors.container)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.Bottom
     ) {
-        Text(label, fontSize = 12.sp, color = TextPrimary, maxLines = 1)
-        Icon(Icons.Outlined.Close, contentDescription = tr("Tirar filtro", "Remove filter"), tint = TextSecondary, modifier = Modifier.size(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                tr("${uiState.filteredCount} movimentos", "${uiState.filteredCount} entries") + if (showsAll) tr(", gasto", ", spent") else "",
+                fontSize = 14.sp,
+                color = colors.content
+            )
+            BigAmount(MoneyCents.formatCents(total, isPrivacyMode), size = 28.sp, color = colors.content)
+            if (showsAll && uiState.filteredIncomeCents > 0L) {
+                Text(
+                    tr("Recebido ${MoneyCents.formatCents(uiState.filteredIncomeCents, isPrivacyMode)}", "Received ${MoneyCents.formatCents(uiState.filteredIncomeCents, isPrivacyMode)}"),
+                    fontSize = 14.sp,
+                    color = colors.content
+                )
+            }
+        }
+        if (uiState.periodIncomeCents > 0L && (!showsAll || uiState.filteredExpenseCents > 0L)) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(tr("do que recebeste", "of your income"), fontSize = 14.sp, color = colors.content)
+                Text(MoneyCents.formatPercent(uiState.filteredIncomeSharePercent), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = colors.content)
+            }
+        }
     }
 }
 
@@ -504,17 +227,18 @@ private fun formatEpochHeader(date: LocalDate, language: AppLanguage): String {
     val locale = language.locale
     return when {
         date == today -> {
-            val prefix = if (isEnglish) "Today · " else "Hoje · "
+            val prefix = if (isEnglish) "Today, " else "Hoje, "
             val pat = if (isEnglish) "MMMM d" else "d 'de' MMMM"
             prefix + date.format(DateTimeFormatter.ofPattern(pat, locale))
         }
         date == today.minusDays(1) -> {
-            val prefix = if (isEnglish) "Yesterday · " else "Ontem · "
+            val prefix = if (isEnglish) "Yesterday, " else "Ontem, "
             val pat = if (isEnglish) "MMMM d" else "d 'de' MMMM"
             prefix + date.format(DateTimeFormatter.ofPattern(pat, locale))
         }
         else -> {
-            val pat = if (isEnglish) "EEEE, MMMM d, yyyy" else "EEEE, d 'de' MMMM yyyy"
+            val base = if (isEnglish) "EEEE, MMMM d" else "EEEE, d 'de' MMMM"
+            val pat = if (date.year == today.year) base else "$base yyyy"
             date.format(DateTimeFormatter.ofPattern(pat, locale))
                 .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
         }

@@ -1,67 +1,42 @@
 package com.financas.app.ui.screens.addsheet
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocalActivity
-import androidx.compose.material.icons.outlined.LocalHospital
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -70,62 +45,53 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.CategoryEntity
+import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.seed.DefaultSeed
 import com.financas.app.domain.model.MoneyCents
-import com.financas.app.ui.components.DateDropdownDialog
-import com.financas.app.ui.components.FinflowNumpad
-import com.financas.app.ui.theme.FinflowAmber
-import com.financas.app.ui.theme.FinflowAmberLight
-import com.financas.app.ui.theme.FinflowBorder
-import com.financas.app.ui.theme.FinflowBorderSubtle
-import com.financas.app.ui.theme.FinflowCoral
-import com.financas.app.ui.theme.FinflowCoralLight
-import com.financas.app.ui.theme.FinflowPrimary
-import com.financas.app.ui.theme.FinflowPrimaryLight
-import com.financas.app.ui.theme.FinflowPurple
-import com.financas.app.ui.theme.FinflowPurpleLight
-import com.financas.app.ui.theme.FinflowSecondary
-import com.financas.app.ui.theme.FinflowSecondaryLight
-import com.financas.app.ui.theme.FinflowSky
-import com.financas.app.ui.theme.FinflowSkyLight
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowSurfaceContainerLow
-import com.financas.app.ui.theme.FinflowTeal
-import com.financas.app.ui.theme.FinflowTealLight
-import com.financas.app.ui.theme.FinflowTextMuted
-import com.financas.app.ui.theme.FinflowTextPrimary
-import com.financas.app.ui.theme.FinflowTextSecondary
 import com.financas.app.domain.usecase.InvestmentTransferRules
+import com.financas.app.ui.components.BigAmount
+import com.financas.app.ui.components.BlockButton
+import com.financas.app.ui.components.BlockChip
+import com.financas.app.ui.components.BlockChipRow
+import com.financas.app.ui.components.BlockEmpty
+import com.financas.app.ui.components.BlockFieldButton
+import com.financas.app.ui.components.BlockLabel
+import com.financas.app.ui.components.BlockNumpad
+import com.financas.app.ui.components.BlockOptionRow
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.components.BlockSegmented
+import com.financas.app.ui.components.BlockSwitchRow
+import com.financas.app.ui.components.BlockTextField
+import com.financas.app.ui.components.DateDropdownDialog
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.CategoryTranslator
 import com.financas.app.ui.i18n.LocalAppLanguage
-import com.financas.app.ui.i18n.LocalAppStrings
+import com.financas.app.ui.theme.BlockColor
+import com.financas.app.ui.theme.BlockInk
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-data class StitchCategoryOption(
-    val id: String,
-    val name: String,
-    val icon: ImageVector,
-    val bgColor: Color,
-    val tintColor: Color
-)
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTransactionBottomSheet(
     viewModel: AddTransactionViewModel,
@@ -134,994 +100,543 @@ fun AddTransactionBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val strings = LocalAppStrings.current
-    val language = LocalAppLanguage.current
-    val isEnglish = language == AppLanguage.EN
-    var showDateDropdownDialog by remember { mutableStateOf(false) }
-    var showAddCategoryDialog by remember { mutableStateOf(false) }
-    var showAllCategoriesSheet by remember { mutableStateOf(false) }
-    var showPaymentMethodDialog by remember { mutableStateOf(false) }
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var showCreateCategory by remember { mutableStateOf(false) }
     var step by rememberSaveable {
         mutableIntStateOf(if (uiState.editingTransactionId != null || uiState.amountCents > 0) 3 else 1)
     }
+    val typeColors = when (uiState.type) {
+        "INCOME" -> BlockPalette.Mint
+        "TRANSFER" -> BlockPalette.Sky
+        else -> BlockPalette.Tomato
+    }
+    val needsAsset = uiState.requiresInvestmentDestination() && uiState.effectiveInvestmentAssetId() == null
 
     BackHandler(enabled = step > 1) { step -= 1 }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = FinflowSurface,
+        containerColor = FinflowTheme.colors.background,
         shape = FinflowShapes.Sheet,
         dragHandle = null
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp, bottom = 28.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Header: Brand & Title + Close Button
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Finflow",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowPrimary
-                    )
-                    Text(
-                        text = if (uiState.editingTransactionId != null) strings.editTransaction else strings.newTransaction,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextPrimary
-                    )
-                }
-
-                IconButton(
-                    onClick = onDismissRequest,
+        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.96f)) {
+            val steps: @Composable (BlockColor) -> Unit = { colors ->
+                AddSheetSteps(
+                    currentStep = step,
+                    colors = colors,
+                    canOpenStep = { target ->
+                        target <= step ||
+                            (target == 2 && uiState.amountCents > 0) ||
+                            (target == 3 && uiState.amountCents > 0 && uiState.selectedCategoryId.isNotBlank() && !needsAsset)
+                    },
+                    onStepSelected = { step = it },
+                    onClose = onDismissRequest
+                )
+            }
+            if (step == 1) {
+                Column(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(FinflowSurfaceContainerLow)
+                        .fillMaxWidth()
+                        .clip(FinflowShapes.Header)
+                        .background(typeColors.container)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = strings.close,
-                        tint = FinflowTextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    steps(typeColors)
+                    AmountHeader(uiState, viewModel, typeColors)
                 }
+            } else {
+                steps(BlockColor(Color.Transparent, FinflowTheme.colors.textPrimary))
             }
 
-            AddSheetStepIndicator(
-                currentStep = step,
-                canOpenStep = { target -> target <= step || (target == 2 && uiState.amountCents > 0) || (target == 3 && uiState.amountCents > 0 && uiState.selectedCategoryId.isNotBlank()) },
-                onStepSelected = { step = it }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
+                when (step) {
+                    1 -> BlockNumpad(
+                        modifier = Modifier.padding(top = 16.dp),
+                        onDigit = viewModel::onDigit,
+                        onDoubleZero = viewModel::onDoubleZero,
+                        onComma = viewModel::onComma,
+                        onPlus = viewModel::onPlus,
+                        onBackspace = viewModel::onBackspace,
+                        onClear = viewModel::onClear
+                    )
+                    2 -> CategoryStep(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        onCreateCategory = { showCreateCategory = true },
+                        onDone = { if (!viewModel.uiState.value.requiresInvestmentDestination()) step = 3 }
+                    )
+                    else -> DetailsStep(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        onEditAmount = { step = 1 },
+                        onEditCategory = { step = 2 },
+                        onDeleted = onSaveSuccess
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+
+            BlockButton(
+                label = when (step) {
+                    1 -> tr("Escolher categoria", "Choose category")
+                    2 -> if (needsAsset) tr("Escolhe o destino", "Choose the destination") else tr("Continuar", "Continue")
+                    else -> if (uiState.editingTransactionId != null) tr("Guardar alterações", "Save changes") else tr("Guardar movimento", "Save transaction")
+                },
+                onClick = { if (step < 3) step += 1 else viewModel.saveTransaction(onSaveSuccess) },
+                enabled = when (step) {
+                    1 -> uiState.amountCents > 0
+                    2 -> !needsAsset && uiState.selectedCategoryId.isNotBlank()
+                    else -> !needsAsset
+                },
+                colors = if (step == 1) BlockPalette.Strong else BlockPalette.Tomato,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
             )
+        }
+    }
 
-            val currentCategory = uiState.allCategories.find { it.id == uiState.selectedCategoryId }
-            val currentParent = uiState.parentCategories.find { it.id == currentCategory?.parentId }
-            val currentCategoryLabel = when {
-                currentCategory == null -> if (isEnglish) "No category" else "Sem categoria"
-                currentParent != null -> "${currentParent.name} › ${currentCategory.name}"
-                else -> currentCategory.name
+    if (showCreateCategory) {
+        CreateCategoryDialog(
+            parentCategories = uiState.parentCategories,
+            initialParentId = uiState.selectedParentCategoryId,
+            onDismiss = { showCreateCategory = false },
+            onSave = { name, parentId -> viewModel.createCategory(name = name, parentId = parentId, type = uiState.type) }
+        )
+    }
+}
+
+@Composable
+private fun AddSheetSteps(
+    currentStep: Int,
+    colors: BlockColor,
+    canOpenStep: (Int) -> Boolean,
+    onStepSelected: (Int) -> Unit,
+    onClose: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        listOf(tr("Valor", "Amount"), tr("Categoria", "Category"), tr("Detalhes", "Details")).forEachIndexed { index, label ->
+            val number = index + 1
+            val isActive = number == currentStep
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(FinflowShapes.Chip)
+                    .semantics { selected = isActive }
+                    .clickable(enabled = !isActive && canOpenStep(number), role = Role.Tab) { onStepSelected(number) }
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    fontSize = 15.sp,
+                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                    textDecoration = if (isActive) TextDecoration.Underline else null,
+                    color = colors.content
+                )
             }
+        }
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = onClose) {
+            Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = colors.content)
+        }
+    }
+}
 
-            when (step) {
-                1 -> {
-                    // Segmented Type Selector [ ● Expense | ● Income | ● Transfer ]
+@Composable
+private fun AmountHeader(uiState: AddTransactionUiState, viewModel: AddTransactionViewModel, colors: BlockColor) {
+    val overlay = BlockInk.copy(alpha = 0.12f)
+    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)) {
+        BlockSegmented(
+            options = listOf(
+                "EXPENSE" to tr("Despesa", "Expense"),
+                "INCOME" to tr("Receita", "Income"),
+                "TRANSFER" to tr("Transferência", "Transfer")
+            ),
+            selected = uiState.type,
+            onSelect = viewModel::onTypeChanged,
+            track = overlay,
+            active = BlockPalette.Ink,
+            content = colors.content
+        )
+        Text(
+            text = if ('+' in uiState.rawAmount) uiState.rawAmount.replace("+", " + ") else "",
+            fontSize = 18.sp,
+            color = colors.content,
+            maxLines = 1,
+            overflow = TextOverflow.StartEllipsis,
+            modifier = Modifier.padding(top = 20.dp)
+        )
+        BigAmount("${MoneyCents.formatForInput(uiState.amountCents)} €", size = 60.sp, color = colors.content)
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(500L to "+5", 1000L to "+10", 2000L to "+20", 5000L to "+50").forEach { (delta, label) ->
+                BlockChip(label, modifier = Modifier.weight(1f), colors = BlockColor(overlay, colors.content)) { viewModel.addQuickAmountCents(delta) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryStep(
+    uiState: AddTransactionUiState,
+    viewModel: AddTransactionViewModel,
+    onCreateCategory: () -> Unit,
+    onDone: () -> Unit
+) {
+    val language = LocalAppLanguage.current
+    var query by remember { mutableStateOf("") }
+    val parents = uiState.parentCategories
+    val amount = "${MoneyCents.formatForInput(uiState.amountCents)} €"
+
+    Text(
+        tr("$amount em quê?", "$amount on what?"),
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.Bold,
+        color = FinflowTheme.colors.textPrimary
+    )
+    BlockTextField(query, { query = it }, tr("Pesquisar categoria", "Search category"), Modifier.padding(top = 14.dp), search = true)
+
+    if (query.isNotBlank()) {
+        val parentIds = parents.map { it.id }.toSet()
+        val matches = uiState.allCategories.filter {
+            (it.id in parentIds || it.parentId in parentIds) && it.name.contains(query.trim(), ignoreCase = true)
+        }
+        Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (matches.isEmpty()) BlockEmpty(tr("Nenhuma categoria com esse nome.", "No category with that name."))
+            matches.forEach { category ->
+                BlockOptionRow(
+                    label = CategoryTranslator.translateCategory(category.name, language),
+                    secondary = parents.find { it.id == category.parentId }?.let { CategoryTranslator.translateCategory(it.name, language) },
+                    selected = category.id == uiState.selectedCategoryId,
+                    colors = BlockPalette.forCategory(category)
+                ) {
+                    viewModel.onParentCategorySelected(category.parentId ?: category.id)
+                    viewModel.onSubcategorySelected(category.id)
+                    query = ""
+                    onDone()
+                }
+            }
+        }
+        return
+    }
+
+    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        parents.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                pair.forEach { parent ->
+                    val isSelected = parent.id == uiState.selectedParentCategoryId
+                    val colors = BlockPalette.forCategory(parent)
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
+                            .weight(1f)
+                            .height(80.dp)
+                            .then(if (isSelected) Modifier.border(3.dp, FinflowTheme.colors.textPrimary, FinflowShapes.Card).padding(5.dp) else Modifier)
                             .clip(FinflowShapes.Control)
-                            .background(FinflowSurfaceContainerLow)
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        val isExpense = uiState.type == "EXPENSE"
-                        val isIncome = uiState.type == "INCOME"
-                        val isTransfer = uiState.type == "TRANSFER"
-
-                        TypeSegmentChip(
-                            label = strings.expense,
-                            dotColor = FinflowCoral,
-                            isSelected = isExpense,
-                            modifier = Modifier.weight(1f),
-                            onClick = { viewModel.onTypeChanged("EXPENSE") }
-                        )
-
-                        TypeSegmentChip(
-                            label = strings.income,
-                            dotColor = FinflowSecondary,
-                            isSelected = isIncome,
-                            modifier = Modifier.weight(1f),
-                            onClick = { viewModel.onTypeChanged("INCOME") }
-                        )
-
-                        TypeSegmentChip(
-                            label = if (isEnglish) "Transfer" else "Transferência",
-                            dotColor = FinflowTextMuted,
-                            isSelected = isTransfer,
-                            modifier = Modifier.weight(1f),
-                            onClick = { viewModel.onTypeChanged("TRANSFER") }
-                        )
-                    }
-
-                    // Card: QUANTIA A REGISTAR (Stitch Design)
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        shape = FinflowShapes.Card,
-                        colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = tr("Quantia a registar", "Amount to record"),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowTextMuted,
-                                    letterSpacing = 0.5.sp
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .clip(FinflowShapes.Control)
-                                        .background(FinflowSurfaceContainerLow)
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Text(
-                                        text = "EUR (€) ⇅",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = FinflowTextSecondary
-                                    )
-                                }
+                            .background(colors.container)
+                            .semantics { selected = isSelected }
+                            .clickable(role = Role.Button) {
+                                viewModel.onParentCategorySelected(parent.id)
+                                if (uiState.allCategories.none { it.parentId == parent.id }) onDone()
                             }
-
-                            // Large Amount Display
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "€ ",
-                                    fontSize = 28.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowTextMuted
-                                )
-                                Text(
-                                    text = MoneyCents.formatForInput(uiState.amountCents),
-                                    fontSize = 38.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowTextPrimary
-                                )
-                                Text(
-                                    text = " |",
-                                    fontSize = 36.sp,
-                                    fontWeight = FontWeight.Light,
-                                    color = FinflowPrimary
-                                )
-                            }
-
-                            // Quick-Add Pills: [+5 €] [+10 €] [+20 €] [+50 €]
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf(500L to "+5 €", 1000L to "+10 €", 2000L to "+20 €", 5000L to "+50 €").forEach { (delta, label) ->
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(FinflowShapes.Card)
-                                            .background(FinflowSurfaceContainerLow)
-                                            .clickable { viewModel.addQuickAmountCents(delta) }
-                                            .padding(vertical = 7.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = FinflowPrimary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    FinflowNumpad(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        onDigit = { viewModel.onDigit(it) },
-                        onComma = { viewModel.onComma() },
-                        onBackspace = { viewModel.onBackspace() }
-                    )
-
-                    Button(
-                        onClick = { step += 1 },
-                        enabled = uiState.amountCents > 0,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .height(52.dp),
-                        shape = FinflowShapes.Control,
-                        colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
+                            .padding(if (isSelected) 9.dp else 14.dp)
                     ) {
                         Text(
-                            text = if (isEnglish) "Next" else "Seguinte",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            CategoryTranslator.translateCategory(parent.name, language),
+                            fontSize = 16.sp,
+                            lineHeight = 19.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.content,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        if (isSelected) Icon(Icons.Outlined.Check, contentDescription = null, tint = colors.content, modifier = Modifier.size(22.dp))
                     }
                 }
-                2 -> {
-                    AddSheetSummary(
-                        amountText = MoneyCents.formatCents(uiState.amountCents, masked = false),
-                        typeLabel = when (uiState.type) {
-                            "INCOME" -> strings.income
-                            "TRANSFER" -> if (isEnglish) "Transfer" else "Transferência"
-                            else -> strings.expense
-                        },
-                        categoryLabel = currentCategoryLabel,
-                        showCategory = step == 3,
-                        onEditAmount = { step = 1 },
-                        onEditCategory = { step = 2 }
-                    )
-
-                    // Dynamic Category & Subcategory Selector
-                    val selectedCategory = uiState.allCategories.find { it.id == uiState.selectedCategoryId }
-                    val selectedParent = uiState.parentCategories.find { it.id == uiState.selectedParentCategoryId }
-                        ?: uiState.parentCategories.find { it.id == selectedCategory?.parentId }
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f, fill = false)) {
-                                Text(
-                                    text = tr("Categoria", "Category"),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowTextPrimary
-                                )
-                                val categoryLabel = when {
-                                    selectedCategory != null && selectedParent != null && selectedCategory.id != selectedParent.id ->
-                                        "${selectedParent.name} › ${selectedCategory.name}"
-                                    selectedCategory != null -> selectedCategory.name
-                                    selectedParent != null -> selectedParent.name
-                                    else -> "Nenhuma selecionada"
-                                }
-                                Text(
-                                    text = categoryLabel,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FinflowPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                TextButton(
-                                    onClick = { showAddCategoryDialog = true },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = FinflowPrimary)
-                                    Spacer(modifier = Modifier.width(2.dp))
-                                    Text(tr("Nova", "New"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FinflowPrimary)
-                                }
-
-                                TextButton(
-                                    onClick = { showAllCategoriesSheet = true },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(tr("Ver todas ▾", "View all ▾"), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = FinflowTextSecondary)
-                                }
-                            }
-                        }
-
-                        // Horizontal scroll of Parent Categories for active type
-                        if (uiState.parentCategories.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                uiState.parentCategories.forEach { parent ->
-                                    val isSelected = uiState.selectedParentCategoryId == parent.id
-                                    val icon = getCategoryIcon(parent.name, parent.icon)
-                                    val parentColor = Color(parent.colorHex)
-
-                                    Column(
-                                        modifier = Modifier
-                                            .width(76.dp)
-                                            .clip(FinflowShapes.Card)
-                                            .background(if (isSelected) FinflowPrimaryLight.copy(alpha = 0.5f) else FinflowSurfaceContainerLow)
-                                            .border(
-                                                width = if (isSelected) 2.dp else 1.dp,
-                                                color = if (isSelected) FinflowPrimary else FinflowBorderSubtle,
-                                                shape = FinflowShapes.Card
-                                            )
-                                            .clickable {
-                                                viewModel.onParentCategorySelected(parent.id)
-                                                if (uiState.allCategories.none { it.parentId == parent.id }) step = 3
-                                            }
-                                            .padding(vertical = 8.dp, horizontal = 4.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(38.dp)
-                                                .clip(FinflowShapes.Control)
-                                                .background(parentColor.copy(alpha = 0.18f)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = icon,
-                                                contentDescription = parent.name,
-                                                tint = parentColor,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                        Text(
-                                            text = parent.name,
-                                            fontSize = 11.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) FinflowPrimary else FinflowTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Horizontal Subcategory Chips under the selected parent
-                        if (uiState.subcategories.isNotEmpty()) {
-                            Text(
-                                text = tr("Escolhe a subcategoria:", "Choose the subcategory:"),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = FinflowTextMuted,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                            FlowRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                uiState.subcategories.forEach { sub ->
-                                    val isSubSelected = uiState.selectedCategoryId == sub.id
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(FinflowShapes.Control)
-                                            .background(if (isSubSelected) FinflowPrimary else FinflowSurfaceContainerLow)
-                                            .border(
-                                                width = 1.dp,
-                                                color = if (isSubSelected) FinflowPrimary else FinflowBorderSubtle,
-                                                shape = FinflowShapes.Control
-                                            )
-                                            .clickable {
-                                                viewModel.onSubcategorySelected(sub.id)
-                                                if (!viewModel.uiState.value.requiresInvestmentDestination()) step = 3
-                                            }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = sub.name,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isSubSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSubSelected) Color.White else FinflowTextPrimary
-                                        )
-                                    }
-                                }
-
-                                // Add Subcategory quick pill
-                                Box(
-                                    modifier = Modifier
-                                        .clip(FinflowShapes.Control)
-                                        .background(FinflowPrimaryLight.copy(alpha = 0.3f))
-                                        .border(1.dp, FinflowPrimary.copy(alpha = 0.5f), FinflowShapes.Control)
-                                        .clickable { showAddCategoryDialog = true }
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(Icons.Outlined.Add, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(13.dp))
-                                        Text(
-                                            text = tr("Nova subcategoria", "New subcategory"),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = FinflowPrimary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (uiState.requiresInvestmentDestination()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = tr("Investimento — escolhe para onde vai (ou 'Decidir depois' para alocar na Carteira)", "Investment — choose where it goes (or 'Decide later' to allocate in the Portfolio)"),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = FinflowTextSecondary
-                            )
-                            val effectiveAssetId = uiState.effectiveInvestmentAssetId()
-                            val assetOptions = buildList {
-                                add(InvestmentTransferRules.XTB_HOLDING_ASSET_ID to InvestmentTransferRules.XTB_HOLDING_CHOICE_LABEL)
-                                uiState.investmentAssets
-                                    .filter { !InvestmentTransferRules.isHoldingAsset(it) }
-                                    .forEach { add(it.id to it.name) }
-                            }
-                            Row(
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                assetOptions.forEach { (assetId, assetName) ->
-                                    val isSelected = effectiveAssetId == assetId
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(FinflowShapes.Control)
-                                            .background(if (isSelected) FinflowPrimary else FinflowSurfaceContainerLow)
-                                            .clickable { viewModel.onInvestmentAssetSelected(assetId) }
-                                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                                    ) {
-                                        Text(
-                                            text = assetName,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = if (isSelected) Color.White else FinflowTextPrimary,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Button(
-                        onClick = { step += 1 },
-                        enabled = !(uiState.requiresInvestmentDestination() && uiState.effectiveInvestmentAssetId() == null) && uiState.selectedCategoryId.isNotBlank(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .height(52.dp),
-                        shape = FinflowShapes.Control,
-                        colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
-                    ) {
-                        Text(
-                            text = if (isEnglish) "Next" else "Seguinte",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-                else -> {
-                    AddSheetSummary(
-                        amountText = MoneyCents.formatCents(uiState.amountCents, masked = false),
-                        typeLabel = when (uiState.type) {
-                            "INCOME" -> strings.income
-                            "TRANSFER" -> if (isEnglish) "Transfer" else "Transferência"
-                            else -> strings.expense
-                        },
-                        categoryLabel = currentCategoryLabel,
-                        showCategory = step == 3,
-                        onEditAmount = { step = 1 },
-                        onEditCategory = { step = 2 }
-                    )
-
-                    // Input: Descrição ou Estabelecimento
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = tr("Descrição ou Estabelecimento", "Description or Merchant"),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = FinflowTextSecondary
-                        )
-                        OutlinedTextField(
-                            value = uiState.merchant,
-                            onValueChange = { viewModel.onMerchantChanged(it) },
-                            placeholder = { Text(tr("Ex: Continente Colombo", "E.g. Continente Colombo")) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Outlined.Store,
-                                    contentDescription = null,
-                                    tint = FinflowPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = FinflowShapes.Control,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = FinflowSurfaceContainerLow,
-                                unfocusedContainerColor = FinflowSurfaceContainerLow,
-                                focusedBorderColor = FinflowPrimary,
-                                unfocusedBorderColor = Color.Transparent
-                            )
-                        )
-                    }
-
-                    // Row: Data do Movimento
-                    val dateFormatted = remember(uiState.epochDay) {
-                        LocalDate.ofEpochDay(uiState.epochDay).format(
-                            if (com.financas.app.core.i18n.AppLocale.isEnglish) DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)
-                            else DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("pt", "PT"))
-                        ).replaceFirstChar { it.uppercase() }
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .clip(FinflowShapes.Card)
-                            .background(FinflowSurfaceContainerLow)
-                            .clickable { showDateDropdownDialog = true }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CalendarMonth,
-                                contentDescription = null,
-                                tint = FinflowPrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Column {
-                                Text(
-                                    text = tr("Data do movimento", "Transaction date"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextMuted
-                                )
-                                Text(
-                                    text = dateFormatted,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FinflowTextPrimary
-                                )
-                            }
-                        }
-                        Text(
-                            text = ">",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowTextMuted
-                        )
-                    }
-
-                    // Row: Conta / Método
-                    val (methodLabel, methodIcon, methodTint) = when (uiState.selectedPaymentMethod.uppercase()) {
-                        "CASH", "DINHEIRO" -> Triple("Dinheiro", Icons.Outlined.AccountBalanceWallet, FinflowSecondary)
-                        "CARD", "DEBITO" -> Triple(tr("Cartão débito", "Debit card"), Icons.Outlined.CreditCard, FinflowPrimary)
-                        "MBWAY" -> Triple("MB WAY", Icons.Outlined.CreditCard, FinflowCoral)
-                        "TRANSFER", "TRANSFERENCIA" -> Triple(tr("Transferência", "Transfer"), Icons.Outlined.Repeat, FinflowPurple)
-                        "DIRECT_DEBIT", "DEBITO_DIRETO" -> Triple(tr("Débito direto", "Direct debit"), Icons.Outlined.AccountBalanceWallet, FinflowAmber)
-                        else -> Triple(uiState.selectedPaymentMethod, Icons.Outlined.CreditCard, FinflowPrimary)
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .clip(FinflowShapes.Card)
-                            .background(FinflowSurfaceContainerLow)
-                            .clickable { showPaymentMethodDialog = true }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(FinflowShapes.Control)
-                                    .background(methodTint.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = methodIcon,
-                                    contentDescription = null,
-                                    tint = methodTint,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = tr("Conta / método", "Account / method"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextMuted
-                                )
-                                Text(
-                                    text = methodLabel,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FinflowTextPrimary
-                                )
-                            }
-                        }
-                        Text(
-                            text = "▾",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowTextMuted
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .clip(FinflowShapes.Card)
-                            .background(FinflowSurfaceContainerLow)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Repeat,
-                                contentDescription = null,
-                                tint = if (uiState.isFixed) FinflowPrimary else FinflowTextMuted,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = tr("Movimento fixo", "Recurring transaction"),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FinflowTextPrimary
-                                )
-                                Text(
-                                    text = tr("Repete-se todos os meses (renda, ordenado, ginásio…)", "Repeats every month (rent, salary, gym…)"),
-                                    fontSize = 11.sp,
-                                    color = FinflowTextMuted
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Switch(
-                            checked = uiState.isFixed,
-                            onCheckedChange = { viewModel.onFixedToggled(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = FinflowPrimary
-                            )
-                        )
-                    }
-
-                    if (uiState.type.equals("EXPENSE", ignoreCase = true) && (uiState.trips.isNotEmpty() || uiState.tripId != null)) {
-                        AddSheetTripChooser(
-                            trips = uiState.trips,
-                            suggested = uiState.suggestedTrips(),
-                            selectedTripId = uiState.tripId,
-                            onSelect = { viewModel.onTripSelected(it) },
-                            modifier = Modifier.padding(horizontal = 20.dp)
-                        )
-                    }
-
-                    // Primary Button: (✓) Guardar Despesa + Eliminar (só em edição)
-                    val isEditing = uiState.editingTransactionId != null
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (isEditing) {
-                            TextButton(
-                                onClick = { showDeleteConfirmation = true },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
-                            ) {
-                                Text(
-                                    text = tr("Eliminar", "Delete"),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FinflowCoral
-                                )
-                            }
-                        }
-                        Button(
-                            onClick = { viewModel.saveTransaction(onSaveSuccess) },
-                            enabled = !(uiState.requiresInvestmentDestination() && uiState.effectiveInvestmentAssetId() == null),
-                            modifier = Modifier
-                                .then(if (isEditing) Modifier.weight(1f) else Modifier.fillMaxWidth())
-                                .height(52.dp),
-                            shape = FinflowShapes.Control,
-                            colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = when {
-                                    isEditing -> if (isEnglish) "Update transaction" else "Atualizar despesa"
-                                    uiState.type == "INCOME" -> if (isEnglish) "Save income" else "Guardar receita"
-                                    else -> if (isEnglish) "Save expense" else "Guardar despesa"
-                                },
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
 
-    if (showDateDropdownDialog) {
+    val parent = parents.find { it.id == uiState.selectedParentCategoryId }
+    BlockSection(
+        title = parent?.let { CategoryTranslator.translateCategory(it.name, language) } ?: tr("Categorias", "Categories"),
+        trailing = tr("+ Nova", "+ New"),
+        onTrailing = onCreateCategory,
+        modifier = Modifier.padding(top = 12.dp)
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        uiState.subcategories.forEach { sub ->
+            BlockChip(CategoryTranslator.translateCategory(sub.name, language), selected = sub.id == uiState.selectedCategoryId) {
+                viewModel.onSubcategorySelected(sub.id)
+                onDone()
+            }
+        }
+    }
+
+    if (uiState.requiresInvestmentDestination()) InvestmentDestination(uiState, viewModel)
+}
+
+@Composable
+private fun InvestmentDestination(uiState: AddTransactionUiState, viewModel: AddTransactionViewModel) {
+    val selectedId = uiState.effectiveInvestmentAssetId()
+    BlockLabel(
+        tr("Investimento: para onde vai?", "Investment: where does it go?"),
+        Modifier.padding(top = 16.dp, bottom = 6.dp)
+    )
+    BlockChipRow {
+        BlockChip(InvestmentTransferRules.XTB_HOLDING_CHOICE_LABEL, selected = selectedId == InvestmentTransferRules.XTB_HOLDING_ASSET_ID) {
+            viewModel.onInvestmentAssetSelected(InvestmentTransferRules.XTB_HOLDING_ASSET_ID)
+        }
+        uiState.investmentAssets.filter { !InvestmentTransferRules.isHoldingAsset(it) }.forEach { asset ->
+            BlockChip(asset.name, selected = selectedId == asset.id) { viewModel.onInvestmentAssetSelected(asset.id) }
+        }
+    }
+}
+
+@Composable
+private fun DetailsStep(
+    uiState: AddTransactionUiState,
+    viewModel: AddTransactionViewModel,
+    onEditAmount: () -> Unit,
+    onEditCategory: () -> Unit,
+    onDeleted: () -> Unit
+) {
+    val language = LocalAppLanguage.current
+    var pickingDate by remember { mutableStateOf(false) }
+    var pickingContext by remember { mutableStateOf(false) }
+    var pickingMethod by remember { mutableStateOf(false) }
+    var pickingRefund by remember { mutableStateOf(false) }
+    var confirmingDelete by remember { mutableStateOf(false) }
+    val category = uiState.allCategories.find { it.id == uiState.selectedCategoryId }
+    val isIncome = uiState.type == "INCOME"
+    val colors = when (uiState.type) {
+        "INCOME" -> BlockPalette.Mint
+        "TRANSFER" -> BlockPalette.Sky
+        else -> BlockPalette.forCategory(category)
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(FinflowShapes.Card).background(colors.container).padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClickLabel = tr("Alterar categoria", "Change category"), onClick = onEditCategory),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    category?.let { CategoryTranslator.translateCategory(it.name, language) } ?: tr("Sem categoria", "No category"),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = colors.content
+                )
+                Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = colors.content)
+            }
+            BigAmount("${MoneyCents.formatForInput(uiState.amountCents)} €", size = 34.sp, color = colors.content)
+        }
+        IconButton(onClick = onEditAmount) {
+            Icon(Icons.Outlined.Edit, contentDescription = tr("Alterar valor", "Change amount"), tint = colors.content)
+        }
+    }
+
+    BlockLabel(tr("Descrição ou loja", "Description or store"), Modifier.padding(top = 14.dp, bottom = 6.dp))
+    BlockTextField(uiState.merchant, viewModel::onMerchantChanged, tr("Ex.: Café Central", "E.g. Café Central"))
+    val recents = uiState.recentMerchants.filter { it != uiState.merchant }.take(6)
+    if (uiState.editingTransactionId == null && recents.isNotEmpty()) {
+        BlockChipRow(Modifier.padding(top = 6.dp)) {
+            recents.forEach { merchant -> BlockChip(merchant) { viewModel.onMerchantChipSelected(merchant) } }
+        }
+    }
+
+    BlockLabel(tr("Quando", "When"), Modifier.padding(top = 14.dp, bottom = 6.dp))
+    val today = LocalDate.now().toEpochDay()
+    val presets = listOf(today to tr("Hoje", "Today"), today - 1 to tr("Ontem", "Yesterday"), today - 2 to tr("Anteontem", "2 days ago"))
+    val isPreset = presets.any { it.first == uiState.epochDay }
+    BlockChipRow {
+        presets.forEach { (day, label) -> BlockChip(label, selected = uiState.epochDay == day) { viewModel.onDateSelected(day) } }
+        val other = LocalDate.ofEpochDay(uiState.epochDay)
+            .format(DateTimeFormatter.ofPattern(if (language == AppLanguage.EN) "EEE, MMM d yyyy" else "EEE, d MMM yyyy", language.locale))
+            .replace(".", "")
+        BlockChip(if (isPreset) tr("Outra", "Other") else other, selected = !isPreset, leading = Icons.Outlined.CalendarMonth) { pickingDate = true }
+    }
+
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        BlockFieldButton(tr("Onde", "Where"), contextLabel(uiState.selectedContextTag, language), Icons.Outlined.ArrowDropDown, Modifier.weight(1f)) { pickingContext = true }
+        BlockFieldButton(tr("Como", "How"), paymentLabel(uiState.selectedPaymentMethod, language), Icons.Outlined.ArrowDropDown, Modifier.weight(1f)) { pickingMethod = true }
+    }
+
+    if (uiState.type == "EXPENSE" && (uiState.trips.isNotEmpty() || uiState.tripId != null)) {
+        AddSheetTripChooser(
+            trips = uiState.trips,
+            suggested = uiState.suggestedTrips(),
+            selectedTripId = uiState.tripId,
+            onSelect = viewModel::onTripSelected,
+            modifier = Modifier.padding(top = 14.dp)
+        )
+    }
+
+    if (uiState.requiresInvestmentDestination()) InvestmentDestination(uiState, viewModel)
+
+    BlockSwitchRow(
+        title = tr("Movimento fixo", "Fixed transaction"),
+        subtitle = tr("Só para a análise. Não cria nada sozinho.", "Only for analysis. It never creates anything by itself."),
+        checked = uiState.isFixed,
+        onCheckedChange = viewModel::onFixedToggled,
+        modifier = Modifier.padding(top = 12.dp)
+    )
+
+    if (isIncome) {
+        BlockSwitchRow(
+            title = tr("É um reembolso", "It is a refund"),
+            subtitle = tr("Abate à despesa original em vez de contar como rendimento.", "It lowers the original expense instead of counting as income."),
+            checked = uiState.isRefund,
+            onCheckedChange = viewModel::onRefundToggled
+        )
+        if (uiState.isRefund) {
+            val linked = uiState.recentExpenses.find { it.id == uiState.linkedTransactionId }
+            BlockFieldButton(
+                label = tr("Despesa original", "Original expense"),
+                value = when {
+                    linked != null -> expenseLabel(linked)
+                    uiState.linkedTransactionId != null -> tr("Despesa já ligada", "Expense already linked")
+                    else -> tr("Escolher despesa", "Choose expense")
+                },
+                icon = Icons.Outlined.ArrowDropDown,
+                modifier = Modifier.fillMaxWidth()
+            ) { pickingRefund = true }
+        }
+    }
+
+    if (uiState.editingTransactionId != null) {
+        TextButton(onClick = { confirmingDelete = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Icon(Icons.Outlined.Delete, contentDescription = null, tint = FinflowTheme.colors.coral, modifier = Modifier.size(20.dp))
+            Text(tr("Eliminar movimento", "Delete transaction"), color = FinflowTheme.colors.coral, fontSize = 15.sp, modifier = Modifier.padding(start = 6.dp))
+        }
+    }
+
+    if (pickingDate) {
         DateDropdownDialog(
             initialEpochDay = uiState.epochDay,
-            onDismiss = { showDateDropdownDialog = false },
-            onDateSelected = { epoch ->
-                viewModel.onDateSelected(epoch)
-                showDateDropdownDialog = false
+            onDismiss = { pickingDate = false },
+            onDateSelected = {
+                viewModel.onDateSelected(it)
+                pickingDate = false
             }
         )
     }
-
-    if (showAddCategoryDialog) {
-        CreateCategoryDialog(
-            parentCategories = uiState.parentCategories,
-            initialParentId = uiState.selectedParentCategoryId,
-            currentType = uiState.type,
-            onDismiss = { showAddCategoryDialog = false },
-            onSave = { name, parentId ->
-                viewModel.createCategory(name = name, parentId = parentId, type = uiState.type)
-            }
+    if (pickingContext) {
+        val options = DefaultSeed.CONTEXTS.map { it.tag } + uiState.customContextTags.filter { tag -> DefaultSeed.CONTEXTS.none { it.tag == tag } }.sorted()
+        OptionsDialog(
+            title = tr("Onde foi?", "Where was it?"),
+            options = options.map { it to contextLabel(it, language) },
+            selected = uiState.selectedContextTag,
+            onDismiss = { pickingContext = false },
+            onSelect = viewModel::onContextSelected
         )
     }
-
-    if (showAllCategoriesSheet) {
-        AllCategoriesDialog(
-            parentCategories = uiState.parentCategories,
-            allCategories = uiState.allCategories,
-            selectedCategoryId = uiState.selectedCategoryId,
-            onDismiss = { showAllCategoriesSheet = false },
-            onSelectCategory = { parent, sub ->
-                viewModel.onParentCategorySelected(parent.id)
-                if (sub != null) {
-                    viewModel.onSubcategorySelected(sub.id)
-                }
-            },
-            onOpenCreateCategory = { showAddCategoryDialog = true }
+    if (pickingMethod) {
+        OptionsDialog(
+            title = tr("Como pagaste?", "How did you pay?"),
+            options = PAYMENT_CODES.map { it to paymentLabel(it, language) },
+            selected = normalizedPayment(uiState.selectedPaymentMethod),
+            onDismiss = { pickingMethod = false },
+            onSelect = viewModel::onPaymentMethodSelected
         )
     }
-
-    if (showPaymentMethodDialog) {
-        PaymentMethodDialog(
-            selectedMethod = uiState.selectedPaymentMethod,
-            onDismiss = { showPaymentMethodDialog = false },
-            onMethodSelected = { method ->
-                viewModel.onPaymentMethodSelected(method)
-            }
+    if (pickingRefund) {
+        OptionsDialog(
+            title = tr("Qual foi a despesa?", "Which expense was it?"),
+            options = uiState.recentExpenses.map { it.id to expenseLabel(it) },
+            selected = uiState.linkedTransactionId,
+            onDismiss = { pickingRefund = false },
+            onSelect = viewModel::onLinkedTransactionSelected
         )
     }
-
-    if (showDeleteConfirmation) {
+    if (confirmingDelete) {
         AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
-            containerColor = FinflowSurface,
-            title = {
+            onDismissRequest = { confirmingDelete = false },
+            containerColor = FinflowTheme.colors.surface,
+            title = { Text(tr("Eliminar movimento?", "Delete transaction?")) },
+            text = {
                 Text(
-                    text = tr("Eliminar movimento?", "Delete transaction?"),
-                    fontWeight = FontWeight.Bold,
-                    color = FinflowTextPrimary
+                    tr("Esta ação não pode ser anulada.", "This action cannot be undone.") +
+                        if (uiState.hasLinkedRefunds) tr(" As devoluções ligadas passam a receitas normais.", " Linked refunds become regular income.") else ""
                 )
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = tr("Esta ação não pode ser anulada.", "This action cannot be undone."),
-                        fontSize = 14.sp,
-                        color = FinflowTextSecondary
-                    )
-                    if (uiState.hasLinkedRefunds) {
-                        Text(
-                            text = tr("As devoluções ligadas passam a receitas normais.", "Linked refunds become regular income."),
-                            fontSize = 14.sp,
-                            color = FinflowTextSecondary
-                        )
-                    }
-                }
-            },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirmation = false
-                        viewModel.deleteTransaction(onSaveSuccess)
-                    }
-                ) {
-                    Text(
-                        text = tr("Eliminar", "Delete"),
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowCoral
-                    )
-                }
+                TextButton(onClick = {
+                    confirmingDelete = false
+                    viewModel.deleteTransaction(onDeleted)
+                }) { Text(tr("Eliminar", "Delete"), color = FinflowTheme.colors.coral) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text(tr("Cancelar", "Cancel"), color = FinflowTextSecondary)
-                }
+                TextButton(onClick = { confirmingDelete = false }) { Text(tr("Cancelar", "Cancel")) }
             }
         )
     }
 }
 
-private data class PaymentOption(
-    val code: String,
-    val label: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val tint: androidx.compose.ui.graphics.Color
-)
+private val PAYMENT_CODES = listOf("MBWAY", "CARD", "CASH", "TRANSFER", "DIRECT_DEBIT")
+
+private fun normalizedPayment(code: String): String = when (code.uppercase()) {
+    "DINHEIRO" -> "CASH"
+    "DEBITO" -> "CARD"
+    "TRANSFERENCIA" -> "TRANSFER"
+    "DEBITO_DIRETO" -> "DIRECT_DEBIT"
+    else -> code.uppercase()
+}
+
+private fun paymentLabel(code: String, language: AppLanguage): String {
+    val normalized = normalizedPayment(code)
+    val label = DefaultSeed.PAYMENT_METHODS.firstOrNull { it.code == normalized }?.label ?: when (normalized) {
+        "CASH" -> tr("Dinheiro", "Cash")
+        "TRANSFER" -> tr("Transferência", "Transfer")
+        else -> code
+    }
+    return CategoryTranslator.translatePayment(label, language)
+}
+
+private fun contextLabel(tag: String, language: AppLanguage): String =
+    CategoryTranslator.translateContext(DefaultSeed.CONTEXTS.firstOrNull { it.tag == tag }?.label ?: tag, language)
+
+private fun expenseLabel(expense: TransactionEntity): String =
+    "${expense.merchant.ifBlank { tr("Despesa", "Expense") }}, ${MoneyCents.formatCents(expense.amountCents)}"
 
 @Composable
-private fun PaymentMethodDialog(
-    selectedMethod: String,
+private fun <T> OptionsDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T?,
     onDismiss: () -> Unit,
-    onMethodSelected: (String) -> Unit
+    onSelect: (T) -> Unit
 ) {
-    val methods = listOf(
-        PaymentOption("CASH", "Dinheiro", tr("Pagamento em numerário", "Cash payment"), Icons.Outlined.AccountBalanceWallet, FinflowSecondary),
-        PaymentOption("CARD", tr("Cartão débito", "Debit card"), tr("Cartão bancário de débito", "Bank debit card"), Icons.Outlined.CreditCard, FinflowPrimary),
-        PaymentOption("MBWAY", "MB WAY", tr("Pagamento via app móvel", "Payment via mobile app"), Icons.Outlined.CreditCard, FinflowCoral),
-        PaymentOption("TRANSFER", tr("Transferência", "Transfer"), tr("Transferência bancária", "Bank transfer"), Icons.Outlined.Repeat, FinflowPurple),
-        PaymentOption("DIRECT_DEBIT", tr("Débito direto", "Direct debit"), tr("Débito direto em conta", "Direct debit from account"), Icons.Outlined.AccountBalanceWallet, FinflowAmber)
-    )
-
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = FinflowSurface,
-        title = {
-            Text(
-                text = tr("Método de pagamento", "Payment method"),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = FinflowTextPrimary
-            )
-        },
+        containerColor = FinflowTheme.colors.surface,
+        title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                methods.forEach { opt ->
-                    val isSelected = selectedMethod.equals(opt.code, ignoreCase = true) ||
-                            (opt.code == "CARD" && selectedMethod.equals("DEBITO", ignoreCase = true)) ||
-                            (opt.code == "CASH" && selectedMethod.equals("DINHEIRO", ignoreCase = true)) ||
-                            (opt.code == "TRANSFER" && selectedMethod.equals("TRANSFERENCIA", ignoreCase = true))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(FinflowShapes.Card)
-                            .background(if (isSelected) opt.tint.copy(alpha = 0.15f) else FinflowSurfaceContainerLow)
-                            .border(
-                                width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) opt.tint else Color.Transparent,
-                                shape = FinflowShapes.Card
-                            )
-                            .clickable {
-                                onMethodSelected(opt.code)
-                                onDismiss()
-                            }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(FinflowShapes.Control)
-                                    .background(opt.tint.copy(alpha = 0.2f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = opt.icon,
-                                    contentDescription = null,
-                                    tint = opt.tint,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = opt.label,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (isSelected) opt.tint else FinflowTextPrimary
-                                )
-                                Text(
-                                    text = opt.description,
-                                    fontSize = 11.sp,
-                                    color = FinflowTextMuted
-                                )
-                            }
-                        }
-
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = tr("Selecionado", "Selected"),
-                                tint = opt.tint,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+            Column(
+                modifier = Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                options.forEach { (value, label) ->
+                    BlockOptionRow(label, selected = value == selected) {
+                        onSelect(value)
+                        onDismiss()
                     }
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Fechar", "Close"), color = FinflowPrimary)
-            }
-        }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Fechar", "Close")) } }
     )
 }
 
@@ -1129,435 +644,34 @@ private fun PaymentMethodDialog(
 private fun CreateCategoryDialog(
     parentCategories: List<CategoryEntity>,
     initialParentId: String?,
-    currentType: String,
     onDismiss: () -> Unit,
     onSave: (name: String, parentId: String?) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    var selectedParentId by remember { mutableStateOf(initialParentId) }
-
+    var parentId by remember { mutableStateOf(initialParentId) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = if (selectedParentId != null) tr("Nova subcategoria", "New subcategory") else tr("Nova categoria", "New category"),
-                fontWeight = FontWeight.Bold,
-                color = FinflowTextPrimary
-            )
-        },
+        containerColor = FinflowTheme.colors.surface,
+        title = { Text(if (parentId != null) tr("Nova subcategoria", "New subcategory") else tr("Nova categoria", "New category")) },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(tr("Nome da categoria", "Category name")) },
-                    placeholder = { Text(tr("Ex: Animais, Farmácia, Cinema", "E.g. Pets, Pharmacy, Cinema")) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                if (parentCategories.isNotEmpty()) {
-                    Text(
-                        text = tr("Pertence a:", "Belongs to:"),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = FinflowTextSecondary
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val isRoot = selectedParentId == null
-                        Box(
-                            modifier = Modifier
-                                .clip(FinflowShapes.Control)
-                                .background(if (isRoot) FinflowPrimary else FinflowSurfaceContainerLow)
-                                .clickable { selectedParentId = null }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = tr("Principal", "Main"),
-                                fontSize = 12.sp,
-                                fontWeight = if (isRoot) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isRoot) Color.White else FinflowTextPrimary
-                            )
-                        }
-
-                        parentCategories.forEach { parent ->
-                            val isSelected = selectedParentId == parent.id
-                            Box(
-                                modifier = Modifier
-                                    .clip(FinflowShapes.Control)
-                                    .background(if (isSelected) FinflowPrimary else FinflowSurfaceContainerLow)
-                                    .clickable { selectedParentId = parent.id }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = parent.name,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) Color.White else FinflowTextPrimary
-                                )
-                            }
-                        }
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BlockTextField(name, { name = it }, tr("Nome, ex.: Farmácia", "Name, e.g. Pharmacy"))
+                BlockLabel(tr("Pertence a", "Belongs to"))
+                BlockChipRow {
+                    BlockChip(tr("Principal", "Main"), selected = parentId == null) { parentId = null }
+                    parentCategories.forEach { parent -> BlockChip(parent.name, selected = parentId == parent.id) { parentId = parent.id } }
                 }
             }
         },
         confirmButton = {
-            Button(
+            TextButton(
+                enabled = name.isNotBlank(),
                 onClick = {
-                    if (name.trim().isNotBlank()) {
-                        onSave(name.trim(), selectedParentId)
-                        onDismiss()
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = FinflowPrimary)
-            ) {
-                Text(tr("Criar e selecionar", "Create and select"), color = Color.White)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Cancelar", "Cancel"), color = FinflowTextSecondary)
-            }
-        }
-    )
-}
-
-@Composable
-private fun AllCategoriesDialog(
-    parentCategories: List<CategoryEntity>,
-    allCategories: List<CategoryEntity>,
-    selectedCategoryId: String,
-    onDismiss: () -> Unit,
-    onSelectCategory: (parent: CategoryEntity, sub: CategoryEntity?) -> Unit,
-    onOpenCreateCategory: () -> Unit
-) {
-    var searchQuery by remember { mutableStateOf("") }
-    val subsByParent = remember(allCategories) {
-        allCategories.filter { it.parentId != null }.groupBy { it.parentId!! }
-    }
-
-    val filteredParents = remember(parentCategories, subsByParent, searchQuery) {
-        if (searchQuery.isBlank()) parentCategories
-        else {
-            parentCategories.filter { parent ->
-                parent.name.contains(searchQuery, ignoreCase = true) ||
-                    (subsByParent[parent.id]?.any { it.name.contains(searchQuery, ignoreCase = true) } == true)
-            }
-        }
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = tr("Selecionar categoria", "Select category"),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = FinflowTextPrimary
-                )
-                TextButton(onClick = {
+                    onSave(name.trim(), parentId)
                     onDismiss()
-                    onOpenCreateCategory()
-                }) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = FinflowPrimary)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr("Nova", "New"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = FinflowPrimary)
                 }
-            }
+            ) { Text(tr("Criar e selecionar", "Create and select")) }
         },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(380.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text(tr("Pesquisar categoria...", "Search category...")) },
-                    leadingIcon = {
-                        Icon(Icons.Outlined.Search, contentDescription = null, tint = FinflowTextMuted, modifier = Modifier.size(18.dp))
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = FinflowShapes.Control
-                )
-
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    filteredParents.forEach { parent ->
-                        item(key = parent.id) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(FinflowShapes.Control)
-                                        .background(FinflowSurfaceContainerLow)
-                                        .clickable {
-                                            onSelectCategory(parent, null)
-                                            onDismiss()
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(Color(parent.colorHex))
-                                        )
-                                        Text(
-                                            text = parent.name,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            color = FinflowTextPrimary
-                                        )
-                                    }
-                                    if (selectedCategoryId == parent.id) {
-                                        Icon(Icons.Outlined.Check, contentDescription = null, tint = FinflowPrimary, modifier = Modifier.size(16.dp))
-                                    }
-                                }
-
-                                val subs = subsByParent[parent.id]?.filter {
-                                    searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true)
-                                } ?: emptyList()
-
-                                if (subs.isNotEmpty()) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(start = 12.dp)
-                                            .horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        subs.forEach { sub ->
-                                            val isSelected = selectedCategoryId == sub.id
-                                            Box(
-                                                modifier = Modifier
-                                                    .clip(FinflowShapes.Control)
-                                                    .background(if (isSelected) FinflowPrimary else Color.Transparent)
-                                                    .border(1.dp, if (isSelected) FinflowPrimary else FinflowBorderSubtle, FinflowShapes.Control)
-                                                    .clickable {
-                                                        onSelectCategory(parent, sub)
-                                                        onDismiss()
-                                                    }
-                                                    .padding(horizontal = 8.dp, vertical = 5.dp)
-                                            ) {
-                                                Text(
-                                                    text = sub.name,
-                                                    fontSize = 11.sp,
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                                    color = if (isSelected) Color.White else FinflowTextSecondary
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Fechar", "Close"), color = FinflowPrimary)
-            }
-        }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel")) } }
     )
 }
-
-private fun getCategoryIcon(name: String, iconKey: String?): ImageVector {
-    val lower = name.lowercase()
-    return when {
-        lower.contains("aliment") || lower.contains("comida") || lower.contains("restaur") -> Icons.Outlined.Restaurant
-        lower.contains("mercado") || lower.contains("supermercado") || lower.contains("compras") -> Icons.Outlined.ShoppingCart
-        lower.contains("habit") || lower.contains("casa") || lower.contains("renda") -> Icons.Outlined.Home
-        lower.contains("transp") || lower.contains("carro") || lower.contains("combust") -> Icons.Outlined.DirectionsCar
-        lower.contains("saúde") || lower.contains("saude") || lower.contains("farm") || lower.contains("médic") -> Icons.Outlined.LocalHospital
-        lower.contains("lazer") || lower.contains("social") || lower.contains("festa") -> Icons.Outlined.LocalActivity
-        lower.contains("salário") || lower.contains("rendimento") || lower.contains("ordenado") -> Icons.Outlined.AccountBalanceWallet
-        lower.contains("poupança") || lower.contains("invest") -> Icons.Outlined.Savings
-        lower.contains("educa") || lower.contains("curso") -> Icons.Outlined.School
-        else -> Icons.Outlined.Category
-    }
-}
-
-@Composable
-private fun TypeSegmentChip(
-    label: String,
-    dotColor: Color,
-    isSelected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .clip(FinflowShapes.Card)
-            .background(if (isSelected) FinflowSurface else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(dotColor)
-            )
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) FinflowTextPrimary else FinflowTextSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun AddSheetStepIndicator(
-    currentStep: Int,
-    canOpenStep: (Int) -> Boolean,
-    onStepSelected: (Int) -> Unit
-) {
-    val isEnglish = LocalAppLanguage.current == AppLanguage.EN
-    val labels = if (isEnglish) listOf("Amount", "Category", "Details") else listOf("Valor", "Categoria", "Detalhes")
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        labels.forEachIndexed { index, label ->
-            val stepNumber = index + 1
-            val isActive = stepNumber == currentStep
-            val isDone = stepNumber < currentStep
-            val enabled = canOpenStep(stepNumber)
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(FinflowShapes.Control)
-                    .clickable(enabled = enabled && !isActive) { onStepSelected(stepNumber) }
-                    .padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(if (isActive || isDone) FinflowPrimary else FinflowBorderSubtle)
-                )
-                Text(
-                    text = "$stepNumber. $label",
-                    fontSize = 12.sp,
-                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-                    color = when {
-                        isActive -> FinflowPrimary
-                        isDone -> FinflowTextPrimary
-                        else -> FinflowTextMuted
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AddSheetSummary(
-    amountText: String,
-    typeLabel: String,
-    categoryLabel: String,
-    showCategory: Boolean,
-    onEditAmount: () -> Unit,
-    onEditCategory: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .clip(FinflowShapes.Card)
-            .background(FinflowSurfaceContainerLow)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onEditAmount)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(text = typeLabel, fontSize = 11.sp, color = FinflowTextMuted)
-                Text(text = amountText, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary)
-            }
-            Text(text = tr("Alterar", "Change"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = FinflowPrimary)
-        }
-        if (showCategory) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(FinflowBorderSubtle)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onEditCategory)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Category,
-                        contentDescription = null,
-                        tint = FinflowPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = categoryLabel,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FinflowTextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(text = tr("Alterar", "Change"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = FinflowPrimary)
-            }
-        }
-    }
-}
-

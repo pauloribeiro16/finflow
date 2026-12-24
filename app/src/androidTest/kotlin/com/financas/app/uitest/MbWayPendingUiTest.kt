@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 class MbWayPendingUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
     fun simulatesConfirmsAndClearsPendingMbWayMovement() {
@@ -40,13 +40,12 @@ class MbWayPendingUiTest {
 
         // 2. Simular a notificação MB WAY a partir de Conta > Configurações
         composeRule.openAccountScreen()
-        composeRule.onNodeWithText("Preferências").performClick()
+        composeRule.onNodeWithText("Captura automática").performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Captura automática (MB WAY & bancos)")
+            composeRule.onAllNodesWithText(SIMULATE_LABEL)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onAllNodes(hasScrollAction()).onFirst()
-            .performScrollToNode(hasText(SIMULATE_LABEL))
+        composeRule.onNodeWithText(SIMULATE_LABEL).performScrollTo()
         composeRule.onNodeWithText(SIMULATE_LABEL).performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
             composeRule.onAllNodesWithText("Notificação de teste criada", substring = true)
@@ -61,41 +60,41 @@ class MbWayPendingUiTest {
         // 3. Voltar ao Início e abrir a fila de pendentes
         composeRule.onNodeWithContentDescription("Início").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Movimentos pendentes", substring = true)
+            composeRule.onAllNodesWithText("movimentos detetados", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "O Início deve mostrar a faixa de movimentos pendentes",
-            composeRule.onAllNodesWithText("Movimentos pendentes", substring = true)
+            composeRule.onAllNodesWithText("movimentos detetados", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         )
 
-        composeRule.onNodeWithText("Rever").performScrollTo().performClick()
+        composeRule.onAllNodesWithText("movimentos detetados").onFirst().performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Fila de pendentes").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Por rever", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "A folha deve mostrar o movimento pendente",
-            composeRule.onAllNodesWithText("Continente Bom Dia").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Continente Bom Dia", substring = true).fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
             "A folha deve mostrar o montante de 12,50 €",
-            composeRule.onAllNodesWithText("- 12,50 €").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("12,50 €").fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
             "A folha deve identificar a origem como MB WAY",
-            composeRule.onAllNodesWithText("MB WAY").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("MB WAY", substring = true).fetchSemanticsNodes().isNotEmpty()
         )
 
         // 4. Confirmar o movimento
         composeRule.onNodeWithText("Confirmar").performClick()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Não tens movimentos pendentes para rever.")
+            composeRule.onAllNodesWithText("Não tens movimentos por rever.")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
             "A fila de pendentes deve ficar vazia",
-            composeRule.onAllNodesWithText("Não tens movimentos pendentes para rever.")
+            composeRule.onAllNodesWithText("Não tens movimentos por rever.")
                 .fetchSemanticsNodes().isNotEmpty()
         )
         assertTrue(
@@ -106,12 +105,12 @@ class MbWayPendingUiTest {
         // 5. Fechar a folha: a faixa de pendentes desaparece
         closePendingSheet()
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Movimentos pendentes", substring = true)
+            composeRule.onAllNodesWithText("movimentos detetados", substring = true)
                 .fetchSemanticsNodes().isEmpty()
         }
         assertTrue(
             "A faixa de movimentos pendentes deve desaparecer",
-            composeRule.onAllNodesWithText("Movimentos pendentes", substring = true)
+            composeRule.onAllNodesWithText("movimentos detetados", substring = true)
                 .fetchSemanticsNodes().isEmpty()
         )
 
@@ -127,16 +126,16 @@ class MbWayPendingUiTest {
 
     /** Descarta todos os movimentos pendentes existentes. */
     private fun clearPendingQueue() {
-        val banner = composeRule.onAllNodesWithText("Movimentos pendentes", substring = true)
+        val banner = composeRule.onAllNodesWithText("movimentos detetados", substring = true)
         if (banner.fetchSemanticsNodes().isEmpty()) return
 
         banner.onFirst().performScrollTo().performClick()
         composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Fila de pendentes").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Por rever", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
 
         repeat(20) {
-            val discard = composeRule.onAllNodesWithContentDescription("Descartar")
+            val discard = composeRule.onAllNodesWithText("Descartar")
             if (discard.fetchSemanticsNodes().isEmpty()) return
             discard.onFirst().performClick()
             composeRule.waitForIdle()
@@ -151,11 +150,11 @@ class MbWayPendingUiTest {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()
         }
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Fila de pendentes").fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithText("Por rever", substring = true).fetchSemanticsNodes().isEmpty()
         }
     }
 
     private companion object {
-        const val SIMULATE_LABEL = "Simular notificação de teste (12,50 € MB WAY)"
+        const val SIMULATE_LABEL = "Simular um pagamento de teste"
     }
 }

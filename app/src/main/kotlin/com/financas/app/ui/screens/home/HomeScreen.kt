@@ -1,65 +1,16 @@
 package com.financas.app.ui.screens.home
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.TrendingDown
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LocalHospital
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,46 +20,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.PendingTransactionEntity
 import com.financas.app.data.entity.TransactionEntity
+import com.financas.app.data.service.FinancialNotificationListenerService
+import com.financas.app.domain.model.AppDesign
 import com.financas.app.domain.model.MoneyCents
-import com.financas.app.ui.theme.FinflowAmber
-import com.financas.app.ui.theme.FinflowAmberLight
-import com.financas.app.ui.theme.FinflowBackground
-import com.financas.app.ui.theme.FinflowBorderSubtle
-import com.financas.app.ui.theme.FinflowCoral
-import com.financas.app.ui.theme.FinflowCoralLight
-import com.financas.app.ui.theme.FinflowPrimary
-import com.financas.app.ui.theme.FinflowPrimaryContainer
-import com.financas.app.ui.theme.FinflowPrimaryLight
-import com.financas.app.ui.theme.FinflowPurple
-import com.financas.app.ui.theme.FinflowPurpleLight
-import com.financas.app.ui.theme.FinflowSecondary
-import com.financas.app.ui.theme.FinflowSecondaryLight
-import com.financas.app.ui.theme.FinflowSky
-import com.financas.app.ui.theme.FinflowSkyLight
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowSurfaceContainer
-import com.financas.app.ui.theme.FinflowSurfaceContainerLow
-import com.financas.app.ui.theme.FinflowTextMuted
-import com.financas.app.ui.theme.FinflowTextPrimary
-import com.financas.app.ui.theme.FinflowTextSecondary
+import com.financas.app.domain.usecase.HomeTargetResolver
+import com.financas.app.ui.components.BlockMarker
+import com.financas.app.ui.components.ShareItem
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.CategoryTranslator
 import com.financas.app.ui.i18n.LocalAppLanguage
-import com.financas.app.ui.i18n.LocalAppStrings
 import com.financas.app.ui.i18n.LocalPrivacyMode
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowSecondary
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowTextPrimary
+import com.financas.app.ui.theme.FinflowTextSecondary
+import com.financas.app.ui.theme.LocalAppDesign
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,17 +53,15 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onNavigateToTransactions: (Int) -> Unit = {},
     onNavigateToInvestments: () -> Unit = {},
+    onOpenCategory: (String?) -> Unit = {},
     onEdit: (TransactionEntity) -> Unit = {},
     onEditPending: (PendingTransactionEntity) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val summary = uiState.monthlySummary
-    val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
     val isPrivacyMode = LocalPrivacyMode.current
-    val isEnglish = language == AppLanguage.EN
-    var pendingDelete by remember { mutableStateOf<TransactionEntity?>(null) }
     var showPendingSheet by remember { mutableStateOf(false) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -147,399 +82,37 @@ fun HomeScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(FinflowBackground)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Pill Banner: Net Savings Badge (+€... poupados)
-        if (summary.netSavingsCents > 0L) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(FinflowShapes.Card)
-                        .background(FinflowSecondaryLight)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Savings,
-                            contentDescription = null,
-                            tint = FinflowSecondary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = if (isPrivacyMode) "${MoneyCents.MASKED_STRING} poupados" else "+${MoneyCents(summary.netSavingsCents).formatPt(false)} poupados",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = FinflowSecondary
-                        )
-                    }
-                }
+    val features = HomeFeatures(
+        uiState = uiState,
+        targetCents = HomeTargetResolver.targetCents(uiState.budgetReport.totalLimitCents, summary.totalIncomeCents),
+        transactions = uiState.allMonthTransactions.ifEmpty { uiState.recentTransactions },
+        categories = summary.categoryShares.filter { it.amountCents > 0L }.map { share ->
+            ShareItem(
+                key = share.categoryId,
+                label = CategoryTranslator.translateCategory(share.categoryName, language),
+                valueCents = share.amountCents,
+                colors = BlockPalette.forCategory(share.parentCategoryId ?: share.categoryId)
+            )
+        },
+        needsNotificationAccess = !isNotificationAccessGranted,
+        isPrivacyMode = isPrivacyMode,
+        onReviewPending = { showPendingSheet = true },
+        onAllowNotifications = {
+            try {
+                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } catch (_: Exception) {
             }
-        }
-
-        // Banner: Notification Access Request if not granted
-        if (!isNotificationAccessGranted) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(FinflowShapes.Card)
-                    .background(FinflowPrimaryLight.copy(alpha = 0.35f))
-                    .border(1.dp, FinflowPrimary.copy(alpha = 0.4f), FinflowShapes.Card)
-                    .clickable {
-                        try {
-                            val intent = android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                            context.startActivity(intent)
-                        } catch (_: Exception) {}
-                    }
-                    .padding(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(FinflowPrimary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.NotificationsActive,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = tr("Ativar deteção MB WAY & bancos", "Enable MB WAY & Bank Detection"),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowTextPrimary
-                            )
-                            Text(
-                                text = tr("Toca para autorizar a captura automática", "Tap to authorise automatic capture"),
-                                fontSize = 11.sp,
-                                color = FinflowTextSecondary
-                            )
-                        }
-                    }
-                    Text(
-                        text = tr("Ativar ›", "Enable ›"),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowPrimary
-                    )
-                }
-            }
-        }
-
-        // Banner: Pending Transactions Review
-        if (uiState.pendingCount > 0) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(FinflowShapes.Card)
-                    .background(FinflowAmberLight)
-                    .clickable { showPendingSheet = true }
-                    .padding(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NotificationsActive,
-                            contentDescription = null,
-                            tint = FinflowAmber,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column {
-                            Text(
-                                text = tr("Movimentos pendentes (${uiState.pendingCount})", "Pending transactions (${uiState.pendingCount})"),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = FinflowTextPrimary
-                            )
-                            Text(
-                                text = tr("Despesas detetadas para rever", "Expenses detected for review"),
-                                fontSize = 12.sp,
-                                color = FinflowTextSecondary
-                            )
-                        }
-                    }
-
-                    Button(
-                        onClick = { showPendingSheet = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = FinflowAmber),
-                        shape = FinflowShapes.Control
-                    ) {
-                        Text(
-                            text = tr("Rever", "Review"),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-        }
-
-        // Hero Card: DESPESAS DESTE MÊS (Stitch Design)
-        val budgetTargetCents = if (uiState.budgetReport.totalLimitCents > 0L) {
-            uiState.budgetReport.totalLimitCents
-        } else if (summary.totalIncomeCents > 0L) {
-            summary.totalIncomeCents
-        } else {
-            300000L
-        }
-
-        val remainingCents = budgetTargetCents - summary.totalExpenseCents
-        val isWithinBudget = remainingCents >= 0L
-        val budgetPercent = if (budgetTargetCents > 0L) {
-            (summary.totalExpenseCents.toDouble() / budgetTargetCents.toDouble()) * 100.0
-        } else 0.0
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = androidx.compose.foundation.BorderStroke(1.dp, FinflowBorderSubtle)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // Header: Title + Status Pill
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tr("Despesas deste mês", "Spending this month"),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FinflowTextMuted,
-                        letterSpacing = 0.5.sp
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .clip(FinflowShapes.Card)
-                            .background(if (isWithinBudget) FinflowSecondaryLight else FinflowCoralLight)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = if (isWithinBudget) tr("• Dentro da meta", "• Within target") else "• Teto excedido",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isWithinBudget) FinflowSecondary else FinflowCoral
-                        )
-                    }
-                }
-
-                // Big Expense Display
-                Text(
-                    text = MoneyCents(summary.totalExpenseCents).formatPt(isPrivacyMode),
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = FinflowTextPrimary
-                )
-
-                // Progress Bar
-                val frac = (summary.totalExpenseCents.toFloat() / budgetTargetCents.toFloat()).coerceIn(0f, 1f)
-                LinearProgressIndicator(
-                    progress = { frac },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = if (isWithinBudget) FinflowPrimary else FinflowCoral,
-                    trackColor = FinflowSurfaceContainerLow
-                )
-
-                // Sub-row 1: Remaining vs Goal
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tr("${MoneyCents(remainingCents).formatPt(isPrivacyMode)} restantes", "${MoneyCents(remainingCents).formatPt(isPrivacyMode)} left"),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FinflowTextPrimary
-                    )
-
-                    Text(
-                        text = tr("Meta: ${MoneyCents(budgetTargetCents).formatPt(isPrivacyMode)}", "Goal: ${MoneyCents(budgetTargetCents).formatPt(isPrivacyMode)}"),
-                        fontSize = 12.sp,
-                        color = FinflowTextSecondary
-                    )
-                }
-
-                // Sub-row 2: Variation vs Ceiling
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val previousExpense = uiState.previousMonthExpenseCents
-                    if (previousExpense > 0L) {
-                        val deltaPercent = (summary.totalExpenseCents - previousExpense).toDouble() / previousExpense.toDouble() * 100.0
-                        val isDown = deltaPercent <= 0.0
-                        Text(
-                            text = "${if (isDown) "↘" else "↗"} ${MoneyCents.formatPercent(deltaPercent)} em relação ao mês anterior",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (isDown) FinflowSecondary else FinflowCoral
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.width(1.dp))
-                    }
-
-                    Text(
-                        text = tr("${MoneyCents.formatPercent(budgetPercent)} do teto", "${MoneyCents.formatPercent(budgetPercent)} of the cap"),
-                        fontSize = 11.sp,
-                        color = FinflowTextMuted
-                    )
-                }
-            }
-        }
-
-        // Património numa linha
-        val portfolio = uiState.portfolioSummary
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onNavigateToInvestments() },
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = tr("Património", "Wealth"),
-                        fontSize = 12.sp,
-                        color = FinflowTextSecondary
-                    )
-                    Text(
-                        text = MoneyCents(portfolio.totalCurrentValueCents).formatPt(isPrivacyMode),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FinflowTextPrimary
-                    )
-                }
-                if (portfolio.totalAssetsCount > 0) {
-                    val isProfitPositive = portfolio.totalProfitLossCents >= 0
-                    val sign = if (isProfitPositive) "+" else ""
-                    Text(
-                        text = if (isPrivacyMode) MoneyCents.MASKED_STRING else "$sign${MoneyCents(portfolio.totalProfitLossCents).formatPt(false)} ($sign${MoneyCents.formatPercent(portfolio.totalProfitLossPercentage)})",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isProfitPositive) FinflowSecondary else FinflowCoral
-                    )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                    contentDescription = tr("Ver património", "View wealth"),
-                    tint = FinflowTextMuted,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-
-        // Últimos movimentos do mês
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val allTxs = if (uiState.allMonthTransactions.isNotEmpty()) uiState.allMonthTransactions else uiState.recentTransactions
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tr("Últimos movimentos", "Latest transactions"),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FinflowTextPrimary
-                    )
-                    Text(
-                        text = tr("Ver todos (${allTxs.size})", "View all (${allTxs.size})"),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = FinflowPrimary,
-                        modifier = Modifier
-                            .clip(FinflowShapes.Control)
-                            .clickable(onClick = { onNavigateToTransactions(uiState.selectedYearMonth) })
-                            .padding(4.dp)
-                    )
-                }
-
-                if (allTxs.isEmpty()) {
-                    Text(
-                        text = tr("Sem movimentos em ${uiState.monthTitle}.", "No transactions in ${uiState.monthTitle}."),
-                        fontSize = 13.sp,
-                        color = FinflowTextSecondary,
-                        modifier = Modifier.padding(vertical = 12.dp)
-                    )
-                } else {
-                    allTxs.take(5).forEach { tx ->
-                        FinflowTransactionRow(
-                            transaction = tx,
-                            category = uiState.categoryMap[tx.categoryId],
-                            parentCategory = uiState.categoryMap[tx.categoryId]?.parentId?.let { uiState.categoryMap[it] },
-                            onEdit = { onEdit(tx) },
-                            onDelete = { pendingDelete = tx }
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
+        },
+        onOpenWealth = onNavigateToInvestments,
+        onOpenTransactions = { onNavigateToTransactions(uiState.selectedYearMonth) },
+        onOpenCategory = onOpenCategory,
+        onEdit = onEdit
+    )
+    when (LocalAppDesign.current) {
+        AppDesign.BLOCKS -> HomeBlocks(features)
+        AppDesign.CLASSIC -> HomeClassic(features)
+        AppDesign.STATEMENT -> HomeStatement(features)
+        AppDesign.LEVEL -> HomeLevel(features)
     }
 
     // Pending review bottom sheet
@@ -574,162 +147,87 @@ fun HomeScreen(
             }
         )
     }
-
-    // Delete Confirmation Dialog
-    pendingDelete?.let { tx ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(text = tr("Eliminar movimento", "Delete transaction"), fontWeight = FontWeight.Bold) },
-            text = { Text(tr("Tens a certeza que queres eliminar '${tx.merchant}' (${MoneyCents(tx.amountCents).formatPt(isPrivacyMode)})?", "Are you sure you want to delete '${tx.merchant}' (${MoneyCents(tx.amountCents).formatPt(isPrivacyMode)})?")) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.deleteTransaction(tx)
-                        pendingDelete = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = FinflowCoral)
-                ) {
-                    Text(tr("Eliminar", "Delete"), color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(tr("Cancelar", "Cancel"))
-                }
-            }
-        )
-    }
-}
-
-@Composable
-fun TransactionRowItem(
-    transaction: TransactionEntity,
-    category: CategoryEntity?,
-    refundAmountCents: Long = 0L,
-    onDelete: () -> Unit,
-    onEdit: () -> Unit = {},
-    showActions: Boolean = true,
-    parentCategory: CategoryEntity? = null
-) {
-    FinflowTransactionRow(
-        transaction = transaction,
-        category = category,
-        onEdit = onEdit,
-        onDelete = onDelete,
-        parentCategory = parentCategory
-    )
 }
 
 @Composable
 fun FinflowTransactionRow(
     transaction: TransactionEntity,
     category: CategoryEntity?,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    parentCategory: CategoryEntity? = null
+    onEdit: (() -> Unit)?,
+    refundAmountCents: Long = 0L,
+    showDate: Boolean = true
 ) {
-    val rootCategoryName = (parentCategory ?: category)?.name
     val language = LocalAppLanguage.current
     val isEnglish = language == AppLanguage.EN
+    val isPrivacyMode = LocalPrivacyMode.current
+    val isTransfer = transaction.type.equals("TRANSFER", ignoreCase = true)
     val isExpense = transaction.type.equals("EXPENSE", ignoreCase = true)
     val date = LocalDate.ofEpochDay(transaction.epochDay)
-    val now = LocalDate.now()
-    val dateLabel = when {
-        date == now -> if (isEnglish) "Today" else "Hoje"
-        date == now.minusDays(1) -> if (isEnglish) "Yesterday" else "Ontem"
-        else -> date.format(DateTimeFormatter.ofPattern(if (isEnglish) "MMM dd" else "dd MMM", language.locale))
+    val today = LocalDate.now()
+    val dateLabel = when (date) {
+        today -> tr("Hoje", "Today")
+        today.minusDays(1) -> tr("Ontem", "Yesterday")
+        else -> date.format(DateTimeFormatter.ofPattern(if (isEnglish) "MMM d" else "d MMM", language.locale))
+    }
+    val categoryName = CategoryTranslator.translateCategory(category?.name ?: tr("Outros", "Other"), language)
+    val contextName = CategoryTranslator.translateContext(transaction.contextTag, language)
+    val hasRefund = isExpense && refundAmountCents > 0L
+    val netCents = if (hasRefund) (transaction.amountCents - refundAmountCents).coerceAtLeast(0L) else transaction.amountCents
+    val details = when {
+        hasRefund -> tr(
+            "${MoneyCents.formatCents(transaction.amountCents, isPrivacyMode)}, reembolso de ${MoneyCents.formatCents(refundAmountCents, isPrivacyMode)}",
+            "${MoneyCents.formatCents(transaction.amountCents, isPrivacyMode)}, refund of ${MoneyCents.formatCents(refundAmountCents, isPrivacyMode)}"
+        )
+        else -> listOfNotNull(dateLabel.takeIf { showDate }, categoryName, contextName.takeIf { it.isNotBlank() }).joinToString(", ")
+    }
+    val sign = when {
+        isPrivacyMode || isTransfer -> ""
+        isExpense -> "−"
+        else -> "+"
     }
 
-    val iconVector: ImageVector = when {
-        rootCategoryName?.contains("Aliment", ignoreCase = true) == true ||
-                rootCategoryName?.contains("Mercado", ignoreCase = true) == true -> Icons.Outlined.Restaurant
-        rootCategoryName?.contains("Transp", ignoreCase = true) == true -> Icons.Outlined.DirectionsCar
-        rootCategoryName?.contains("Habita", ignoreCase = true) == true -> Icons.Outlined.Home
-        rootCategoryName?.contains("Saúde", ignoreCase = true) == true -> Icons.Outlined.LocalHospital
-        else -> Icons.Outlined.ShoppingBag
+    val amount = sign + MoneyCents.formatCents(netCents, isPrivacyMode)
+    if (LocalAppDesign.current == AppDesign.CLASSIC) {
+        ClassicTransactionRow(
+            title = transaction.merchant.ifEmpty { categoryName },
+            details = if (hasRefund) details else listOfNotNull(categoryName, dateLabel.takeIf { showDate }).joinToString(", "),
+            amount = amount,
+            context = contextName.ifEmpty { tr("Geral", "General") },
+            isExpense = isExpense,
+            isTransfer = isTransfer,
+            rootCategoryId = category?.let { it.parentId ?: it.id },
+            onEdit = onEdit
+        )
+        return
     }
-
-    val iconBgColor = when {
-        !isExpense -> FinflowSecondaryLight
-        rootCategoryName?.contains("Aliment", ignoreCase = true) == true -> FinflowAmberLight
-        rootCategoryName?.contains("Transp", ignoreCase = true) == true -> FinflowSkyLight
-        rootCategoryName?.contains("Habita", ignoreCase = true) == true -> FinflowPurpleLight
-        rootCategoryName?.contains("Saúde", ignoreCase = true) == true -> FinflowCoralLight
-        else -> FinflowSurfaceContainerLow
-    }
-
-    val iconTintColor = when {
-        !isExpense -> FinflowSecondary
-        rootCategoryName?.contains("Aliment", ignoreCase = true) == true -> FinflowAmber
-        rootCategoryName?.contains("Transp", ignoreCase = true) == true -> FinflowSky
-        rootCategoryName?.contains("Habita", ignoreCase = true) == true -> FinflowPurple
-        rootCategoryName?.contains("Saúde", ignoreCase = true) == true -> FinflowCoral
-        else -> FinflowPrimary
-    }
-
-    val rawCategoryName = category?.name ?: if (isEnglish) "Other" else "Outros"
-    val localizedCategoryName = CategoryTranslator.translateCategory(rawCategoryName, language)
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(FinflowShapes.Card)
-            .clickable(onClick = onEdit)
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .heightIn(min = 54.dp)
+            .clip(FinflowShapes.Chip)
+            .then(if (onEdit != null) Modifier.clickable(onClickLabel = tr("Editar", "Edit"), onClick = onEdit) else Modifier)
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(FinflowShapes.Card)
-                    .background(iconBgColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = iconVector,
-                    contentDescription = null,
-                    tint = iconTintColor,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = transaction.merchant.ifEmpty { localizedCategoryName },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = FinflowTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "$localizedCategoryName • $dateLabel",
-                    fontSize = 12.sp,
-                    color = FinflowTextSecondary
-                )
-            }
-        }
-
-        val isPrivacyMode = LocalPrivacyMode.current
-        Column(horizontalAlignment = Alignment.End) {
+        BlockMarker(if (isExpense) BlockPalette.forCategory(category).container else if (isTransfer) BlockPalette.Stone.container else BlockPalette.Mint.container)
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = if (isPrivacyMode) MoneyCents.MASKED_STRING else (if (isExpense) "-" else "+") + MoneyCents(transaction.amountCents).formatPt(false),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (isExpense) FinflowTextPrimary else FinflowSecondary
+                text = transaction.merchant.ifEmpty { categoryName },
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = FinflowTextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            val localizedContext = CategoryTranslator.translateContext(transaction.contextTag, language)
-            Text(
-                text = localizedContext.ifEmpty { if (isEnglish) "General" else "Geral" },
-                fontSize = 11.sp,
-                color = FinflowTextMuted
-            )
+            Text(details, fontSize = 13.sp, color = FinflowTextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        Text(
+            text = amount,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isExpense || isTransfer) FinflowTextPrimary else FinflowSecondary,
+            maxLines = 1
+        )
     }
 }

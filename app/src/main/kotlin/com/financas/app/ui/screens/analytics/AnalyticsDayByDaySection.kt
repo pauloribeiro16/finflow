@@ -1,208 +1,125 @@
 package com.financas.app.ui.screens.analytics
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.TrendingDown
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.financas.app.domain.usecase.CalendarDayData
-import com.financas.app.ui.components.MonthlyCalendarGrid
-import com.financas.app.ui.screens.home.TransactionRowItem
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.AccentCoral
-import com.financas.app.ui.theme.AccentEmerald
-import com.financas.app.ui.theme.DarkBorder
-import com.financas.app.ui.theme.DarkSurface
-import com.financas.app.ui.theme.DarkSurfaceVariant
-import com.financas.app.ui.theme.TextMuted
-import com.financas.app.ui.theme.TextPrimary
-import com.financas.app.ui.theme.TextSecondary
+import com.financas.app.core.i18n.tr
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.i18n.LocalAppLanguage
+import com.financas.app.ui.screens.home.FinflowTransactionRow
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowTextPrimary
+import com.financas.app.ui.theme.FinflowTextSecondary
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.TextStyle
 
-// -----------------------------------------------------------------------------
-// VISTA 6: Calendário (Gasto por Dia)
-// -----------------------------------------------------------------------------
 @Composable
-internal fun DayByDaySection(
-    uiState: AnalyticsUiState,
-    onSelectDay: (Long) -> Unit
-) {
+internal fun DayByDaySection(uiState: AnalyticsUiState, onSelectDay: (Long) -> Unit) {
+    val language = LocalAppLanguage.current
+    val days = uiState.calendarDays
+    if (days.isEmpty()) return
+    val max = days.maxOf { it.totalExpenseCents }.coerceAtLeast(1L)
+    val offset = LocalDate.ofEpochDay(days.first().epochDay).dayOfWeek.value - 1
+    val cells: List<CalendarDayItem?> = List(offset) { null } + days
+    val selection = uiState.selectedCalendarDay
 
-    val calendarDays = uiState.calendarDays.map { item ->
-        CalendarDayData(
-            epochDay = item.epochDay,
-            dayOfMonth = item.dayOfMonth,
-            expenseCents = item.totalExpenseCents,
-            transactionCount = item.transactionCount,
-            isToday = item.isToday
-        )
+    BlockSection(title = tr("Dia a dia", "Day by day"), trailing = tr("toca num dia", "tap a day"))
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        DayOfWeek.entries.forEach { day ->
+            Text(
+                day.getDisplayName(TextStyle.NARROW, language.locale),
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                color = FinflowTextSecondary,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+    cells.chunked(7).forEach { week ->
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            week.forEach { day ->
+                if (day == null) Spacer(Modifier.weight(1f)) else CalendarCell(day, max, day.epochDay == selection?.epochDay, onSelectDay)
+            }
+            repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
+        }
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Calendar Grid Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Calendário de gastos", "Spending calendar"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Intensidade do gasto por dia · Toca num dia para ver os movimentos", "Spending intensity per day · Tap a day to see its transactions"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                MonthlyCalendarGrid(
-                    days = calendarDays,
-                    selectedEpochDay = uiState.selectedCalendarDay?.epochDay,
-                    onSelectDay = onSelectDay
-                )
-
-                CalendarIntensityLegend()
-            }
+    if (selection != null) {
+        BlockSection(
+            title = tr("Movimentos de ${selection.label}", "Transactions for ${selection.label}"),
+            trailing = selection.formattedTotal.takeIf { selection.totalExpenseCents > 0L },
+            modifier = Modifier.padding(top = 14.dp)
+        )
+        if (selection.transactions.isEmpty()) {
+            Text(tr("Sem movimentos neste dia.", "No transactions on this day."), fontSize = 14.sp, color = FinflowTextSecondary)
         }
-
-        // Selected Day Movements Card
-        val selection = uiState.selectedCalendarDay
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (selection != null) tr("Movimentos de ${selection.label}", "Transactions for ${selection.label}") else tr("Movimentos do dia", "Transactions on this day"),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    if (selection != null && selection.totalExpenseCents > 0L) {
-                        Text(
-                            text = selection.formattedTotal,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentCoral
-                        )
-                    }
-                }
-
-                when {
-                    selection == null -> {
-                        Text(
-                            text = tr("Toca num dia do calendário para ver os movimentos desse dia.", "Tap a day on the calendar to see that day's transactions."),
-                            fontSize = 12.sp,
-                            color = TextMuted
-                        )
-                    }
-                    selection.transactions.isEmpty() -> {
-                        Text(
-                            text = tr("Sem movimentos registados neste dia.", "No transactions recorded on this day."),
-                            fontSize = 12.sp,
-                            color = TextMuted
-                        )
-                    }
-                    else -> {
-                        selection.transactions.forEach { transaction ->
-                            TransactionRowItem(
-                                transaction = transaction,
-                                category = uiState.categoryMap[transaction.categoryId],
-                                parentCategory = uiState.categoryMap[transaction.categoryId]?.parentId?.let { uiState.categoryMap[it] },
-                                onDelete = {},
-                                onEdit = {},
-                                showActions = false
-                            )
-                        }
-                    }
-                }
-            }
+        selection.transactions.forEach { transaction ->
+            FinflowTransactionRow(
+                transaction = transaction,
+                category = uiState.categoryMap[transaction.categoryId],
+                showDate = false,
+                onEdit = null
+            )
         }
     }
 }
 
 @Composable
-internal fun CalendarIntensityLegend() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(tr("Menos", "Less"), fontSize = 10.sp, color = TextMuted)
-        Spacer(modifier = Modifier.width(4.dp))
-        listOf(0.15f, 0.30f, 0.45f, 0.55f).forEach { alpha ->
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 1.dp)
-                    .size(14.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(DarkSurfaceVariant)
-                    .background(AccentCoral.copy(alpha = alpha))
-            )
+private fun RowScope.CalendarCell(day: CalendarDayItem, max: Long, isSelected: Boolean, onSelectDay: (Long) -> Unit) {
+    val share = day.totalExpenseCents.toDouble() / max
+    val colors = BlockPalette.heat(
+        when {
+            day.totalExpenseCents <= 0L -> 0
+            share <= 0.15 -> 1
+            share <= 0.4 -> 2
+            share <= 0.8 -> 3
+            else -> 4
         }
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(tr("Mais", "More"), fontSize = 10.sp, color = TextMuted)
+    )
+    val shape = FinflowShapes.Cell
+    val description = tr("Dia ${day.dayOfMonth}, ${day.formattedTotal}", "Day ${day.dayOfMonth}, ${day.formattedTotal}")
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .height(44.dp)
+            .clip(shape)
+            .background(colors.container)
+            .then(if (isSelected) Modifier.border(3.dp, FinflowTextPrimary, shape) else Modifier)
+            .semantics { contentDescription = description }
+            .clickable(role = Role.Button) { onSelectDay(day.epochDay) },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            day.dayOfMonth.toString(),
+            fontSize = 14.sp,
+            fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
+            textDecoration = if (day.isToday) TextDecoration.Underline else null,
+            color = colors.content
+        )
     }
 }

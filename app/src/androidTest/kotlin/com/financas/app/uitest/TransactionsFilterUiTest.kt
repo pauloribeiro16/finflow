@@ -1,5 +1,7 @@
 package com.financas.app.uitest
 
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -10,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,7 +29,7 @@ import org.junit.runner.RunWith
 class TransactionsFilterUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
     fun searchByMerchantFiltersTheList() {
@@ -79,7 +81,7 @@ class TransactionsFilterUiTest {
         val countBefore = requireNotNull(movementsSummaryCount()) { "Resumo de movimentos não encontrado" }
         assertTrue("Deve existir pelo menos um movimento no mês corrente", countBefore > 0)
 
-        composeRule.onNodeWithText("≤ 10 €").performClick()
+        toggleFilter("≤ 10 €")
         composeRule.waitUntil(timeoutMillis = 15_000) {
             val current = movementsSummaryCount()
             current != null && current != countBefore
@@ -100,7 +102,7 @@ class TransactionsFilterUiTest {
         }
 
         // Um segundo toque na mesma cápsula volta ao estado inicial.
-        composeRule.onNodeWithText("≤ 10 €").performClick()
+        toggleFilter("≤ 10 €")
         composeRule.waitUntil(timeoutMillis = 15_000) {
             movementsSummaryCount() == countBefore
         }
@@ -119,16 +121,7 @@ class TransactionsFilterUiTest {
         val countBefore = requireNotNull(movementsSummaryCount()) { "Resumo de movimentos não encontrado" }
         assertTrue("Deve existir pelo menos um movimento no mês corrente", countBefore > 0)
 
-        // A cápsula de contexto é identificada pelo rótulo visível + ação de clique
-        // (as linhas de movimento mostram a etiqueta de contexto em maiúsculas).
-        val casaCapsule = composeRule.onAllNodes(hasText("Casa") and hasClickAction())
-        assertEquals(
-            "Deve existir exactamente uma cápsula de contexto 'Casa'",
-            casaCapsule.fetchSemanticsNodes().size,
-            1
-        )
-
-        casaCapsule.onFirst().performClick()
+        toggleFilter("Casa")
         composeRule.waitUntil(timeoutMillis = 15_000) {
             val current = movementsSummaryCount()
             current != null && current != countBefore
@@ -140,11 +133,21 @@ class TransactionsFilterUiTest {
         )
 
         // Segundo toque: a seleção é limpa e a lista volta ao estado inicial.
-        composeRule.onAllNodes(hasText("Casa") and hasClickAction()).onFirst().performClick()
+        toggleFilter("Casa")
         composeRule.waitUntil(timeoutMillis = 15_000) {
             movementsSummaryCount() == countBefore
         }
         assertEquals(countBefore, movementsSummaryCount() ?: -1)
+    }
+
+    private fun toggleFilter(label: String) {
+        composeRule.onNodeWithText("Filtros", substring = true).performClick()
+        composeRule.waitUntil {
+            composeRule.onAllNodesWithText("Meio de pagamento").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onAllNodes(hasText(label) and hasClickAction()).onLast().performScrollTo().performClick()
+        composeRule.onAllNodes(hasText("Ver ", substring = true) and hasClickAction()).onLast().performClick()
+        composeRule.waitForIdle()
     }
 
     /** Número de movimentos apresentado no cartão de resumo ("N movimentos"). */

@@ -1,32 +1,29 @@
 package com.financas.app.ui.screens.analytics
 
-import com.financas.app.ui.theme.FinflowShapes
-
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,180 +36,100 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.financas.app.core.i18n.tr
+import com.financas.app.domain.model.AppDesign
 import com.financas.app.domain.model.MoneyCents
 import com.financas.app.domain.usecase.MonthlyAnalyticsCalculator
-import com.financas.app.ui.components.DonutSlice
-import com.financas.app.ui.components.InteractiveDonutCanvas
+import com.financas.app.ui.components.BigAmount
+import com.financas.app.ui.components.BlockBar
+import com.financas.app.ui.components.BlockCard
+import com.financas.app.ui.components.BlockEmpty
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.components.BlockTile
+import com.financas.app.ui.components.designFill
+import com.financas.app.ui.i18n.CategoryTranslator
+import com.financas.app.ui.i18n.LocalAppLanguage
+import com.financas.app.ui.theme.BlockColor
+import com.financas.app.ui.theme.BlockPalette
 import com.financas.app.ui.theme.FinflowBackground
-import com.financas.app.ui.theme.FinflowBorder
 import com.financas.app.ui.theme.FinflowCoral
 import com.financas.app.ui.theme.FinflowSecondary
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowSurfaceContainer
-import com.financas.app.ui.theme.FinflowSurfaceContainerLow
-import com.financas.app.ui.theme.FinflowTextMuted
+import com.financas.app.ui.theme.FinflowShapes
 import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.theme.FinflowTextSecondary
+import com.financas.app.ui.theme.LocalAppDesign
+import kotlin.math.abs
 
 @Composable
 internal fun MonthView(
     uiState: AnalyticsUiState,
     onSelectParentCategory: (String?) -> Unit,
     onSelectBaseline: (ComparisonBaseline) -> Unit,
-    onSelectDay: (Long) -> Unit
+    onSelectDay: (Long) -> Unit,
+    onToggleDisplay: () -> Unit,
+    onShare: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(FinflowBackground)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
     ) {
-        MonthSummaryCard(uiState = uiState, onSelectBaseline = onSelectBaseline)
-        MonthCategoriesCard(uiState = uiState, onSelectParentCategory = onSelectParentCategory)
-        ExpandableSection(
-            title = tr("Onde gastaste", "Where you spent"),
-            subtitle = tr("Contextos e lojas", "Contexts and shops")
-        ) {
-            WhereSection(uiState = uiState)
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BaselineMenu(uiState.comparisonBaseline, onSelectBaseline, Modifier.weight(1f))
+            DisplayAndShareActions(uiState, onToggleDisplay, onShare)
         }
-        ExpandableSection(
-            title = tr("Fixos, subscrições e pagamentos", "Fixed costs, subscriptions and payments"),
-            subtitle = run {
-                val fixedShare = MonthlyAnalyticsCalculator.calculateExpenseShare(
-                    uiState.rigidity.fixedExpenseCents,
-                    uiState.rigidity.fixedExpenseCents + uiState.rigidity.variableExpenseCents
-                )
-                tr(
-                    "${MoneyCents.formatPercent(fixedShare)} do gasto é fixo",
-                    "${MoneyCents.formatPercent(fixedShare)} of spending is fixed"
-                )
+        MonthTotals(uiState)
+        Spacer(Modifier.height(12.dp))
+        when {
+            uiState.parentCategories.isEmpty() -> BlockEmpty(tr("Sem despesas neste mês.", "No spending this month."))
+            else -> when (LocalAppDesign.current) {
+                AppDesign.BLOCKS -> MonthCategories(uiState, onSelectParentCategory)
+                AppDesign.CLASSIC -> MonthCategoriesClassic(uiState, onSelectParentCategory)
+                AppDesign.STATEMENT -> MonthCategoriesStatement(uiState, onSelectParentCategory)
+                AppDesign.LEVEL -> MonthCategoriesLevel(uiState, onSelectParentCategory)
             }
-        ) {
+        }
+        Spacer(Modifier.height(20.dp))
+        WhereSection(uiState = uiState)
+        MonthStructure(uiState)
+        Spacer(Modifier.height(18.dp))
+        DayByDaySection(uiState = uiState, onSelectDay = onSelectDay)
+        Spacer(Modifier.height(12.dp))
+        ExpandableSection(tr("Subscrições e pagamentos", "Subscriptions and payments"), tr("Custos que se repetem e como pagas", "Recurring costs and how you pay")) {
             HowSection(uiState = uiState)
         }
-        ExpandableSection(
-            title = tr("Dia a dia", "Day by day"),
-            subtitle = tr("Calendário do mês", "Month calendar")
-        ) {
-            DayByDaySection(uiState = uiState, onSelectDay = onSelectDay)
-        }
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun MonthSummaryCard(
-    uiState: AnalyticsUiState,
-    onSelectBaseline: (ComparisonBaseline) -> Unit
-) {
-    val comparison = uiState.comparison
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = FinflowShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = FinflowSurface)
-    ) {
-        Column(
+private fun BaselineMenu(selected: ComparisonBaseline, onSelect: (ComparisonBaseline) -> Unit, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .heightIn(min = 48.dp)
+                .clip(FinflowShapes.Chip)
+                .clickable(role = Role.DropdownList) { open = true },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = tr("Gasto em ${uiState.monthTitle}", "Spent in ${uiState.monthTitle}"),
-                fontSize = 13.sp,
-                color = FinflowTextSecondary
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = uiState.formattedTotalExpense,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = FinflowTextPrimary
-                )
-                if (comparison?.expenseDeltaPercent != null) {
-                    DeltaText(
-                        percent = comparison.expenseDeltaPercent,
-                        increased = comparison.expenseDeltaPositive,
-                        increaseIsBad = true,
-                        fontSize = 13
-                    )
-                }
-            }
-
-            BaselineSelector(selected = uiState.comparisonBaseline, onSelect = onSelectBaseline)
-            if (comparison == null) {
-                Text(
-                    text = tr("Sem dados para comparar com esta base.", "No data to compare against this baseline."),
-                    fontSize = 12.sp,
-                    color = FinflowTextMuted
-                )
-            }
-
-            HorizontalDivider(color = FinflowBorder)
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                SummaryFigure(
-                    label = tr("Recebido", "Received"),
-                    value = uiState.formattedTotalIncome,
-                    deltaPercent = comparison?.incomeDeltaPercent,
-                    increased = comparison?.incomeDeltaPositive == true,
-                    increaseIsBad = false,
-                    modifier = Modifier.weight(1f)
-                )
-                SummaryFigure(
-                    label = tr(
-                        "Poupado · ${MoneyCents.formatPercent(uiState.savingsRatePercent)}",
-                        "Saved · ${MoneyCents.formatPercent(uiState.savingsRatePercent)}"
-                    ),
-                    value = uiState.formattedNetSavings,
-                    deltaPercent = comparison?.savingsDeltaPercent,
-                    increased = comparison?.savingsDeltaPositive == true,
-                    increaseIsBad = false,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            Text(selected.shortLabel(), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = FinflowTextPrimary, maxLines = 1)
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = FinflowTextPrimary)
         }
-    }
-}
-
-@Composable
-private fun BaselineSelector(
-    selected: ComparisonBaseline,
-    onSelect: (ComparisonBaseline) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(FinflowShapes.Control)
-            .border(1.dp, FinflowBorder, FinflowShapes.Control)
-    ) {
-        ComparisonBaseline.entries.forEach { baseline ->
-            val isSelected = baseline == selected
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(if (isSelected) FinflowSurfaceContainer else Color.Transparent)
-                    .clickable { onSelect(baseline) }
-                    .padding(vertical = 7.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = baseline.shortLabel(),
-                    fontSize = 12.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (isSelected) FinflowTextPrimary else FinflowTextSecondary,
-                    maxLines = 1
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ComparisonBaseline.entries.forEach { baseline ->
+                DropdownMenuItem(
+                    text = { Text(baseline.shortLabel(), fontWeight = if (baseline == selected) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = {
+                        open = false
+                        onSelect(baseline)
+                    }
                 )
             }
         }
@@ -222,287 +139,233 @@ private fun BaselineSelector(
 @Composable
 private fun ComparisonBaseline.shortLabel(): String = when (this) {
     ComparisonBaseline.PREVIOUS_MONTH -> tr("vs mês anterior", "vs last month")
-    ComparisonBaseline.MONTHLY_AVERAGE -> tr("vs média", "vs average")
+    ComparisonBaseline.MONTHLY_AVERAGE -> tr("vs média mensal", "vs monthly average")
     ComparisonBaseline.SAME_MONTH_LAST_YEAR -> tr("vs ano anterior", "vs last year")
 }
 
-@Composable
-private fun SummaryFigure(
-    label: String,
-    value: String,
-    deltaPercent: String?,
-    increased: Boolean,
-    increaseIsBad: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = label, fontSize = 12.sp, color = FinflowTextSecondary)
-        Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
-        if (deltaPercent != null) {
-            DeltaText(percent = deltaPercent, increased = increased, increaseIsBad = increaseIsBad, fontSize = 11)
-        }
-    }
-}
+private fun signedPercent(percent: String, increased: Boolean): String =
+    if (increased && !percent.startsWith("+") && percent != "0,0%") "+$percent" else percent
 
 @Composable
-private fun DeltaText(
-    percent: String,
-    increased: Boolean,
-    increaseIsBad: Boolean,
-    fontSize: Int
-) {
-    val isZero = percent.trimStart('-') == "0,0%"
-    val text = when {
-        isZero -> "= $percent"
-        increased && !percent.startsWith("+") -> "+$percent"
-        else -> percent
-    }
-    val color = when {
-        isZero -> FinflowTextMuted
-        increased == increaseIsBad -> FinflowCoral
-        else -> FinflowSecondary
-    }
-    Text(text = text, fontSize = fontSize.sp, fontWeight = FontWeight.Medium, color = color)
-}
-
-@Composable
-private fun MonthCategoriesCard(
-    uiState: AnalyticsUiState,
-    onSelectParentCategory: (String?) -> Unit
-) {
-    var expandedSubcategoryId by remember { mutableStateOf<String?>(null) }
-    val deltas = uiState.comparison?.deltaByCategory.orEmpty()
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = FinflowShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = FinflowSurface)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+private fun MonthTotals(uiState: AnalyticsUiState) {
+    val comparison = uiState.comparison
+    Text(tr("Gastaste", "You spent"), fontSize = 14.sp, color = FinflowTextPrimary)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BigAmount(uiState.formattedTotalExpense, size = 36.sp, modifier = Modifier.weight(1f))
+        comparison?.expenseDeltaPercent?.let {
             Text(
-                text = tr("Categorias", "Categories"),
-                fontSize = 16.sp,
+                signedPercent(it, comparison.expenseDeltaPositive),
+                fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = FinflowTextPrimary
+                color = if (comparison.expenseDeltaPositive) FinflowCoral else FinflowSecondary
             )
+        }
+    }
+    if (comparison == null) {
+        Text(tr("Sem dados para comparar.", "No data to compare."), fontSize = 13.sp, color = FinflowTextSecondary)
+    }
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MonthFigure(
+            tr("Recebeste", "You received"),
+            uiState.formattedTotalIncome,
+            comparison?.incomeDeltaPercent?.let { signedPercent(it, comparison.incomeDeltaPositive) },
+            Modifier.weight(1f)
+        )
+        MonthFigure(
+            tr("Poupaste, ${MoneyCents.formatPercent(uiState.savingsRatePercent)}", "You saved, ${MoneyCents.formatPercent(uiState.savingsRatePercent)}"),
+            uiState.formattedNetSavings,
+            comparison?.savingsDeltaPercent?.let { signedPercent(it, comparison.savingsDeltaPositive) },
+            Modifier.weight(1f)
+        )
+    }
+}
 
-            if (uiState.parentCategories.isEmpty()) {
+@Composable
+internal fun MonthFigure(label: String, value: String, delta: String?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(label, fontSize = 13.sp, color = FinflowTextSecondary)
+        Text(value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary, maxLines = 1)
+        if (delta != null) Text(delta, fontSize = 13.sp, color = FinflowTextSecondary)
+    }
+}
+
+@Composable
+private fun MonthCategories(uiState: AnalyticsUiState, onSelectParentCategory: (String?) -> Unit) {
+    val language = LocalAppLanguage.current
+    val shown = uiState.parentCategories.find { it.id == uiState.selectedParentCategoryId } ?: uiState.parentCategories.firstOrNull()
+    if (shown == null) {
+        BlockEmpty(tr("Sem despesas neste mês.", "No spending this month."))
+        return
+    }
+    val colors = BlockPalette.forCategory(shown.id)
+    val delta = uiState.comparison?.deltaByCategory?.get(shown.id)
+    BlockCard(colors = colors) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(CategoryTranslator.translateCategory(shown.name, language), fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = colors.content)
+                val percent = MoneyCents.formatPercent(shown.percentageOfExpense)
                 Text(
-                    text = tr("Sem despesas neste mês.", "No spending this month."),
-                    fontSize = 13.sp,
-                    color = FinflowTextMuted
-                )
-                return@Column
-            }
-
-            val selectedParent = uiState.parentCategories.find { it.id == uiState.selectedParentCategoryId }
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                InteractiveDonutCanvas(
-                    slices = uiState.parentCategories.map { parent ->
-                        DonutSlice(
-                            id = parent.id,
-                            name = parent.name,
-                            amountCents = parent.amountCents,
-                            percentage = parent.percentageOfExpense,
-                            color = Color(parent.colorHex)
-                        )
-                    },
-                    selectedSliceId = uiState.selectedParentCategoryId,
-                    onSelectSlice = onSelectParentCategory,
-                    centerTitle = selectedParent?.name ?: tr("Total", "Total"),
-                    centerValue = selectedParent?.formattedValue ?: uiState.formattedTotalExpense,
-                    centerSubtitle = selectedParent?.let { MoneyCents.formatPercent(it.percentageOfExpense) },
-                    modifier = Modifier.size(200.dp)
+                    listOfNotNull(
+                        tr("$percent dos gastos", "$percent of spending"),
+                        delta?.delta?.takeIf { delta.deltaCents != 0L }
+                    ).joinToString(", "),
+                    fontSize = 14.sp,
+                    color = colors.content
                 )
             }
-
-            val maxAmount = uiState.parentCategories.maxOf { it.amountCents }.coerceAtLeast(1L)
-            Column {
-                uiState.parentCategories.forEachIndexed { index, parent ->
-                    if (index > 0) HorizontalDivider(color = FinflowBorder)
-                    val isExpanded = parent.id == uiState.selectedParentCategoryId
-                    val delta = deltas[parent.id]
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelectParentCategory(if (isExpanded) null else parent.id) }
-                            .padding(vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(parent.colorHex))
-                            )
-                            Text(
-                                text = parent.name,
-                                fontSize = 14.sp,
-                                color = FinflowTextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (delta?.deltaPercent != null && delta.deltaCents != 0L) {
-                                DeltaText(
-                                    percent = delta.deltaPercent,
-                                    increased = delta.deltaCents > 0L,
-                                    increaseIsBad = true,
-                                    fontSize = 11
-                                )
-                            }
-                            Text(
-                                text = parent.formattedValue,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = FinflowTextPrimary
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                contentDescription = if (isExpanded) tr("Recolher", "Collapse") else tr("Expandir", "Expand"),
-                                tint = FinflowTextMuted,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(FinflowSurfaceContainerLow)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth((parent.amountCents.toFloat() / maxAmount).coerceIn(0f, 1f))
-                                        .height(4.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(Color(parent.colorHex))
-                                )
-                            }
-                            Text(
-                                text = tr(
-                                    "${MoneyCents.formatPercent(parent.percentageOfExpense)} · ${parent.transactionCount} mov.",
-                                    "${MoneyCents.formatPercent(parent.percentageOfExpense)} · ${parent.transactionCount} txns"
-                                ),
-                                fontSize = 11.sp,
-                                color = FinflowTextMuted
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(visible = isExpanded && parent.subcategories.isNotEmpty()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(FinflowShapes.Control)
-                                .background(FinflowSurfaceContainerLow)
-                                .padding(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            parent.subcategories.forEach { sub ->
-                                val isSubExpanded = expandedSubcategoryId == sub.id
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { expandedSubcategoryId = if (isSubExpanded) null else sub.id }
-                                        .padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = sub.name,
-                                        fontSize = 13.sp,
-                                        color = FinflowTextPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = tr("${sub.transactionCount} mov.", "${sub.transactionCount} txns"),
-                                        fontSize = 11.sp,
-                                        color = FinflowTextMuted
-                                    )
-                                    Text(
-                                        text = sub.formattedValue,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = FinflowTextPrimary
-                                    )
-                                }
-                                if (isSubExpanded) {
-                                    Column(
-                                        modifier = Modifier.padding(bottom = 8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        sub.transactions.forEach { tx ->
-                                            DiscriminatedTransactionRow(
-                                                transaction = tx,
-                                                categoryName = sub.name,
-                                                displayMode = uiState.displayMode,
-                                                totalIncomeCents = uiState.totalIncomeCents
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+            Text(shown.formattedValue, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = colors.content)
+        }
+        SubcategoryList(shown, colors.content)
+    }
+    uiState.parentCategories.filter { it.id != shown.id }.chunked(3).forEach { row ->
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(72.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            row.forEach { parent ->
+                BlockTile(
+                    title = CategoryTranslator.translateCategory(parent.name, language),
+                    value = parent.formattedValue,
+                    colors = BlockPalette.forCategory(parent.id),
+                    padding = 8.dp,
+                    valueSize = 14.sp,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onClick = { onSelectParentCategory(parent.id) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ExpandableSection(
-    title: String,
-    subtitle: String,
-    content: @Composable () -> Unit
-) {
-    var expanded by rememberSaveable(title) { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(FinflowShapes.Card)
-                .clickable { expanded = !expanded },
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = FinflowSurface),
-            border = if (expanded) BorderStroke(1.dp, FinflowBorder) else null
-        ) {
-            Row(
+internal fun SubcategoryList(parent: ParentCategoryItem, color: Color, modifier: Modifier = Modifier) {
+    val language = LocalAppLanguage.current
+    var openSubcategory by remember(parent.id) { mutableStateOf<String?>(null) }
+    Column(modifier.fillMaxWidth()) {
+        parent.subcategories.forEach { sub ->
+            val isOpen = openSubcategory == sub.id
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .heightIn(min = 44.dp)
+                    .clickable(onClickLabel = tr("Ver movimentos", "See transactions")) { openSubcategory = if (isOpen) null else sub.id }
+                    .padding(vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
-                    Text(text = subtitle, fontSize = 12.sp, color = FinflowTextSecondary)
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${CategoryTranslator.translateCategory(sub.name, language)} (${sub.transactionCount})",
+                        fontSize = 15.sp,
+                        color = color,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(sub.formattedValue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = color)
                 }
-                Icon(
-                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = if (expanded) tr("Recolher", "Collapse") else tr("Expandir", "Expand"),
-                    tint = FinflowTextMuted
-                )
+                BlockBar((sub.percentageOfParent / 100.0).toFloat(), color, height = 6.dp, track = color.copy(alpha = 0.18f))
+                if (isOpen) {
+                    sub.transactions.forEach { DiscriminatedTransactionRow(transaction = it, categoryName = sub.name, color = color) }
+                }
             }
         }
-        AnimatedVisibility(visible = expanded) {
-            content()
+    }
+}
+
+@Composable
+private fun MonthStructure(uiState: AnalyticsUiState) {
+    val rigidity = uiState.rigidity
+    if (rigidity.fixedExpenseCents == 0L && rigidity.variableExpenseCents == 0L) return
+    val hasIncome = uiState.totalIncomeCents > 0L
+    val fixedShare = MonthlyAnalyticsCalculator.calculateExpenseShare(rigidity.fixedExpenseCents, rigidity.fixedExpenseCents + rigidity.variableExpenseCents)
+    BlockSection(
+        title = if (hasIncome) tr("Do que recebeste", "Out of what you received") else tr("Fixos e variáveis", "Fixed and variable"),
+        trailing = tr("${MoneyCents.formatPercent(fixedShare)} do gasto é fixo", "${MoneyCents.formatPercent(fixedShare)} of spending is fixed"),
+        modifier = Modifier.padding(top = 18.dp, bottom = 8.dp)
+    )
+    if (LocalAppDesign.current != AppDesign.BLOCKS) {
+        val isOver = rigidity.netSavingsCents < 0L
+        SplitBar(
+            listOfNotNull(
+                SplitPart(tr("Fixos", "Fixed"), rigidity.formattedFixed, rigidity.fixedExpenseCents, rigidity.fixedPercentOfIncome, BlockPalette.Plum),
+                SplitPart(tr("Variáveis", "Variable"), rigidity.formattedVariable, rigidity.variableExpenseCents, rigidity.variablePercentOfIncome, BlockPalette.Tomato),
+                if (hasIncome) SplitPart(
+                    if (isOver) tr("A mais", "Overspent") else tr("Poupado", "Saved"),
+                    rigidity.formattedSavings,
+                    rigidity.netSavingsCents.coerceAtLeast(0L),
+                    rigidity.savingsPercentOfIncome,
+                    if (isOver) BlockPalette.Sun else BlockPalette.Mint
+                ) else null
+            ),
+            showPercent = hasIncome
+        )
+        return
+    }
+    Row(modifier = Modifier.fillMaxWidth().height(76.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        StructureTile(tr("Fixos", "Fixed"), rigidity.formattedFixed, rigidity.fixedPercentOfIncome, hasIncome, BlockPalette.Plum)
+        StructureTile(tr("Variáveis", "Variable"), rigidity.formattedVariable, rigidity.variablePercentOfIncome, hasIncome, BlockPalette.Tomato)
+        if (hasIncome) {
+            StructureTile(
+                if (rigidity.netSavingsCents >= 0L) tr("Poupado", "Saved") else tr("A mais", "Overspent"),
+                rigidity.formattedSavings,
+                rigidity.savingsPercentOfIncome,
+                true,
+                if (rigidity.netSavingsCents >= 0L) BlockPalette.Mint else BlockPalette.Sun
+            )
         }
+    }
+}
+
+private data class SplitPart(val label: String, val value: String, val cents: Long, val percent: Double, val colors: BlockColor)
+
+@Composable
+private fun SplitBar(parts: List<SplitPart>, showPercent: Boolean) {
+    Row(Modifier.fillMaxWidth().height(22.dp).clip(FinflowShapes.Small), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        parts.filter { it.cents > 0L }.forEach { Box(Modifier.weight(it.cents.toFloat()).fillMaxHeight().background(it.colors.container)) }
+    }
+    parts.forEach { part ->
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(12.dp).clip(FinflowShapes.Small).background(part.colors.container))
+            Text(part.label, fontSize = 15.sp, color = FinflowTextPrimary, modifier = Modifier.weight(1f))
+            if (showPercent) Text(MoneyCents.formatPercent(part.percent), fontSize = 14.sp, color = FinflowTextSecondary)
+            Text(part.value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.StructureTile(title: String, value: String, percent: Double, showPercent: Boolean, colors: BlockColor) {
+    BlockTile(
+        title = if (showPercent) "$title, ${MoneyCents.formatPercent(percent)}" else title,
+        value = value,
+        colors = colors,
+        padding = 8.dp,
+        valueSize = 14.sp,
+        modifier = Modifier.weight(kotlin.math.abs(percent).toFloat().coerceIn(28f, 60f)).fillMaxHeight()
+    )
+}
+
+@Composable
+private fun ExpandableSection(title: String, subtitle: String, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable(title) { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .clip(FinflowShapes.Control)
+            .designFill(BlockPalette.Neutral, FinflowShapes.Control)
+            .clickable(role = Role.Button) { expanded = !expanded }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+            Text(subtitle, fontSize = 13.sp, color = FinflowTextSecondary)
+        }
+        Icon(
+            if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+            contentDescription = if (expanded) tr("Recolher", "Collapse") else tr("Expandir", "Expand"),
+            tint = FinflowTextPrimary
+        )
+    }
+    AnimatedVisibility(visible = expanded) {
+        Box(Modifier.padding(vertical = 12.dp)) { content() }
     }
 }

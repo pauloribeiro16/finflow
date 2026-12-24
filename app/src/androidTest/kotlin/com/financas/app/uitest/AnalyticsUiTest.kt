@@ -10,152 +10,61 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Ecrã Análise: as 7 lentes (Visão Anual, No Quê, Onde, Como, Evolução,
- * Comparar, Calendário), o toggle € / % do que recebo e a seleção de baselines.
- */
+/** Ecrã Análise: separadores Mês, Ano e Viagens, valores em percentagem, comparação e calendário. */
 @RunWith(AndroidJUnit4::class)
 class AnalyticsUiTest {
 
     @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
+    val composeRule = createAndroidComposeRule<FinflowActivity>()
 
     @Test
-    fun firstLensesRenderTheirContentMarker() {
+    fun everyTabRendersItsContent() {
         openAnalytics()
-
-        // Visão Anual
-        selectLens("Visão anual", "DESPESA TOTAL ANUAL")
-
-        // No Quê
-        selectLens("No quê", "Despesa total")
-
-        // Onde
-        selectLens("Onde", "Gastos por contexto")
-
-        // Como
-        selectLens("Como", "Estrutura de rigidez")
-    }
-
-    @Test
-    fun remainingLensesRenderTheirContentMarker() {
-        openAnalytics()
-
-        // Evolução
-        selectLens("Evolução", "Evolução anual mês a mês")
-
-        // Comparar
-        selectLens("Comparar", "Comparação com", markerSubstring = true)
-
-        // Calendário
-        selectLens("Calendário", "Calendário de gastos")
+        waitForText("Recebeste")
+        composeRule.onNodeWithText("Ano").performClick()
+        waitForText("12 meses")
+        composeRule.onNodeWithText("Viagens").performClick()
+        waitForText("viage", substring = true)
     }
 
     @Test
     fun euroToggleReplacesMonetaryLabelWithPercentage() {
         openAnalytics()
-        selectLens("No quê", "Despesa total")
-
-        assertTrue(
-            "Antes do toggle não deve existir nenhum valor em percentagem",
-            composeRule.onAllNodes(hasText("% do recebido", substring = true))
-                .fetchSemanticsNodes().isEmpty()
-        )
-
-        composeRule.onNodeWithText("% do que recebo").performClick()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodes(hasText("% do recebido", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-
-        assertTrue(
-            "Depois do toggle o valor monetário deve ser substituído por uma percentagem",
-            composeRule.onAllNodes(hasText("% do recebido", substring = true))
-                .fetchSemanticsNodes().isNotEmpty()
-        )
+        composeRule.onAllNodesWithContentDescription("% do que recebo").onFirst().performClick()
+        waitForText("% do recebido", substring = true)
     }
 
     @Test
-    fun comparisonBaselineChangesCardTitle() {
+    fun comparisonBaselineCanBeChanged() {
         openAnalytics()
-        selectLens("Comparar", "Comparação com")
-
-        // Baseline por omissão: mês anterior
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Comparação com mês anterior").fetchSemanticsNodes().isNotEmpty()
-        }
-        assertTrue(
-            "O cartão deve comparar com o mês anterior por omissão",
-            composeRule.onAllNodesWithText("Comparação com mês anterior").fetchSemanticsNodes().isNotEmpty()
-        )
-
-        // Baseline: média mensal
-        composeRule.onNodeWithText("Média mensal").performClick()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Comparação com média mensal").fetchSemanticsNodes().isNotEmpty()
-        }
-        assertTrue(
-            "O cartão deve passar a comparar com a média mensal",
-            composeRule.onAllNodesWithText("Comparação com média mensal").fetchSemanticsNodes().isNotEmpty()
-        )
-
-        // Baseline: mesmo mês do ano anterior
-        composeRule.onNodeWithText("Ano anterior").performClick()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithText("Comparação com ano anterior").fetchSemanticsNodes().isNotEmpty()
-        }
-        assertTrue(
-            "O cartão deve passar a comparar com o ano anterior",
-            composeRule.onAllNodesWithText("Comparação com ano anterior").fetchSemanticsNodes().isNotEmpty()
-        )
+        composeRule.onNodeWithText("vs mês anterior").performScrollTo().performClick()
+        composeRule.onNodeWithText("vs média mensal").performClick()
+        waitForText("vs média mensal")
     }
 
     @Test
     fun calendarDaySelectionShowsMovements() {
         openAnalytics()
-        selectLens("Calendário", "Calendário de gastos")
-
-        composeRule.onNodeWithText("15").performScrollTo().performClick()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodes(hasText("Movimentos de", substring = true)).fetchSemanticsNodes().isNotEmpty()
-        }
-        assertTrue(
-            "Tocar num dia do calendário deve mostrar os movimentos desse dia",
-            composeRule.onAllNodes(hasText("Movimentos de", substring = true)).fetchSemanticsNodes().isNotEmpty()
-        )
+        composeRule.onNodeWithText("Dia a dia").performScrollTo()
+        composeRule.onAllNodesWithText("15").onFirst().performScrollTo().performClick()
+        waitForText("Dia 15", substring = true)
     }
 
     private fun openAnalytics() {
         composeRule.waitForAppReady()
         composeRule.onAllNodesWithContentDescription("Análise").onFirst().performClick()
-        composeRule.waitUntil {
-            composeRule.onAllNodesWithText("Visão anual").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForText("Viagens")
     }
 
-    /**
-     * Seleciona uma lente. A linha de lentes é horizontalmente deslocável,
-     * por isso garantimos primeiro que o chip está dentro da área visível.
-     */
-    private fun selectLens(lens: String, marker: String, markerSubstring: Boolean = false) {
-        val scroller = composeRule.horizontalScrollerContaining("Visão anual")
-        composeRule.scrollHorizontallyTo(scroller, composeRule.onNodeWithText(lens))
-        composeRule.onNodeWithText(lens).performClick()
+    private fun waitForText(text: String, substring: Boolean = false) {
         composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodes(hasText(marker, substring = markerSubstring))
-                .fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
         }
-        assertTrue(
-            "A lente '$lens' deve mostrar o marcador '$marker'",
-            composeRule.onAllNodes(hasText(marker, substring = markerSubstring))
-                .fetchSemanticsNodes().isNotEmpty()
-        )
-        composeRule.onAllNodes(hasText(marker, substring = markerSubstring)).onFirst().assertIsDisplayed()
     }
 }

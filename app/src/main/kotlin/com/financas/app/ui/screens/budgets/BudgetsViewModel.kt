@@ -68,7 +68,6 @@ data class BudgetsUiState(
     // Goals
     val goals: List<GoalProgress> = emptyList(),
     val allCategories: List<CategoryEntity> = emptyList(),
-    val rolloverEnabled: Boolean = false,
     // Investments
     val investmentAssets: List<InvestmentAssetEntity> = emptyList(),
     val filteredInvestmentAssets: List<InvestmentAssetEntity> = emptyList(),
@@ -234,7 +233,6 @@ class BudgetsViewModel(
             categoryBudgets = budgetReport.items,
             goals = goalProgressList,
             allCategories = categories.filter { it.parentId == null },
-            rolloverEnabled = false,
             investmentAssets = assets,
             filteredInvestmentAssets = filteredAssets,
             unallocatedHoldingAsset = unallocatedHolding,
@@ -307,10 +305,6 @@ class BudgetsViewModel(
         }
     }
 
-    fun toggleRollover() {
-        _uiState.value = _uiState.value.copy(rolloverEnabled = !_uiState.value.rolloverEnabled)
-    }
-
     fun saveInvestmentAsset(
         id: String?,
         name: String,
@@ -354,7 +348,7 @@ class BudgetsViewModel(
                 _uiState.update { it.copy(isSyncingMarket = false, lastMarketSyncMessage = msg) }
                 onComplete?.invoke(summary)
             } catch (_: Exception) {
-                _uiState.update { it.copy(isSyncingMarket = false, lastMarketSyncMessage = "Falha ao consultar Yahoo Finance") }
+                _uiState.update { it.copy(isSyncingMarket = false, lastMarketSyncMessage = tr("Falha ao consultar Yahoo Finance", "Could not reach Yahoo Finance")) }
             }
         }
     }
@@ -363,12 +357,12 @@ class BudgetsViewModel(
         val parts = mutableListOf<String>()
         parts += if (summary.updatedCount > 0) tr("${summary.updatedCount} cotações atualizadas", "${summary.updatedCount} quotes updated") else tr("Nenhuma cotação atualizada", "No quotes updated")
         if (summary.failedTickers.isNotEmpty()) {
-            parts += "sem cotação ou câmbio: ${summary.failedTickers.joinToString(", ")}"
+            parts += tr("sem cotação ou câmbio: ${summary.failedTickers.joinToString(", ")}", "no quote or exchange rate: ${summary.failedTickers.joinToString(", ")}")
         }
         if (summary.suspiciousTickers.isNotEmpty()) {
-            parts += "variação suspeita, não aplicada: ${summary.suspiciousTickers.joinToString(", ")}"
+            parts += tr("variação suspeita, não aplicada: ${summary.suspiciousTickers.joinToString(", ")}", "suspicious change, not applied: ${summary.suspiciousTickers.joinToString(", ")}")
         }
-        return parts.joinToString(" · ")
+        return parts.joinToString("; ")
     }
 
     fun addMoneyToAsset(assetId: String, amountCents: Long) {

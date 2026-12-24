@@ -17,11 +17,30 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "2.13.0"
-    const val CURRENT_BUILD = 35
+    const val CURRENT_VERSION = "3.0.0"
+    const val CURRENT_BUILD = 36
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "3.0.0",
+            buildCode = 36,
+            date = "24 Dez 2026",
+            type = ReleaseType.MAJOR,
+            title = "Quatro designs à escolha",
+            description = "Toda a app redesenhada, com as mesmas funcionalidades e os mesmos dados.",
+            changes = listOf(
+                "Escolhe na Conta entre Clássico, Blocos, Extrato e Nível; o logótipo muda com o design.",
+                "Em Blocos, o Início mostra o mês em blocos de cor: quanto maior o gasto, maior o bloco.",
+                "Cada categoria tem a mesma cor em toda a app.",
+                "A Conta passa a ter seis blocos; o modo claro ou escuro escolhe-se lá.",
+                "As viagens têm um globo com os limites dos países; toca num para o marcares como visitado.",
+                "Nas viagens, \"Fazer a mala\" junta gastos com um toque e \"Novo gasto\" regista logo na viagem.",
+                "Podes ligar um reembolso à despesa original ao registá-lo.",
+                "Apagar uma aplicação pede confirmação.",
+                "Saem o botão Filtrar e a transição automática dos Orçamentos, que não faziam nada, e a meta de 3.000 € que não tinhas definido."
+            )
+        ),
         AppRelease(
             version = "2.13.0",
             buildCode = 35,

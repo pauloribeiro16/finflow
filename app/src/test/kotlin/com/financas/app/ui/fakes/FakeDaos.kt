@@ -393,6 +393,15 @@ class FakeUserProfileStore(
     private val _themeModeFlow = MutableStateFlow(themeMode)
     override val themeModeFlow: StateFlow<String> = _themeModeFlow.asStateFlow()
 
+    private val _visitedCountriesFlow = MutableStateFlow<Set<String>>(emptySet())
+    override val visitedCountriesFlow: StateFlow<Set<String>> = _visitedCountriesFlow.asStateFlow()
+    override fun setVisitedCountries(isos: Set<String>) { _visitedCountriesFlow.value = isos }
+
+    private val _appDesignFlow = MutableStateFlow(com.financas.app.domain.model.AppDesign.DEFAULT)
+    override val appDesignFlow: StateFlow<com.financas.app.domain.model.AppDesign> = _appDesignFlow.asStateFlow()
+    override fun getAppDesign() = _appDesignFlow.value
+    override fun setAppDesign(design: com.financas.app.domain.model.AppDesign) { _appDesignFlow.value = design }
+
     private val _appLanguageFlow = MutableStateFlow(appLanguage)
     override val appLanguageFlow: StateFlow<String> = _appLanguageFlow.asStateFlow()
 

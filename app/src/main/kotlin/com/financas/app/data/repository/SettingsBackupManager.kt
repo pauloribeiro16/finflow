@@ -8,6 +8,7 @@ import android.util.Base64
 import com.financas.app.data.prefs.ContextTagsStore
 import com.financas.app.data.prefs.UserProfileStore
 import com.financas.app.data.service.FinancialNotificationListenerService
+import com.financas.app.domain.model.AppDesign
 import com.financas.app.domain.model.AppSettingsBackup
 import com.financas.app.ui.screens.account.BiometricPreferenceStore
 import java.io.ByteArrayOutputStream
@@ -27,10 +28,12 @@ class SettingsBackupManager(
         defaultCurrency = userProfileStore.getDefaultCurrency(),
         monthlyCycleDay = userProfileStore.getMonthlyCycleDay(),
         themeMode = userProfileStore.getThemeMode(),
+        appDesign = userProfileStore.getAppDesign().name,
         appLanguage = userProfileStore.getAppLanguage(),
         biometricsEnabled = biometricPreferenceStore.isBiometricsEnabled(),
         notificationCaptureEnabled = FinancialNotificationListenerService.isCaptureEnabled(context),
         customContextTags = contextTagsStore.getCustomTags().sorted(),
+        visitedCountries = userProfileStore.visitedCountriesFlow.value.sorted(),
         profilePhotoBase64 = encodePhoto()
     )
 
@@ -39,8 +42,10 @@ class SettingsBackupManager(
         userProfileStore.setDefaultCurrency(settings.defaultCurrency)
         userProfileStore.setMonthlyCycleDay(settings.monthlyCycleDay)
         userProfileStore.setThemeMode(settings.themeMode)
+        if (settings.appDesign.isNotEmpty()) userProfileStore.setAppDesign(AppDesign.fromKey(settings.appDesign))
         userProfileStore.setAppLanguage(settings.appLanguage)
         FinancialNotificationListenerService.setCaptureEnabled(context, settings.notificationCaptureEnabled)
+        settings.visitedCountries?.let { userProfileStore.setVisitedCountries(it.toSet()) }
         settings.customContextTags.forEach { contextTagsStore.addTag(it) }
 
         val canUseBiometrics = (context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true

@@ -33,6 +33,13 @@ value class MoneyCents(val cents: Long) {
             return df.format(cents / 100.0)
         }
 
+        fun formatWhole(cents: Long, masked: Boolean = isPrivacyModeEnabled): String {
+            if (masked) return MASKED_STRING
+            val symbols = DecimalFormatSymbols(Locale("pt", "PT")).apply { groupingSeparator = '.' }
+            val euros = Math.round(cents / 100.0)
+            return DecimalFormat("#,##0 '€'", symbols).format(euros)
+        }
+
         fun formatForInput(cents: Long): String =
             formatCents(cents, masked = false).removeSuffix("€").trim()
 

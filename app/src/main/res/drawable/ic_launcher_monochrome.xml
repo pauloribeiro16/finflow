@@ -4,20 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Vertical Stem -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M40,28 A5,5 0 0,1 45,33 L45,75 A5,5 0 0,1 35,75 L35,33 A5,5 0 0,1 40,28 Z" />
-
-    <!-- Top Horizontal Bar -->
+        android:pathData="M38.88,30.24h18.72a2.88,2.88 0,0 1,2.88 2.88v2.88a2.88,2.88 0,0 1,-2.88 2.88h-18.72a2.88,2.88 0,0 1,-2.88 -2.88v-2.88a2.88,2.88 0,0 1,2.88 -2.88z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M40,28 L71,28 A5,5 0 0,1 76,33 A5,5 0 0,1 71,38 L40,38 Z" />
-
-    <!-- Middle Horizontal Bar -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M40,48 L61.25,48 A4.75,4.75 0 0,1 66,52.75 A4.75,4.75 0 0,1 61.25,57.5 L40,57.5 Z" />
-
+        android:fillType="evenOdd"
+        android:pathData="M36,41.76h36a6.48,6.48 0,0 1,6.48 6.48v20.88a6.48,6.48 0,0 1,-6.48 6.48h-36a6.48,6.48 0,0 1,-6.48 -6.48v-20.88a6.48,6.48 0,0 1,6.48 -6.48zM64.08,51.84h8.64a5.76,5.76 0,0 1,5.76 5.76v2.88a5.76,5.76 0,0 1,-5.76 5.76h-8.64a5.76,5.76 0,0 1,-5.76 -5.76v-2.88a5.76,5.76 0,0 1,5.76 -5.76zM66.96,56.16h0a2.88,2.88 0,0 1,2.88 2.88v0a2.88,2.88 0,0 1,-2.88 2.88h-0a2.88,2.88 0,0 1,-2.88 -2.88v-0a2.88,2.88 0,0 1,2.88 -2.88z" />
 </vector>

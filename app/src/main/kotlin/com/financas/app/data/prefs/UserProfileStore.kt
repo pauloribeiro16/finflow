@@ -1,6 +1,7 @@
 package com.financas.app.data.prefs
 
 import android.content.Context
+import com.financas.app.domain.model.AppDesign
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,11 @@ interface UserProfileStore {
     fun getThemeMode(): String // "SYSTEM", "LIGHT", "DARK"
     fun setThemeMode(mode: String)
     val themeModeFlow: StateFlow<String>
+    fun getAppDesign(): AppDesign
+    fun setAppDesign(design: AppDesign)
+    val appDesignFlow: StateFlow<AppDesign>
+    fun setVisitedCountries(isos: Set<String>)
+    val visitedCountriesFlow: StateFlow<Set<String>>
     fun getAppLanguage(): String // "EN", "PT"
     fun setAppLanguage(lang: String)
     val appLanguageFlow: StateFlow<String>
@@ -46,6 +52,12 @@ class SharedPrefsUserProfileStore(
 
     private val _themeModeFlow = MutableStateFlow(getThemeMode())
     override val themeModeFlow: StateFlow<String> = _themeModeFlow.asStateFlow()
+
+    private val _visitedCountriesFlow = MutableStateFlow(prefs.getStringSet("visited_countries", null)?.toSet().orEmpty())
+    override val visitedCountriesFlow: StateFlow<Set<String>> = _visitedCountriesFlow.asStateFlow()
+
+    private val _appDesignFlow = MutableStateFlow(getAppDesign())
+    override val appDesignFlow: StateFlow<AppDesign> = _appDesignFlow.asStateFlow()
 
     private val _appLanguageFlow = MutableStateFlow(getAppLanguage())
     override val appLanguageFlow: StateFlow<String> = _appLanguageFlow.asStateFlow()
@@ -115,6 +127,18 @@ class SharedPrefsUserProfileStore(
     override fun setThemeMode(mode: String) {
         prefs.edit().putString("theme_mode", mode).apply()
         _themeModeFlow.value = mode
+    }
+
+    override fun getAppDesign(): AppDesign = AppDesign.fromKey(prefs.getString("app_design", null))
+
+    override fun setAppDesign(design: AppDesign) {
+        prefs.edit().putString("app_design", design.name).apply()
+        _appDesignFlow.value = design
+    }
+
+    override fun setVisitedCountries(isos: Set<String>) {
+        prefs.edit().putStringSet("visited_countries", isos.toSet()).apply()
+        _visitedCountriesFlow.value = isos.toSet()
     }
 
     override fun getAppLanguage(): String {

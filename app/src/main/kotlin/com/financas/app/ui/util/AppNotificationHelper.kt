@@ -12,7 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.financas.app.MainActivity
+import com.financas.app.FinflowActivity
 import com.financas.app.R
 import com.financas.app.domain.model.AppUpdateInfo
 
@@ -51,7 +51,7 @@ class AppNotificationHelper(private val context: Context) {
             if (!hasPermission) return
         }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, FinflowActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_CHECK_UPDATE, true)
         }
@@ -66,7 +66,7 @@ class AppNotificationHelper(private val context: Context) {
         val cleanNotes = updateInfo.releaseNotes.take(300)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(tr("Finflow ${updateInfo.tagName} disponível!", "Finflow ${updateInfo.tagName} available!"))
             .setContentText(tr("Nova versão pronta para atualizar. Toca para instalar.", "New version ready to update. Tap to install."))
             .setStyle(

@@ -160,11 +160,15 @@ class BackupSerializer {
             sb.append("    \"defaultCurrency\": ").append(escapeJsonString(settings.defaultCurrency)).append(",\n")
             sb.append("    \"monthlyCycleDay\": ").append(settings.monthlyCycleDay).append(",\n")
             sb.append("    \"themeMode\": ").append(escapeJsonString(settings.themeMode)).append(",\n")
+            sb.append("    \"appDesign\": ").append(escapeJsonString(settings.appDesign)).append(",\n")
             sb.append("    \"appLanguage\": ").append(escapeJsonString(settings.appLanguage)).append(",\n")
             sb.append("    \"biometricsEnabled\": ").append(settings.biometricsEnabled).append(",\n")
             sb.append("    \"notificationCaptureEnabled\": ").append(settings.notificationCaptureEnabled).append(",\n")
             sb.append("    \"customContextTags\": [")
                 .append(settings.customContextTags.joinToString(", ") { escapeJsonString(it) }).append("]")
+            settings.visitedCountries?.let { isos ->
+                sb.append(",\n    \"visitedCountries\": [").append(isos.joinToString(", ") { escapeJsonString(it) }).append("]")
+            }
             if (settings.profilePhotoBase64 != null) {
                 sb.append(",\n    \"profilePhotoBase64\": ").append(escapeJsonString(settings.profilePhotoBase64))
             }
@@ -332,10 +336,12 @@ class BackupSerializer {
                 defaultCurrency = settingsObj["defaultCurrency"]?.asString() ?: "EUR (€)",
                 monthlyCycleDay = settingsObj["monthlyCycleDay"]?.asInt(1) ?: 1,
                 themeMode = settingsObj["themeMode"]?.asString() ?: "SYSTEM",
+                appDesign = settingsObj["appDesign"]?.asString() ?: "",
                 appLanguage = settingsObj["appLanguage"]?.asString() ?: "EN",
                 biometricsEnabled = settingsObj["biometricsEnabled"]?.asBoolean(false) ?: false,
                 notificationCaptureEnabled = settingsObj["notificationCaptureEnabled"]?.asBoolean(true) ?: true,
                 customContextTags = settingsObj["customContextTags"]?.asArray()?.mapNotNull { it.asString() } ?: emptyList(),
+                visitedCountries = settingsObj["visitedCountries"]?.asArray()?.mapNotNull { it.asString() },
                 profilePhotoBase64 = settingsObj["profilePhotoBase64"]?.asString()?.takeIf { it.isNotBlank() }
             )
         } else {

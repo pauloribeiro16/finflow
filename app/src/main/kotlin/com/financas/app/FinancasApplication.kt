@@ -37,6 +37,7 @@ class FinancasApplication : Application() {
                         clearExisting = false
                     )
                 }
+                com.financas.app.data.seed.DemoTripSeeder.seedIfMissing(container.tripDao, container.transactionDao, container.userProfileStore)
             }
         }
     }

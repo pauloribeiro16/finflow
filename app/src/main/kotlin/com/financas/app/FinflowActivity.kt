@@ -1,5 +1,6 @@
 package com.financas.app
 
+import com.financas.app.core.launcher.LauncherIconSwitcher
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
@@ -48,7 +49,7 @@ import com.financas.app.ui.theme.TextPrimary
 import com.financas.app.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
-class MainActivity : ComponentActivity() {
+class FinflowActivity : ComponentActivity() {
 
     private val sessionLocked = mutableStateOf(false)
 
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by userProfileStore.themeModeFlow.collectAsState()
+            val appDesign by userProfileStore.appDesignFlow.collectAsState()
             val isSystemDark = isSystemInDarkTheme()
             val isDark = when (themeMode) {
                 "LIGHT" -> false
@@ -83,13 +85,13 @@ class MainActivity : ComponentActivity() {
                 else -> true
             }
 
-            FinancasTheme(darkTheme = isDark) {
+            FinancasTheme(darkTheme = isDark, design = appDesign) {
                 val isLocked = sessionLocked.value == true
                 var showSplash by rememberSaveable { mutableStateOf(true) }
 
                 var lockError by remember { mutableStateOf<String?>(null) }
                 var showRecoveryNotice by remember {
-                    mutableStateOf(com.financas.app.core.security.DatabaseRecovery.hasPendingNotice(this@MainActivity))
+                    mutableStateOf(com.financas.app.core.security.DatabaseRecovery.hasPendingNotice(this@FinflowActivity))
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -108,7 +110,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 confirmButton = {
                                     androidx.compose.material3.TextButton(onClick = {
-                                        com.financas.app.core.security.DatabaseRecovery.dismissNotice(this@MainActivity)
+                                        com.financas.app.core.security.DatabaseRecovery.dismissNotice(this@FinflowActivity)
                                         showRecoveryNotice = false
                                     }) { Text("Percebi") }
                                 }
@@ -121,7 +123,7 @@ class MainActivity : ComponentActivity() {
                             onAuthenticate = {
                                 lockError = null
                                 biometricGate.promptBiometric(
-                                    activity = this@MainActivity,
+                                    activity = this@FinflowActivity,
                                     onSuccess = { sessionLocked.value = false },
                                     onError = { lockError = it }
                                 )
@@ -136,6 +138,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) {
+            LauncherIconSwitcher.apply(this, (application as FinancasApplication).container.userProfileStore.getAppDesign())
         }
     }
 

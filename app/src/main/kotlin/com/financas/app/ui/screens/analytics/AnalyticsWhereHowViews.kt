@@ -1,728 +1,289 @@
 package com.financas.app.ui.screens.analytics
 
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material.icons.Icons
+import com.financas.app.ui.components.TreemapEntry
+import com.financas.app.ui.components.ShareRows
+import com.financas.app.ui.components.ShareItem
+import com.financas.app.ui.components.LevelTanks
+import com.financas.app.ui.components.BlockTreemap
+import com.financas.app.ui.components.BlockSegmented
+import com.financas.app.ui.components.BlockSection
+import com.financas.app.ui.components.BlockChip
+import com.financas.app.ui.theme.FinflowSurfaceContainerLow
 import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import androidx.compose.foundation.BorderStroke
+import com.financas.app.ui.theme.LocalAppDesign
+import com.financas.app.domain.model.AppDesign
+import com.financas.app.data.entity.TransactionEntity
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.CategoryEntity
-import com.financas.app.domain.model.DetectedSubscription
 import com.financas.app.domain.model.MoneyCents
 import com.financas.app.domain.model.SubscriptionReport
-import com.financas.app.ui.components.EffortBar
-import com.financas.app.ui.components.HorizontalParetoBars
-import com.financas.app.ui.components.ParetoBarItem
-import com.financas.app.ui.theme.AccentAmber
-import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.AccentCoral
-import com.financas.app.ui.theme.AccentEmerald
-import com.financas.app.ui.theme.DarkBorder
-import com.financas.app.ui.theme.DarkSurface
-import com.financas.app.ui.theme.DarkSurfaceVariant
-import com.financas.app.ui.theme.TextMuted
-import com.financas.app.ui.theme.TextPrimary
-import com.financas.app.ui.theme.TextSecondary
+import com.financas.app.ui.components.BlockBar
+import com.financas.app.ui.components.BlockCard
+import com.financas.app.ui.components.BlockMarker
+import com.financas.app.ui.components.BlockTile
+import com.financas.app.ui.i18n.CategoryTranslator
+import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalPrivacyMode
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowCoral
+import com.financas.app.ui.theme.FinflowTextPrimary
+import com.financas.app.ui.theme.FinflowTextSecondary
 
-// -----------------------------------------------------------------------------
-// VISTA 2: Onde (Contextos & Top Estabelecimentos)
-// -----------------------------------------------------------------------------
+private enum class WhereMode { CONTEXTS, SHOPS }
+
+private const val SHOPS_COLLAPSED = 5
+
 @Composable
 internal fun WhereSection(uiState: AnalyticsUiState) {
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Contexts Pareto Bars Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Gastos por contexto", "Spending by context"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Onde o teu dinheiro foi gasto este mês", "Where your money went this month"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                if (uiState.contexts.isEmpty()) {
-                    Text(
-                        text = tr("Sem gastos registados neste mês.", "No spending recorded this month."),
-                        fontSize = 12.sp,
-                        color = TextMuted
-                    )
-                } else {
-                    val maxContextAmount = uiState.contexts.maxOfOrNull { it.amountCents } ?: 0L
-                    val paretoItems = uiState.contexts.map { ctx ->
-                        ParetoBarItem(
-                            id = ctx.tag,
-                            label = ctx.label,
-                            amountCents = ctx.amountCents,
-                            formattedValue = ctx.formattedValue,
-                            percentage = ctx.percentageOfIncome,
-                            color = AccentBlue,
-                            secondaryText = tr("${ctx.transactionCount} movimentos · ${MoneyCents.formatPercent(ctx.percentageOfExpense)} dos gastos", "${ctx.transactionCount} transactions · ${MoneyCents.formatPercent(ctx.percentageOfExpense)} of spending")
-                        )
-                    }
-
-                    HorizontalParetoBars(
-                        items = paretoItems,
-                        maxAmountCents = maxContextAmount
-                    )
-                }
-            }
+    var mode by rememberSaveable { mutableStateOf(WhereMode.CONTEXTS) }
+    var showAllShops by rememberSaveable { mutableStateOf(false) }
+    val language = LocalAppLanguage.current
+    val noContext = tr("Sem contexto", "No context")
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BlockSection(tr("Onde gastaste", "Where you spent"))
+        if (uiState.contexts.isEmpty() && uiState.topMerchants.isEmpty()) {
+            EmptyLine()
+            return@Column
         }
-
-        // Top 10 Merchants (Pareto Ranking) Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Top 10 Estabelecimentos", "Top 10 Merchants"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Maiores valores acumulados e média por ida", "Highest totals and average per visit"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                if (uiState.topMerchants.isEmpty()) {
-                    Text(
-                        text = tr("Sem estabelecimentos registados neste mês.", "No merchants recorded this month."),
-                        fontSize = 12.sp,
-                        color = TextMuted
-                    )
-                } else {
-                    uiState.topMerchants.forEachIndexed { index, merchant ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                        .background(if (index < 3) AccentBlue.copy(alpha = 0.2f) else DarkSurfaceVariant),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "#${index + 1}",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (index < 3) AccentBlue else TextSecondary
-                                    )
-                                }
-
-                                Column {
-                                    Text(
-                                        text = merchant.merchant,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TextPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = tr("${merchant.transactionCount} idas · média ${merchant.formattedAverageTicket}", "${merchant.transactionCount} visits · average ${merchant.formattedAverageTicket}"),
-                                        fontSize = 11.sp,
-                                        color = TextSecondary
-                                    )
-                                }
-                            }
-
-                            Text(
-                                text = merchant.formattedValue,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                        }
-                    }
-                }
+        BlockSegmented(
+            options = listOf(WhereMode.CONTEXTS to tr("Contextos", "Contexts"), WhereMode.SHOPS to tr("Lojas", "Shops")),
+            selected = mode,
+            onSelect = { mode = it }
+        )
+        if (mode == WhereMode.CONTEXTS) {
+            val items = uiState.contexts.mapIndexed { index, context ->
+                RankedSpend(
+                    ShareItem(
+                        key = context.tag,
+                        label = CategoryTranslator.translateContext(context.label, language).ifBlank { noContext },
+                        valueCents = context.amountCents,
+                        colors = BlockPalette.byIndex(index),
+                        detail = tr("${MoneyCents.formatPercent(context.percentageOfExpense)} dos gastos", "${MoneyCents.formatPercent(context.percentageOfExpense)} of spending"),
+                        trailing = transactionCountLabel(context.transactionCount),
+                        valueText = context.formattedValue
+                    ),
+                    context.transactions
+                )
+            }
+            RankedSpending(items, showChart = true)
+        } else {
+            val shops = if (showAllShops) uiState.topMerchants else uiState.topMerchants.take(SHOPS_COLLAPSED)
+            val items = shops.mapIndexed { index, shop ->
+                RankedSpend(
+                    ShareItem(
+                        key = shop.merchant,
+                        label = shop.merchant,
+                        valueCents = shop.amountCents,
+                        colors = BlockPalette.byIndex(index),
+                        detail = if (shop.transactionCount == 1) tr("1 compra", "1 purchase")
+                        else tr("${shop.transactionCount} compras, cerca de ${shop.formattedAverageTicket} cada", "${shop.transactionCount} purchases, about ${shop.formattedAverageTicket} each"),
+                        valueText = shop.formattedValue
+                    ),
+                    shop.transactions
+                )
+            }
+            if (items.isEmpty()) EmptyLine() else RankedSpending(items, showChart = false)
+            if (uiState.topMerchants.size > SHOPS_COLLAPSED) {
+                BlockChip(if (showAllShops) tr("Ver menos", "Show fewer") else tr("Ver as ${uiState.topMerchants.size} lojas", "See all ${uiState.topMerchants.size} shops")) { showAllShops = !showAllShops }
             }
         }
     }
 }
 
-// -----------------------------------------------------------------------------
-// VISTA 3: Como (Fixos vs Variáveis & Meios de Pagamento)
-// -----------------------------------------------------------------------------
+@Composable
+private fun transactionCountLabel(count: Int): String =
+    if (count == 1) tr("1 movimento", "1 transaction") else tr("$count movimentos", "$count transactions")
+
+private data class RankedSpend(val item: ShareItem, val transactions: List<TransactionEntity>)
+
+@Composable
+private fun RankedSpending(items: List<RankedSpend>, showChart: Boolean) {
+    var openKey by remember(items.map { it.item.key }) { mutableStateOf<String?>(null) }
+    val toggle: (String?) -> Unit = { key -> openKey = if (key == openKey) null else key }
+    val details: @Composable (String?) -> Unit = { key ->
+        items.find { it.item.key == key }?.let { spend ->
+            Column(Modifier.fillMaxWidth().clip(FinflowShapes.Control).background(FinflowSurfaceContainerLow).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                spend.transactions.forEach { DiscriminatedTransactionRow(transaction = it, categoryName = null) }
+            }
+        }
+    }
+    val money: (Long) -> String = { MoneyCents.formatWhole(it) }
+    val shares = items.map { it.item }
+    when (LocalAppDesign.current) {
+        AppDesign.CLASSIC, AppDesign.STATEMENT -> ShareRows(shares, money, selectedKey = openKey, onClick = toggle, expanded = details)
+        AppDesign.BLOCKS -> {
+            if (showChart && shares.size > 1) {
+                BlockTreemap(
+                    entries = shares.mapNotNull { share -> share.key?.let { TreemapEntry(it, share.label, share.valueCents, share.colors) } },
+                    formatValue = money,
+                    height = 190.dp,
+                    onClick = { key -> if (key != null) toggle(key) }
+                )
+            }
+            RankedRows(shares, openKey, toggle, details)
+        }
+        AppDesign.LEVEL -> {
+            if (showChart && shares.size > 1) {
+                LevelTanks(
+                    items = shares.take(6).map { it.copy(valueText = it.valueText?.takeIf { text -> text.endsWith("%") } ?: MoneyCents.formatWhole(it.valueCents)) },
+                    formatValue = money,
+                    tankHeight = 130.dp,
+                    selectedKey = openKey,
+                    onClick = toggle
+                )
+            }
+            RankedRows(shares, openKey, toggle, details)
+        }
+    }
+}
+
+@Composable
+private fun RankedRows(items: List<ShareItem>, openKey: String?, onClick: (String?) -> Unit, expanded: @Composable (String?) -> Unit) {
+    val max = items.maxOfOrNull { it.valueCents }?.coerceAtLeast(1L) ?: 1L
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEach { item ->
+            val isOpen = item.key == openKey
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clip(FinflowShapes.Control)
+                    .semantics { selected = isOpen }
+                    .clickable(role = Role.Button, onClickLabel = tr("Ver movimentos", "See transactions")) { onClick(item.key) }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(item.label, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = FinflowTextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(item.valueText.orEmpty(), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary, maxLines = 1)
+                    }
+                    BlockBar(item.valueCents.toFloat() / max, item.colors.container, height = 8.dp)
+                    Text(listOfNotNull(item.detail, item.trailing).joinToString(", "), fontSize = 13.sp, color = FinflowTextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(if (isOpen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = FinflowTextSecondary)
+            }
+            if (isOpen) expanded(item.key)
+        }
+    }
+}
+
 @Composable
 internal fun HowSection(uiState: AnalyticsUiState) {
-    val rigidity = uiState.rigidity
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Rigidity Structure Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Estrutura de rigidez", "Fixed-Cost Structure"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Fixos vs. Variáveis vs. Poupança Líquida", "Fixed vs. Variable vs. Net Savings"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        SubscriptionsCard(subscriptionReport = uiState.subscriptionReport, categoryMap = uiState.categoryMap)
+        AnalyticsPanel(tr("Como pagaste", "How you paid")) {
+            if (uiState.paymentMethods.isEmpty()) EmptyLine()
+            else {
+                val items = uiState.paymentMethods.mapIndexed { index, method ->
+                    RankedSpend(
+                        ShareItem(
+                            key = method.code,
+                            label = method.label,
+                            valueCents = method.amountCents,
+                            colors = BlockPalette.byIndex(index),
+                            detail = tr("${MoneyCents.formatPercent(method.percentageOfExpense)} dos gastos", "${MoneyCents.formatPercent(method.percentageOfExpense)} of spending"),
+                            trailing = transactionCountLabel(method.transactionCount),
+                            valueText = method.formattedValue
+                        ),
+                        method.transactions
                     )
                 }
-
-                EffortBar(
-                    fixedPercent = rigidity.fixedPercentOfIncome,
-                    variablePercent = rigidity.variablePercentOfIncome,
-                    savingsPercent = rigidity.savingsPercentOfIncome,
-                    fixedCents = rigidity.fixedExpenseCents,
-                    variableCents = rigidity.variableExpenseCents,
-                    savingsCents = rigidity.netSavingsCents
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    RigidityMiniCard(
-                        title = tr("Fixos", "Fixed"),
-                        value = rigidity.formattedFixed,
-                        percent = rigidity.fixedPercentOfIncome,
-                        indicatorColor = AccentBlue,
-                        modifier = Modifier.weight(1f)
-                    )
-                    RigidityMiniCard(
-                        title = tr("Variáveis", "Variable"),
-                        value = rigidity.formattedVariable,
-                        percent = rigidity.variablePercentOfIncome,
-                        indicatorColor = AccentCoral,
-                        modifier = Modifier.weight(1f)
-                    )
-                    RigidityMiniCard(
-                        title = tr("Poupança", "Savings"),
-                        value = rigidity.formattedSavings,
-                        percent = rigidity.savingsPercentOfIncome,
-                        indicatorColor = AccentEmerald,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-
-        // Subscriptions & Recurring Expenses Card
-        SubscriptionsCard(
-            subscriptionReport = uiState.subscriptionReport,
-            categoryMap = uiState.categoryMap
-        )
-
-        // Payment Methods Breakdown Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = FinflowShapes.Card,
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkBorder)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column {
-                    Text(
-                        text = tr("Meios de pagamento", "Payment methods"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Como movimentas o teu dinheiro", "How you move your money"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                if (uiState.paymentMethods.isEmpty()) {
-                    Text(
-                        text = tr("Sem pagamentos registados neste mês.", "No payments recorded this month."),
-                        fontSize = 12.sp,
-                        color = TextMuted
-                    )
-                } else {
-                    uiState.paymentMethods.forEach { method ->
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = method.label,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = method.formattedValue,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimary
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = tr("${MoneyCents.formatPercent(method.percentageOfExpense)} dos gastos", "${MoneyCents.formatPercent(method.percentageOfExpense)} of spending"),
-                                    fontSize = 11.sp,
-                                    color = TextSecondary
-                                )
-                                Text(
-                                    text = tr("${method.transactionCount} mov.", "${method.transactionCount} txns"),
-                                    fontSize = 11.sp,
-                                    color = TextMuted
-                                )
-                            }
-
-                            LinearProgressIndicator(
-                                progress = { (method.percentageOfExpense / 100.0).toFloat().coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp)),
-                                color = AccentBlue,
-                                trackColor = DarkSurfaceVariant
-                            )
-                        }
-                    }
-                }
+                RankedSpending(items, showChart = false)
             }
         }
     }
 }
 
 @Composable
-internal fun RigidityMiniCard(
-    title: String,
-    value: String,
-    percent: Double,
-    indicatorColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .clip(FinflowShapes.Control)
-            .background(DarkSurfaceVariant)
-            .border(1.dp, DarkBorder, FinflowShapes.Control)
-            .padding(10.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(indicatorColor)
-                )
-                Text(
-                    text = title,
-                    fontSize = 11.sp,
-                    color = TextSecondary
-                )
-            }
-            Text(
-                text = value,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = tr("${MoneyCents.formatPercent(percent)} do rec.", "${MoneyCents.formatPercent(percent)} of inc."),
-                fontSize = 10.sp,
-                color = TextMuted
-            )
-        }
-    }
+private fun EmptyLine() {
+    Text(tr("Sem gastos neste mês.", "No spending this month."), fontSize = 14.sp, color = FinflowTextSecondary)
 }
 
 @Composable
 fun SubscriptionsCard(
     subscriptionReport: SubscriptionReport,
-    categoryMap: Map<String, CategoryEntity>,
-    modifier: Modifier = Modifier
+    categoryMap: Map<String, CategoryEntity>
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = FinflowShapes.Card,
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        border = BorderStroke(1.dp, DarkBorder)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = tr("Subscrições & custos recorrentes", "Subscriptions & recurring costs"),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = tr("Compromissos mensais e impacto no orçamento", "Monthly commitments and budget impact"),
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                if (subscriptionReport.subscriptions.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .clip(FinflowShapes.Card)
-                            .background(DarkSurfaceVariant)
-                            .border(1.dp, DarkBorder, FinflowShapes.Card)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = tr("${subscriptionReport.subscriptions.size} ativas", "${subscriptionReport.subscriptions.size} active"),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AccentBlue
-                        )
-                    }
-                }
-            }
-
-            // Summary Metrics: Total Mensal + Custo Anualizado
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = FinflowShapes.Card,
-                    colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
-                    border = BorderStroke(1.dp, DarkBorder)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = tr("Total mensal", "Monthly total"),
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        val isPrivacy = LocalPrivacyMode.current
-                        Text(
-                            text = if (isPrivacy) MoneyCents.MASKED_STRING else MoneyCents.formatCents(subscriptionReport.totalMonthlyCents, false),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                    }
-                }
-
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = FinflowShapes.Card,
-                    colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
-                    border = BorderStroke(1.dp, DarkBorder)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = tr("Custo anualizado", "Annualised cost"),
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        val isPrivacy = LocalPrivacyMode.current
-                        Text(
-                            text = if (isPrivacy) MoneyCents.MASKED_STRING else MoneyCents.formatCents(subscriptionReport.totalAnnualCents, false),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentAmber
-                        )
-                    }
-                }
-            }
-
-            // Banner de Alerta de Aumento de Preço (se aplicável)
-            if (subscriptionReport.hikesCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(FinflowShapes.Card)
-                        .background(AccentCoral.copy(alpha = 0.12f))
-                        .border(1.dp, AccentCoral.copy(alpha = 0.4f), FinflowShapes.Card)
-                        .padding(12.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = AccentCoral, modifier = Modifier.size(18.dp))
-                        Column {
-                            val isPrivacy = LocalPrivacyMode.current
-                            val hikeText = when {
-                                isPrivacy -> if (subscriptionReport.hikesCount == 1) {
-                                    tr("1 subscrição aumentou de preço este mês (${MoneyCents.MASKED_STRING})", "1 subscription went up in price this month (${MoneyCents.MASKED_STRING})")
-                                } else {
-                                    tr("${subscriptionReport.hikesCount} subscrições aumentaram de preço este mês (${MoneyCents.MASKED_STRING})", "${subscriptionReport.hikesCount} subscriptions went up in price this month (${MoneyCents.MASKED_STRING})")
-                                }
-                                subscriptionReport.hikesCount == 1 -> tr("1 subscrição aumentou de preço este mês (+${MoneyCents.formatCents(subscriptionReport.totalHikeIncreaseCents, false)}/mês)", "1 subscription went up in price this month (+${MoneyCents.formatCents(subscriptionReport.totalHikeIncreaseCents, false)}/month)")
-                                else -> tr("${subscriptionReport.hikesCount} subscrições aumentaram de preço este mês (+${MoneyCents.formatCents(subscriptionReport.totalHikeIncreaseCents, false)}/mês)", "${subscriptionReport.hikesCount} subscriptions went up in price this month (+${MoneyCents.formatCents(subscriptionReport.totalHikeIncreaseCents, false)}/month)")
-                            }
-                            Text(
-                                text = tr("Atenção: Subida de Mensalidade", "Warning: Subscription Price Increase"),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = AccentCoral
-                            )
-                            Text(
-                                text = hikeText,
-                                fontSize = 11.sp,
-                                color = TextPrimary
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Lista de Subscrições
-            if (subscriptionReport.subscriptions.isEmpty()) {
+    val isPrivacy = LocalPrivacyMode.current
+    val language = LocalAppLanguage.current
+    val money: (Long) -> String = { MoneyCents.formatCents(it, isPrivacy) }
+    AnalyticsPanel(tr("Subscrições e custos que se repetem", "Subscriptions and recurring costs")) {
+        if (subscriptionReport.subscriptions.isEmpty()) {
+            Text(tr("Nenhum custo recorrente detetado.", "No recurring costs detected."), fontSize = 14.sp, color = FinflowTextSecondary)
+            return@AnalyticsPanel
+        }
+        Row(modifier = Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            BlockTile(tr("${subscriptionReport.subscriptions.size} por mês", "${subscriptionReport.subscriptions.size} a month"), money(subscriptionReport.totalMonthlyCents), BlockPalette.Lilac, Modifier.weight(1f).fillMaxHeight(), padding = 12.dp, valueSize = 18.sp)
+            BlockTile(tr("Num ano", "In a year"), money(subscriptionReport.totalAnnualCents), BlockPalette.Neutral, Modifier.weight(1f).fillMaxHeight(), padding = 12.dp, valueSize = 18.sp)
+        }
+        if (subscriptionReport.hikesCount > 0) {
+            BlockCard(colors = BlockPalette.Sun) {
+                val increase = money(subscriptionReport.totalHikeIncreaseCents)
                 Text(
-                    text = tr("Sem subscrições ou custos recorrentes detetados.", "No subscriptions or recurring costs detected."),
-                    fontSize = 12.sp,
-                    color = TextMuted
+                    if (subscriptionReport.hikesCount == 1) tr("1 subscrição ficou mais cara: mais $increase por mês", "1 subscription got more expensive: $increase more a month")
+                    else tr("${subscriptionReport.hikesCount} subscrições ficaram mais caras: mais $increase por mês", "${subscriptionReport.hikesCount} subscriptions got more expensive: $increase more a month"),
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = BlockPalette.Sun.content
                 )
-            } else {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    subscriptionReport.subscriptions.forEach { sub ->
-                        SubscriptionItemRow(
-                            subscription = sub,
-                            category = categoryMap[sub.categoryId]
-                        )
-                    }
-                }
             }
         }
-    }
-}
-
-@Composable
-internal fun SubscriptionItemRow(
-    subscription: DetectedSubscription,
-    category: CategoryEntity?
-) {
-    val categoryName = category?.name ?: subscription.categoryId
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(FinflowShapes.Control)
-            .background(DarkSurfaceVariant)
-            .border(
-                width = 1.dp,
-                color = if (subscription.isPriceHike) AccentCoral.copy(alpha = 0.5f) else DarkBorder,
-                shape = FinflowShapes.Control
-            )
-            .padding(12.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f, fill = false)
-                ) {
+        subscriptionReport.subscriptions.forEach { sub ->
+            val category = categoryMap[sub.categoryId]
+            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                BlockMarker(BlockPalette.forCategory(category).container)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(sub.merchant, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = FinflowTextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val previous = sub.previousAmountCents
                     Text(
-                        text = subscription.merchant,
+                        listOfNotNull(
+                            CategoryTranslator.translateCategory(category?.name ?: sub.categoryId, language),
+                            tr("fixo", "fixed").takeIf { sub.isFixed },
+                            previous?.takeIf { sub.isPriceHike }?.let { tr("antes ${money(it)}", "was ${money(it)}") }
+                        ).joinToString(", "),
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = if (sub.isPriceHike) FinflowCoral else FinflowTextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
-                    if (subscription.isFixed) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(AccentBlue.copy(alpha = 0.2f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = tr("Fixo", "Fixed"),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = AccentBlue
-                            )
-                        }
-                    }
                 }
-
-                val isPrivacy = LocalPrivacyMode.current
-                Text(
-                    text = if (isPrivacy) tr("${MoneyCents.MASKED_STRING} / mês", "${MoneyCents.MASKED_STRING} / month") else tr("${MoneyCents.formatCents(subscription.monthlyAmountCents, false)} / mês", "${MoneyCents.formatCents(subscription.monthlyAmountCents, false)} / month"),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = categoryName,
-                    fontSize = 11.sp,
-                    color = TextSecondary
-                )
-
-                val isPrivacy = LocalPrivacyMode.current
-                Text(
-                    text = if (isPrivacy) tr("${MoneyCents.MASKED_STRING} / ano", "${MoneyCents.MASKED_STRING} / year") else tr("${MoneyCents.formatCents(subscription.annualizedCostCents, false)} / ano", "${MoneyCents.formatCents(subscription.annualizedCostCents, false)} / year"),
-                    fontSize = 11.sp,
-                    color = TextMuted
-                )
-            }
-
-            if (subscription.isPriceHike && subscription.priceDifferenceCents != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val isPrivacy = LocalPrivacyMode.current
-                    val prevText = subscription.previousAmountCents?.let {
-                        if (isPrivacy) "Anterior: ${MoneyCents.MASKED_STRING}" else "Anterior: ${MoneyCents.formatCents(it, false)}"
-                    } ?: ""
-                    Text(
-                        text = prevText,
-                        fontSize = 11.sp,
-                        color = TextMuted
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(AccentCoral.copy(alpha = 0.2f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = if (isPrivacy) MoneyCents.MASKED_STRING else "+${MoneyCents.formatCents(subscription.priceDifferenceCents, false)}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentCoral
-                        )
-                    }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(tr("${money(sub.monthlyAmountCents)}/mês", "${money(sub.monthlyAmountCents)}/mo"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = FinflowTextPrimary)
+                    Text(tr("${money(sub.annualizedCostCents)}/ano", "${money(sub.annualizedCostCents)}/yr"), fontSize = 13.sp, color = FinflowTextSecondary)
                 }
             }
         }

@@ -1,24 +1,9 @@
 package com.financas.app.ui.screens.budgets
 
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.CurrencyBitcoin
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.automirrored.outlined.ShowChart
-import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.AccountBalance
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,17 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.AirplanemodeActive
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.ShoppingBag
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,28 +31,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.financas.app.FinancasApplication
+import com.financas.app.core.i18n.tr
 import com.financas.app.data.entity.InvestmentAssetEntity
 import com.financas.app.domain.model.InvestmentType
-import com.financas.app.domain.usecase.InvestmentTransferRules
 import com.financas.app.domain.model.XtbParsedReport
-import com.financas.app.ui.theme.FinflowBackground
-import com.financas.app.ui.theme.FinflowBorderSubtle
-import com.financas.app.ui.theme.FinflowPrimaryContainer
-import com.financas.app.ui.theme.FinflowSecondary
-import com.financas.app.ui.theme.FinflowSurface
-import com.financas.app.ui.theme.FinflowSurfaceContainer
-import com.financas.app.ui.theme.FinflowTextPrimary
-import com.financas.app.ui.theme.FinflowTextSecondary
+import com.financas.app.domain.usecase.InvestmentTransferRules
+import com.financas.app.ui.components.BlockSegmented
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalAppStrings
 import com.financas.app.ui.i18n.LocalPrivacyMode
+import com.financas.app.ui.theme.BlockColor
+import com.financas.app.ui.theme.BlockPalette
+import com.financas.app.ui.theme.FinflowBackground
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.util.readTextLimited
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,88 +102,30 @@ fun BudgetsGoalsScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(FinflowBackground)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Status Banner (XTB Sync feedback)
-        if (xtbStatusMessage != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = FinflowShapes.Card,
-                colors = CardDefaults.cardColors(containerColor = FinflowSurfaceContainer),
-                border = BorderStroke(1.dp, FinflowSecondary.copy(alpha = 0.5f))
+    Column(modifier = modifier.fillMaxSize().background(FinflowBackground).padding(horizontal = 16.dp)) {
+        BlockSegmented(
+            options = WealthTab.entries.map { it to it.localizedTitle(strings) },
+            selected = uiState.selectedTab,
+            onSelect = { viewModel.selectTab(it) }
+        )
+        xtbStatusMessage?.let { message ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clip(FinflowShapes.Control).background(BlockPalette.Sun.container).padding(start = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = xtbStatusMessage!!,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = FinflowTextPrimary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(
-                        onClick = { xtbStatusMessage = null },
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = FinflowTextSecondary, modifier = Modifier.size(16.dp))
-                    }
+                Text(message, fontSize = 14.sp, lineHeight = 19.sp, color = BlockPalette.Sun.content, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+                IconButton(onClick = { xtbStatusMessage = null }) {
+                    Icon(Icons.Outlined.Close, contentDescription = tr("Fechar", "Close"), tint = BlockPalette.Sun.content)
                 }
             }
         }
 
-        // 3-way Segmented Control: [ Investimentos | Metas | Orçamentos ]
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(FinflowShapes.Control)
-                .background(FinflowSurface)
-                .border(1.dp, FinflowBorderSubtle, FinflowShapes.Control)
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            WealthTab.entries.forEach { tab ->
-                val isSelected = uiState.selectedTab == tab
-                val tabBg = if (isSelected) FinflowPrimaryContainer else Color.Transparent
-                val tabTextColor = if (isSelected) Color.White else FinflowTextSecondary
-                val tabFontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(FinflowShapes.Card)
-                        .background(tabBg)
-                        .clickable { viewModel.selectTab(tab) }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = tab.localizedTitle(strings),
-                        fontSize = 12.sp,
-                        fontWeight = tabFontWeight,
-                        color = tabTextColor,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        // Scrollable Tab Content
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(top = 14.dp)
         ) {
             when (uiState.selectedTab) {
                 WealthTab.INVESTMENTS -> {
@@ -240,8 +157,7 @@ fun BudgetsGoalsScreen(
                 WealthTab.BUDGETS -> {
                     BudgetsTabContent(
                         uiState = uiState,
-                        onAddNewBudget = { showAddBudgetDialog = true },
-                        onToggleRollover = { viewModel.toggleRollover() }
+                        onAddNewBudget = { showAddBudgetDialog = true }
                     )
                 }
             }
@@ -355,7 +271,10 @@ fun BudgetsGoalsScreen(
             onConfirmSync = { importCashOperations ->
                 viewModel.importXtbReport(report, importCashOperations) { result ->
                     pendingXtbReport = null
-                    xtbStatusMessage = "XTB sincronizado: ${result.updatedAssetsCount} atualizados, ${result.newAssetsCount} novos, ${result.importedTransactionsCount} movimentos (${result.skippedTransactionsCount} duplicados ignorados)."
+                    xtbStatusMessage = tr(
+                        "XTB sincronizado: ${result.updatedAssetsCount} atualizados, ${result.newAssetsCount} novos, ${result.importedTransactionsCount} movimentos (${result.skippedTransactionsCount} duplicados ignorados).",
+                        "XTB synced: ${result.updatedAssetsCount} updated, ${result.newAssetsCount} new, ${result.importedTransactionsCount} transactions (${result.skippedTransactionsCount} duplicates skipped)."
+                    )
                 }
             }
         )
@@ -385,35 +304,23 @@ fun BudgetsGoalsScreen(
     }
 }
 
-// =========================================================================
-// ABA 1: INVESTIMENTOS & CARTEIRA
-// =========================================================================
-
-fun colorForInvestmentType(type: InvestmentType): Color {
-    return when (type) {
-        InvestmentType.PPR -> Color(0xFF7FB7C9)
-        InvestmentType.DEPOSITO_PRAZO -> Color(0xFF9DC59A)
-        InvestmentType.ETF -> Color(0xFF8FB0D3)
-        InvestmentType.CERTIFICADOS_AFORRO -> Color(0xFFD8B871)
-        InvestmentType.CRYPTO -> Color(0xFFC996A9)
-        InvestmentType.OUTRO -> Color(0xFF9AA3AD)
-    }
+@Composable
+internal fun blockForInvestmentType(type: InvestmentType): BlockColor = when (type) {
+    InvestmentType.ETF -> BlockPalette.Sky
+    InvestmentType.PPR -> BlockPalette.Sun
+    InvestmentType.CERTIFICADOS_AFORRO -> BlockPalette.Mint
+    InvestmentType.DEPOSITO_PRAZO -> BlockPalette.Pink
+    InvestmentType.CRYPTO -> BlockPalette.Lilac
+    InvestmentType.OUTRO -> BlockPalette.Stone
 }
 
-fun iconForInvestmentType(type: InvestmentType): ImageVector {
-    return when (type) {
-        InvestmentType.PPR -> Icons.Outlined.AccountBalance
-        InvestmentType.DEPOSITO_PRAZO -> Icons.Outlined.Savings
-        InvestmentType.ETF -> Icons.AutoMirrored.Outlined.ShowChart
-        InvestmentType.CERTIFICADOS_AFORRO -> Icons.Outlined.Description
-        InvestmentType.CRYPTO -> Icons.Outlined.CurrencyBitcoin
-        InvestmentType.OUTRO -> Icons.Outlined.Category
-    }
+internal fun InvestmentType.localizedLabel(): String = when (this) {
+    InvestmentType.DEPOSITO_PRAZO -> tr(label, "Term deposit")
+    InvestmentType.CERTIFICADOS_AFORRO -> tr(label, "Savings certificates")
+    InvestmentType.CRYPTO -> tr(label, "Crypto")
+    InvestmentType.OUTRO -> tr(label, "Other")
+    InvestmentType.PPR, InvestmentType.ETF -> label
 }
-
-// =========================================================================
-// ABA 2: METAS DE POUPANÇA
-// =========================================================================
 
 fun parseEuroToCents(text: String): Long {
     val clean = text.replace("€", "").replace("+", "").replace(Regex("\\s+"), "").trim()
@@ -449,20 +356,3 @@ fun parseEuroToCents(text: String): Long {
     val value = normalized.toDoubleOrNull() ?: 0.0
     return Math.round(value * 100.0)
 }
-
-fun iconForCategory(iconName: String): ImageVector {
-    return when (iconName) {
-        "shopping_cart", "supermarket" -> Icons.Outlined.ShoppingBag
-        "restaurant", "food" -> Icons.Outlined.Restaurant
-        "car", "transport" -> Icons.Outlined.DirectionsCar
-        "home", "house" -> Icons.Outlined.Home
-        "airplane", "travel" -> Icons.Outlined.AirplanemodeActive
-        "security", "health" -> Icons.Outlined.Security
-        "person", "personal" -> Icons.Outlined.Person
-        else -> Icons.Outlined.AccountBalanceWallet
-    }
-}
-
-// =========================================================================
-// BOTTOMSHEET: IMPORTAR XTB
-// =========================================================================

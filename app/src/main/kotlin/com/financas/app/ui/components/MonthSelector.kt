@@ -1,31 +1,15 @@
 package com.financas.app.ui.components
 
-import com.financas.app.ui.theme.FinflowShapes
-
-import com.financas.app.core.i18n.tr
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -45,19 +29,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.financas.app.core.i18n.tr
 import com.financas.app.ui.i18n.AppLanguage
 import com.financas.app.ui.i18n.LocalAppLanguage
 import com.financas.app.ui.i18n.LocalAppStrings
 import com.financas.app.ui.theme.AccentBlue
-import com.financas.app.ui.theme.DarkBorder
 import com.financas.app.ui.theme.DarkSurface
 import com.financas.app.ui.theme.DarkSurfaceHighlight
 import com.financas.app.ui.theme.DarkSurfaceVariant
-import com.financas.app.ui.theme.TextMuted
+import com.financas.app.ui.theme.FinflowShapes
+import com.financas.app.ui.theme.FinflowTextInverse
 import com.financas.app.ui.theme.TextPrimary
 import com.financas.app.ui.theme.TextSecondary
 import com.financas.app.ui.util.DateDropdownUtils
@@ -70,8 +55,7 @@ fun MonthSelector(
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onSelectYearMonth: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    compact: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     val language = LocalAppLanguage.current
     val localizedTitle = remember(selectedYearMonth, monthTitle, language) {
@@ -87,135 +71,32 @@ fun MonthSelector(
     }
     var showDialog by remember { mutableStateOf(false) }
 
-    if (compact) {
-        Row(
-            modifier = modifier,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            IconButton(
-                onClick = onPreviousMonth,
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronLeft,
-                    contentDescription = "Previous month",
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .clip(FinflowShapes.Control)
-                    .clickable { showDialog = true }
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                AnimatedContent(
-                    targetState = localizedTitle,
-                    transitionSpec = {
-                        (slideInVertically(
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy)
-                        ) { height -> height / 2 } + fadeIn(tween(180)))
-                            .togetherWith(
-                                slideOutVertically(
-                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy)
-                                ) { height -> -height / 2 } + fadeOut(tween(140))
-                            )
-                    },
-                    label = "MonthFlipCompact"
-                ) { title ->
-                    Text(
-                        text = title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Outlined.ArrowDropDown,
-                    contentDescription = tr("Selecionar mês", "Select month"),
-                    tint = AccentBlue,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            IconButton(
-                onClick = onNextMonth,
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = tr("Próximo mês", "Next month"),
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onPreviousMonth, modifier = Modifier.size(40.dp, 48.dp)) {
+            Icon(Icons.Outlined.ChevronLeft, contentDescription = tr("Mês anterior", "Previous month"), tint = TextPrimary)
         }
-    } else {
         Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(FinflowShapes.Card)
-                .background(DarkSurface)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(min = 44.dp)
+                .clip(FinflowShapes.Control)
+                .clickable { showDialog = true }
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onPreviousMonth) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronLeft,
-                    contentDescription = tr("Mês anterior", "Previous month"),
-                    tint = TextPrimary
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .clip(FinflowShapes.Control)
-                    .clickable { showDialog = true }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                AnimatedContent(
-                    targetState = localizedTitle,
-                    transitionSpec = {
-                        (slideInVertically(
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy)
-                        ) { height -> height / 2 } + fadeIn(tween(180)))
-                            .togetherWith(
-                                slideOutVertically(
-                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioNoBouncy)
-                                ) { height -> -height / 2 } + fadeOut(tween(140))
-                            )
-                    },
-                    label = "MonthFlipRegular"
-                ) { title ->
-                    Text(
-                        text = title,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Outlined.ArrowDropDown,
-                    contentDescription = tr("Selecionar mês", "Select month"),
-                    tint = AccentBlue,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-
-            IconButton(onClick = onNextMonth) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = tr("Mês seguinte", "Next month"),
-                    tint = TextPrimary
-                )
-            }
+            Text(
+                text = localizedTitle,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = tr("Selecionar mês", "Select month"), tint = TextPrimary)
+        }
+        IconButton(onClick = onNextMonth, modifier = Modifier.size(40.dp, 48.dp)) {
+            Icon(Icons.Outlined.ChevronRight, contentDescription = tr("Mês seguinte", "Next month"), tint = TextPrimary)
         }
     }
 
@@ -250,9 +131,8 @@ fun MonthPickerDialog(
     ) {
         Column(
             modifier = Modifier
-                .clip(FinflowShapes.Control)
+                .clip(FinflowShapes.Card)
                 .background(DarkSurface)
-                .border(1.dp, DarkBorder, FinflowShapes.Control)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -283,7 +163,7 @@ fun MonthPickerDialog(
                             text = year.toString(),
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else TextSecondary
+                            color = if (isSelected) FinflowTextInverse else TextSecondary
                         )
                     }
                 }
@@ -315,11 +195,6 @@ fun MonthPickerDialog(
                                             else -> DarkSurfaceHighlight
                                         }
                                     )
-                                    .border(
-                                        1.dp,
-                                        if (isCurrentSelection) AccentBlue else DarkBorder,
-                                        FinflowShapes.Control
-                                    )
                                     .clickable {
                                         onMonthSelected(activeYear * 100 + monthIdx)
                                     }
@@ -330,7 +205,7 @@ fun MonthPickerDialog(
                                     text = monthLabel,
                                     fontSize = 13.sp,
                                     fontWeight = if (isCurrentSelection) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isCurrentSelection) Color.White else TextPrimary
+                                    color = if (isCurrentSelection) FinflowTextInverse else TextPrimary
                                 )
                             }
                         }

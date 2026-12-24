@@ -9,6 +9,23 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [3.0.0] — 2026-12-24 (Major Release)
+### Alterado
+- **Design novo "Blocos"** em toda a app: blocos de cor com área proporcional ao valor, letra Rubik, uma cor fixa por categoria, modo claro e escuro. Dados, cálculos e segurança não mudam.
+- **Onde gastaste** fica à vista na Análise do mês, com Contextos e Lojas; tocar numa linha mostra os movimentos. "Como pagaste" funciona da mesma forma.
+- **Conta** organizada em seis blocos; o modo claro, escuro ou automático passa para lá.
+- Apagar uma aplicação de investimento pede confirmação.
+
+### Adicionado
+- **Quatro designs na mesma app:** Clássico, Blocos, Extrato e Nível, escolhidos na Conta, em claro e escuro. O logótipo (a carteira) muda com o design.
+- **Globo nas viagens:** globo com os limites reais dos países; roda, aproxima-se e pinta os visitados. Toca num país para o marcar como visitado, mesmo sem viagem. Mostra países, continentes e dias em viagem. Cada viagem pode ter até 4 países.
+- **Viagens fictícias na Demo.**
+- **Fazer a mala:** pôr gastos numa viagem com um toque, por dia ou todos os visíveis, com a mala a encher-se de blocos por categoria; separadores Na viagem, Antes, Depois e Tudo. "Novo gasto" regista logo na viagem aberta.
+- Ligar um reembolso à despesa original, escolher o contexto e reutilizar lojas recentes ao registar um movimento.
+
+### Removido
+- "Filtrar" e "Transição automática" nos Orçamentos (não faziam nada) e a meta inventada de 3.000 € no Início.
+
 ## [2.13.0] — 2026-12-09 (Minor Release)
 ### Alterado
 - **Formas** num só sítio (`FinflowShapes` + `MaterialTheme.shapes`): cartões, folhas e painéis com raio 12; botões, campos, etiquetas e seletores com raio 8.

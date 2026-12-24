@@ -1,5 +1,6 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.domain.model.AppDesign
 import com.financas.app.core.i18n.tr
 
 import androidx.lifecycle.ViewModel
@@ -42,6 +43,7 @@ data class AccountUiState(
     val defaultCurrency: String = "EUR (€)",
     val monthlyCycleDay: Int = 1,
     val themeMode: String = "SYSTEM",
+    val appDesign: AppDesign = AppDesign.DEFAULT,
     val appLanguage: String = "EN",
     val parentCategories: List<CategoryEntity> = emptyList(),
     val subcategoriesByParent: Map<String, List<CategoryEntity>> = emptyMap(),
@@ -88,6 +90,7 @@ class AccountViewModel(
             defaultCurrency = userProfileStore?.getDefaultCurrency() ?: "EUR (€)",
             monthlyCycleDay = userProfileStore?.getMonthlyCycleDay() ?: 1,
             themeMode = userProfileStore?.getThemeMode() ?: "SYSTEM",
+            appDesign = userProfileStore?.getAppDesign() ?: AppDesign.DEFAULT,
             appLanguage = userProfileStore?.getAppLanguage() ?: "EN",
             isBiometricsEnabled = biometricLockGate.isBiometricsEnabled(),
             lockTimeoutMs = biometricLockGate.lockTimeoutMs()
@@ -107,6 +110,11 @@ class AccountViewModel(
             viewModelScope.launch {
                 store.themeModeFlow.collect { mode ->
                     _uiState.update { it.copy(themeMode = mode) }
+                }
+            }
+            viewModelScope.launch {
+                store.appDesignFlow.collect { design ->
+                    _uiState.update { it.copy(appDesign = design) }
                 }
             }
             viewModelScope.launch {
@@ -458,6 +466,17 @@ class AccountViewModel(
         _uiState.update { it.copy(themeMode = mode, message = msg) }
     }
 
+    fun updateAppDesign(design: AppDesign) {
+        if (design == _uiState.value.appDesign) return
+        userProfileStore?.setAppDesign(design)
+        _uiState.update {
+            it.copy(
+                appDesign = design,
+                message = tr("Design alterado. O logótipo no telemóvel muda quando saíres da app.", "Design changed. The phone icon changes when you leave the app.")
+            )
+        }
+    }
+
     fun updateAppLanguage(lang: String) {
         val uppercase = lang.uppercase()
         userProfileStore?.setAppLanguage(uppercase)
@@ -503,6 +522,7 @@ class AccountViewModel(
                 pendingTransactionDao = pendingTransactionDao,
                 clearExisting = true
             )
+            tripDao?.let { com.financas.app.data.seed.DemoTripSeeder.reset(it, transactionDao, userProfileStore) }
             _uiState.update { it.copy(isLoading = false, message = tr("Dados de demonstração repostos com sucesso.", "Demo data restored successfully.")) }
         }
     }
