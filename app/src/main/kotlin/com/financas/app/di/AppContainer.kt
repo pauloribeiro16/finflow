@@ -48,6 +48,7 @@ interface AppContainer {
     val sessionBackgroundClock: SessionBackgroundClock
     val appUpdateManager: com.financas.app.data.updater.AppUpdateManager
     val settingsBackupManager: com.financas.app.data.repository.SettingsBackupManager
+    val autoBackupManager: com.financas.app.data.backup.AutoBackupManager
     val quoteService: com.financas.app.data.network.QuoteService
     val portfolioMarketSyncUseCase: com.financas.app.domain.usecase.PortfolioMarketSyncUseCase
 }
@@ -156,19 +157,29 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val appUpdateManager: com.financas.app.data.updater.AppUpdateManager by lazy {
         com.financas.app.data.updater.AppUpdateManager(
             context = context,
-            backupProvider = {
-                backupSerializer.exportToJson(
-                    categoryDao.getAllSync(),
-                    transactionDao.getAllSync(),
-                    budgetDao.getAllSync(),
-                    goalDao.getAllSync(),
-                    investmentAssetDao.getAllSync(),
-                    settings = settingsBackupManager.snapshot(),
-                    trips = tripDao.getAllSync()
-                )
-            }
+            backupProvider = { exportAllJson() }
         )
     }
+
+    override val autoBackupManager: com.financas.app.data.backup.AutoBackupManager by lazy {
+        com.financas.app.data.backup.AutoBackupManager(
+            store = com.financas.app.data.backup.PrefsAutoBackupStore(context),
+            passwords = com.financas.app.data.backup.KeystoreAutoBackupPasswordStore(File(context.filesDir, "auto_backup_password.enc")),
+            folder = com.financas.app.data.backup.DocumentAutoBackupFolder(context),
+            countTransactions = { transactionDao.count() },
+            exportJson = { exportAllJson() }
+        )
+    }
+
+    private suspend fun exportAllJson(): String = backupSerializer.exportToJson(
+        categoryDao.getAllSync(),
+        transactionDao.getAllSync(),
+        budgetDao.getAllSync(),
+        goalDao.getAllSync(),
+        investmentAssetDao.getAllSync(),
+        settings = settingsBackupManager.snapshot(),
+        trips = tripDao.getAllSync()
+    )
 
     override val quoteService: com.financas.app.data.network.QuoteService by lazy {
         com.financas.app.data.network.YahooFinanceQuoteService()

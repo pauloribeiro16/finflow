@@ -17,11 +17,25 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "3.0.0"
-    const val CURRENT_BUILD = 36
+    const val CURRENT_VERSION = "3.1.0"
+    const val CURRENT_BUILD = 37
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "3.1.0",
+            buildCode = 37,
+            date = "24 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Cópia automática diária",
+            description = "As tuas cópias passam a fazer-se sozinhas, protegidas e na pasta que escolheres.",
+            changes = listOf(
+                "Em Conta, Cópias de segurança, podes ligar uma cópia por dia para uma pasta tua, por exemplo no Google Drive.",
+                "Cada cópia tem palavra-passe e fica com a data no nome; guardam-se as 7 mais recentes.",
+                "Vês quando foi a última cópia e és avisado na Conta se alguma falhar.",
+                "O Início já não mostra \"Sem despesas\" por instantes ao abrir."
+            )
+        ),
         AppRelease(
             version = "3.0.0",
             buildCode = 36,

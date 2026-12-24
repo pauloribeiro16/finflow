@@ -23,7 +23,8 @@ A sua privacidade é a nossa prioridade absoluta. O **Finflow** guarda os seus d
 - **Zero Anúncios e Rastreio:** O Finflow não inclui SDKs de publicidade, nem ferramentas de telemetria invasiva ou rastreadores de comportamento.
 
 ## 4. Cópias de Segurança (Backups)
-- As funcionalidades de exportação (JSON/CSV) só criam ficheiros no local que o utilizador escolher no seletor do Android (armazenamento do dispositivo ou um fornecedor de nuvem pessoal, ex.: Google Drive). Estes ficheiros **não são encriptados**: guarde-os num local seguro.
+- As funcionalidades de exportação (JSON/CSV) só criam ficheiros no local que o utilizador escolher no seletor do Android (armazenamento do dispositivo ou um fornecedor de nuvem pessoal, ex.: Google Drive). A cópia `.finflow` é cifrada com a palavra-passe que escolher; os ficheiros JSON e CSV **não são cifrados**: guarde-os num local seguro.
+- **Cópia automática diária (opcional, desligada por omissão):** se a ativar em Conta → Cópias de segurança, o Finflow guarda uma cópia por dia, cifrada com a sua palavra-passe, na pasta que escolher, e apaga apenas as cópias automáticas que ele próprio criou além das 7 mais recentes. Se a pasta for de um serviço de nuvem (ex.: Google Drive), esse serviço recebe o ficheiro cifrado. A palavra-passe fica guardada só no telemóvel, cifrada com uma chave do Android Keystore. Pode desligar a qualquer momento; as cópias já feitas ficam na pasta.
 - Antes de cada atualização, é guardada uma cópia de segurança no armazenamento **privado** da aplicação (inacessível a outras apps), cifrada com uma chave do Android Keystore, mantendo apenas as 3 mais recentes.
 - Os dados da aplicação são excluídos das cópias de segurança automáticas do Android e da transferência entre dispositivos; para mudar de telemóvel, exporte e restaure um backup.
 

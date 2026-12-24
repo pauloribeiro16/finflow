@@ -9,6 +9,12 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [3.1.0] — 2026-12-24 (Minor Release)
+### Adicionado
+- **Cópia automática diária** (desligada por omissão): um ficheiro `.finflow` cifrado por dia na pasta escolhida pelo utilizador, com as 7 mais recentes. A palavra-passe fica no telemóvel, cifrada com o Android Keystore. Mostra a última cópia e avisa quando falha; nunca guarda uma cópia vazia.
+### Corrigido
+- O Início mostrava "Sem despesas neste mês" por instantes enquanto carregava.
+
 ## [3.0.0] — 2026-12-24 (Major Release)
 ### Alterado
 - **Design novo "Blocos"** em toda a app: blocos de cor com área proporcional ao valor, letra Rubik, uma cor fixa por categoria, modo claro e escuro. Dados, cálculos e segurança não mudam.

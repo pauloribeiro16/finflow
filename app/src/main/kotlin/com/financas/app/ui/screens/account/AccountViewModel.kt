@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 data class GoalWithProgress(
@@ -74,6 +76,7 @@ class AccountViewModel(
     private val appUpdateManager: com.financas.app.data.updater.AppUpdateManager? = null,
     private val settingsBackupManager: com.financas.app.data.repository.SettingsBackupManager? = null,
     private val tripDao: com.financas.app.data.db.TripDao? = null,
+    private val autoBackupManager: com.financas.app.data.backup.AutoBackupManager? = null,
     private val runInTransaction: suspend (suspend () -> RestoreResult) -> RestoreResult = { block -> block() },
     private val todayYearMonth: () -> Int = {
         LocalDate.now().let { it.year * 100 + it.monthValue }
@@ -82,6 +85,9 @@ class AccountViewModel(
 
     val updateState: StateFlow<com.financas.app.data.updater.UpdateUiState> =
         appUpdateManager?.state ?: MutableStateFlow(com.financas.app.data.updater.UpdateUiState.Idle)
+
+    val autoBackupState: StateFlow<com.financas.app.data.backup.AutoBackupState> =
+        autoBackupManager?.state ?: MutableStateFlow(com.financas.app.data.backup.AutoBackupState())
 
     private val _uiState = MutableStateFlow(
         AccountUiState(
@@ -192,6 +198,26 @@ class AccountViewModel(
             GoalWithProgress(goal, goalProgressCalculator.calculate(goal, goalTxs, now))
         }
         _uiState.update { it.copy(goalItems = items) }
+    }
+
+    fun enableAutoBackup(folderUri: String, folderName: String, password: String, onResult: (Boolean) -> Unit) {
+        val manager = autoBackupManager ?: return
+        viewModelScope.launch {
+            val saved = withContext(NonCancellable) {
+                runCatching { manager.enable(folderUri, folderName, password) }.getOrDefault(false)
+            }
+            onResult(saved)
+        }
+    }
+
+    fun disableAutoBackup() {
+        val manager = autoBackupManager ?: return
+        viewModelScope.launch { withContext(NonCancellable) { runCatching { manager.disable() } } }
+    }
+
+    fun runAutoBackupNow() {
+        val manager = autoBackupManager ?: return
+        viewModelScope.launch { withContext(NonCancellable) { runCatching { manager.runNow() } } }
     }
 
     fun toggleBiometrics(enabled: Boolean) {
@@ -542,6 +568,7 @@ class AccountViewModel(
             appUpdateManager: com.financas.app.data.updater.AppUpdateManager? = null,
             settingsBackupManager: com.financas.app.data.repository.SettingsBackupManager? = null,
             tripDao: com.financas.app.data.db.TripDao? = null,
+            autoBackupManager: com.financas.app.data.backup.AutoBackupManager? = null,
             runInTransaction: suspend (suspend () -> RestoreResult) -> RestoreResult = { block -> block() }
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -560,6 +587,7 @@ class AccountViewModel(
                     appUpdateManager = appUpdateManager,
                     settingsBackupManager = settingsBackupManager,
                     tripDao = tripDao,
+                    autoBackupManager = autoBackupManager,
                     runInTransaction = runInTransaction
                 ) as T
             }

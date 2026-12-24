@@ -26,7 +26,9 @@ internal fun BackupPasswordDialog(
     confirmMode: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    onExportPlain: (() -> Unit)? = null
+    onExportPlain: (() -> Unit)? = null,
+    confirmLabel: String? = null,
+    note: String? = null
 ) {
     var password by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
@@ -41,7 +43,7 @@ internal fun BackupPasswordDialog(
     BlockDialog(
         title = if (confirmMode) tr("Proteger a cópia", "Protect the copy") else tr("Cópia protegida", "Protected copy"),
         onDismiss = onDismiss,
-        confirmLabel = if (confirmMode) tr("Exportar", "Export") else tr("Abrir", "Open"),
+        confirmLabel = confirmLabel ?: if (confirmMode) tr("Exportar", "Export") else tr("Abrir", "Open"),
         confirmEnabled = valid,
         onConfirm = {
             val value = password
@@ -58,6 +60,9 @@ internal fun BackupPasswordDialog(
             lineHeight = 20.sp,
             color = FinflowTextSecondary
         )
+        if (note != null) {
+            Text(note, fontSize = 14.sp, lineHeight = 20.sp, color = FinflowTextSecondary)
+        }
         BlockInput(tr("Palavra-passe", "Password"), password, { password = it }, password = true, keyboardOptions = passwordKeyboard)
         if (confirmMode && password.isNotEmpty()) {
             val (label, color, fraction) = when (strength) {

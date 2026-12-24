@@ -52,6 +52,8 @@ import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.util.copyImageDownscaled
 import com.financas.app.ui.util.readTextLimited
 import com.financas.app.ui.util.writeTextToUri
+import com.financas.app.data.backup.AutoBackupJobService
+import com.financas.app.data.backup.DocumentAutoBackupFolder
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -75,6 +77,7 @@ fun AccountScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
+    val autoBackupState by viewModel.autoBackupState.collectAsState()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val requestBiometricToggle: (Boolean) -> Unit = { enabled ->
@@ -110,6 +113,8 @@ fun AccountScreen(
     var showAddContextDialog by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
     var showBackupPasswordDialog by remember { mutableStateOf(false) }
+    var showAutoBackupPasswordDialog by remember { mutableStateOf(false) }
+    var pendingAutoBackupPassword by remember { mutableStateOf<String?>(null) }
     var pendingExportPassword by remember { mutableStateOf<String?>(null) }
     var pendingEncryptedImport by remember { mutableStateOf<String?>(null) }
     var showAddBudgetDialog by remember { mutableStateOf(false) }
@@ -224,6 +229,28 @@ fun AccountScreen(
         }
     }
 
+    val autoBackupFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri: Uri? ->
+        val password = pendingAutoBackupPassword
+        pendingAutoBackupPassword = null
+        if (uri != null && password != null) {
+            if (DocumentAutoBackupFolder.keepAccess(context, uri)) {
+                DocumentAutoBackupFolder.releaseAccess(context, except = uri)
+                viewModel.enableAutoBackup(uri.toString(), DocumentAutoBackupFolder.displayName(context, uri), password) { saved ->
+                    if (viewModel.autoBackupState.value.isEnabled) AutoBackupJobService.schedule(context)
+                    Toast.makeText(
+                        context,
+                        if (saved) tr("Primeira cópia guardada.", "First copy saved.") else tr("Não foi possível guardar a primeira cópia.", "Could not save the first copy."),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } else {
+                Toast.makeText(context, tr("Esta pasta não deixa guardar cópias. Escolhe outra.", "This folder does not allow saving copies. Choose another."), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     val routeImportContent: (String) -> Unit = { content ->
         if (com.financas.app.data.repository.BackupCrypto.isEncrypted(content)) {
             pendingEncryptedImport = content
@@ -274,6 +301,7 @@ fun AccountScreen(
         if (current == null) {
             AccountHome(
                 uiState = uiState,
+                autoBackup = autoBackupState,
                 profileBitmap = profileBitmap,
                 initials = initials,
                 onAvatarClick = {
@@ -330,7 +358,20 @@ fun AccountScreen(
                         csvExportLauncher.launch("movimentos_financas_${System.currentTimeMillis()}.csv")
                     }
                 },
-                onRestore = { showRestoreDialog = true }
+                onRestore = { showRestoreDialog = true },
+                autoBackup = autoBackupState,
+                onToggleAutoBackup = { enabled ->
+                    if (enabled) {
+                        requireAuthIfLockEnabled(context, tr("Confirme para ativar a cópia automática", "Confirm to turn on automatic backup")) {
+                            showAutoBackupPasswordDialog = true
+                        }
+                    } else {
+                        AutoBackupJobService.cancel(context)
+                        DocumentAutoBackupFolder.releaseAccess(context)
+                        viewModel.disableAutoBackup()
+                    }
+                },
+                onRunAutoBackup = { viewModel.runAutoBackupNow() }
             )
             AccountPage.SECURITY -> SecurityPage(
                 uiState = uiState,
@@ -382,6 +423,21 @@ fun AccountScreen(
                 expectExternalFlow(context)
                 jsonExportLauncher.launch("backup_financas_${System.currentTimeMillis()}.json")
             }
+        )
+    }
+
+    if (showAutoBackupPasswordDialog) {
+        BackupPasswordDialog(
+            confirmMode = true,
+            onDismiss = { showAutoBackupPasswordDialog = false },
+            onConfirm = { password ->
+                showAutoBackupPasswordDialog = false
+                pendingAutoBackupPassword = password
+                expectExternalFlow(context)
+                autoBackupFolderLauncher.launch(null)
+            },
+            confirmLabel = tr("Escolher pasta", "Choose folder"),
+            note = tr("Fica guardada neste telemóvel, também cifrada, para as cópias se fazerem sozinhas.", "It is stored on this phone, also encrypted, so copies can run on their own.")
         )
     }
 

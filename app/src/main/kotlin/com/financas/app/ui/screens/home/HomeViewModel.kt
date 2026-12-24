@@ -93,7 +93,9 @@ data class HomeUiState(
     val portfolioSummary: PortfolioSummary = PortfolioSummary(),
     val investmentAssets: List<InvestmentAssetEntity> = emptyList(),
     val isLoading: Boolean = false
-)
+) {
+    val hasLoadedMonth: Boolean get() = monthlySummary.yearMonth != 0
+}
 
 class HomeViewModel(
     private val transactionDao: TransactionDao,

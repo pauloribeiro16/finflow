@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.financas.app.core.i18n.tr
 import com.financas.app.core.security.SessionLockPolicy
+import com.financas.app.data.backup.AutoBackupProblem
+import com.financas.app.data.backup.AutoBackupState
 import com.financas.app.data.entity.BudgetEntity
 import com.financas.app.data.entity.CategoryEntity
 import com.financas.app.data.entity.GoalEntity
@@ -60,6 +62,9 @@ import com.financas.app.ui.theme.FinflowSurfaceContainer
 import com.financas.app.ui.theme.FinflowSurfaceContainerLow
 import com.financas.app.ui.theme.FinflowTextPrimary
 import com.financas.app.ui.theme.FinflowTextSecondary
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun CategoriesPage(
@@ -116,7 +121,15 @@ internal fun PlansPage(
 }
 
 @Composable
-internal fun BackupPage(onExportBackup: () -> Unit, onExportCsv: () -> Unit, onRestore: () -> Unit) {
+internal fun BackupPage(
+    onExportBackup: () -> Unit,
+    onExportCsv: () -> Unit,
+    onRestore: () -> Unit,
+    autoBackup: AutoBackupState,
+    onToggleAutoBackup: (Boolean) -> Unit,
+    onRunAutoBackup: () -> Unit
+) {
+    AutoBackupCard(autoBackup, onToggleAutoBackup, onRunAutoBackup)
     ActionBlock(
         tr("Guardar uma cópia", "Save a copy"),
         tr("Movimentos, categorias, orçamentos e metas, num ficheiro com palavra-passe.", "Transactions, categories, budgets and goals, in a password-protected file."),
@@ -139,6 +152,51 @@ internal fun BackupPage(onExportBackup: () -> Unit, onExportCsv: () -> Unit, onR
         onRestore
     )
 }
+
+@Composable
+private fun AutoBackupCard(state: AutoBackupState, onToggle: (Boolean) -> Unit, onRunNow: () -> Unit) {
+    BlockCard {
+        BlockSwitchRow(
+            tr("Cópia automática diária", "Daily automatic backup"),
+            state.isEnabled,
+            onToggle,
+            subtitle = tr("Guarda uma cópia com palavra-passe por dia na pasta que escolheres, por exemplo no Google Drive. Ficam as 7 mais recentes. Os pendentes não vão na cópia.", "Saves one password-protected copy a day in the folder you choose, for example in Google Drive. The 7 most recent are kept. Pending entries are not included.")
+        )
+        if (state.isEnabled) {
+            if (state.folderName.isNotBlank()) {
+                Text(tr("Pasta: ${state.folderName}", "Folder: ${state.folderName}"), fontSize = 14.sp, lineHeight = 20.sp, color = FinflowTextPrimary, modifier = Modifier.padding(top = 10.dp))
+            }
+            Text(
+                when {
+                    state.isRunning -> tr("A guardar…", "Saving…")
+                    state.lastSuccessMs > 0L -> tr("Última cópia: ${backupMoment(state.lastSuccessMs)}", "Last copy: ${backupMoment(state.lastSuccessMs)}")
+                    else -> tr("Ainda sem cópias", "No copies yet")
+                },
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                color = FinflowTextPrimary,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            state.problem?.let { problem ->
+                Text(
+                    when (problem) {
+                        AutoBackupProblem.NO_DATA -> tr("A cópia não foi feita porque a app não tem movimentos.", "No copy was made because the app has no transactions.")
+                        AutoBackupProblem.PASSWORD -> tr("Não foi possível ler a palavra-passe. Desliga e volta a ligar a cópia automática.", "The password could not be read. Turn automatic backup off and on again.")
+                        AutoBackupProblem.SAVE -> tr("A última tentativa falhou. Vê se a pasta ainda existe e se há internet, ou desliga e escolhe outra.", "The last attempt failed. Check that the folder still exists and that you are online, or turn it off and choose another.")
+                    },
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    color = BlockPalette.Tomato.content,
+                    modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(FinflowShapes.Control).background(BlockPalette.Tomato.container).padding(12.dp)
+                )
+            }
+            BlockButton(tr("Guardar agora", "Save now"), onRunNow, Modifier.fillMaxWidth().padding(top = 12.dp), BlockPalette.Mint, enabled = !state.isRunning, height = 48.dp, fontSize = 15.sp)
+        }
+    }
+}
+
+private fun backupMoment(epochMs: Long): String =
+    DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
 
 @Composable
 internal fun SecurityPage(
@@ -181,7 +239,7 @@ internal fun SecurityPage(
     }
     BlockSection(tr("Privacidade: Dados Locais", "Privacy: Local Data"), Modifier.padding(top = 12.dp))
     Text(
-        tr("Todos os seus dados financeiros, nome e fotografia estão salvaguardados exclusivamente na memória segura deste telemóvel. O Finflow não possui servidores, telemetria nem rastreadores externos. Liga-se apenas ao GitHub, para procurar atualizações, e ao Yahoo Finance, para cotações dos tickers que guardar. As consultas automáticas a ambos podem ser desativadas em Versão.", "All your financial data, name and photo are kept only in this phone's secure storage. Finflow has no servers, telemetry or external trackers. It only connects to GitHub, to check for updates, and to Yahoo Finance, for quotes of the tickers you save. Automatic checks for both can be turned off under Version."),
+        tr("Todos os seus dados financeiros, nome e fotografia estão salvaguardados na memória segura deste telemóvel. Só saem daqui nas cópias que guardares ou se ligares a cópia automática, sempre para o sítio que escolheres. O Finflow não possui servidores, telemetria nem rastreadores externos. Liga-se apenas ao GitHub, para procurar atualizações, e ao Yahoo Finance, para cotações dos tickers que guardar. As consultas automáticas a ambos podem ser desativadas em Versão.", "All your financial data, name and photo are kept in this phone's secure storage. They only leave it in copies you save or if you turn on automatic backup, always to the place you choose. Finflow has no servers, telemetry or external trackers. It only connects to GitHub, to check for updates, and to Yahoo Finance, for quotes of the tickers you save. Automatic checks for both can be turned off under Version."),
         fontSize = 14.sp,
         lineHeight = 20.sp,
         color = FinflowTextSecondary

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.financas.app.BuildConfig
 import com.financas.app.core.i18n.tr
+import com.financas.app.data.backup.AutoBackupState
 import com.financas.app.data.service.FinancialNotificationListenerService
 import com.financas.app.domain.model.AppDesign
 import com.financas.app.ui.components.BlockButton
@@ -62,6 +63,7 @@ import com.financas.app.ui.theme.FinflowTextSecondary
 @Composable
 internal fun AccountHome(
     uiState: AccountUiState,
+    autoBackup: AutoBackupState,
     profileBitmap: ImageBitmap?,
     initials: String,
     onAvatarClick: () -> Unit,
@@ -107,10 +109,15 @@ internal fun AccountHome(
         Icon(Icons.Outlined.Edit, contentDescription = tr("Editar perfil", "Edit profile"), tint = FinflowTextPrimary)
     }
 
+    val backupDetail = when {
+        autoBackup.problem != null -> tr("a cópia automática falhou", "automatic backup failed")
+        autoBackup.isEnabled -> tr("automática ligada", "automatic on")
+        else -> ".finflow, CSV"
+    }
     val tiles = listOf(
         AccountTile(AccountPage.CATEGORIES, Icons.Outlined.Category, tr("$categoryCount categorias", "$categoryCount categories"), BlockPalette.Sky),
         AccountTile(AccountPage.PLANS, Icons.Outlined.Flag, tr("${uiState.budgets.size} e ${uiState.goalItems.size}", "${uiState.budgets.size} and ${uiState.goalItems.size}"), BlockPalette.Sun),
-        AccountTile(AccountPage.BACKUP, Icons.Outlined.Save, ".finflow, CSV", BlockPalette.Mint),
+        AccountTile(AccountPage.BACKUP, Icons.Outlined.Save, backupDetail, BlockPalette.Mint),
         AccountTile(AccountPage.SECURITY, Icons.Outlined.Lock, if (uiState.isBiometricsEnabled) tr("bloqueio ligado", "lock on") else tr("bloqueio desligado", "lock off"), BlockPalette.Tomato),
         AccountTile(AccountPage.CAPTURE, Icons.Outlined.Notifications, if (captureOn) tr("ativa", "on") else tr("desligada", "off"), BlockPalette.Pink),
         AccountTile(AccountPage.VERSION, Icons.Outlined.Info, BuildConfig.VERSION_NAME, BlockPalette.Stone)

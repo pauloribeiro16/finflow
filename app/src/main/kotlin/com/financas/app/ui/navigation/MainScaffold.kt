@@ -213,6 +213,7 @@ fun MainScaffold(
             userProfileStore = container.userProfileStore,
             appUpdateManager = container.appUpdateManager,
             settingsBackupManager = container.settingsBackupManager,
+            autoBackupManager = container.autoBackupManager,
             tripDao = container.tripDao,
             runInTransaction = { block -> container.database.withTransaction { block() } }
         )

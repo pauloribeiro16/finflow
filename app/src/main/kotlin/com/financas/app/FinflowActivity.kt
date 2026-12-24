@@ -141,6 +141,11 @@ class FinflowActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as FinancasApplication).runAutoBackupIfDue()
+    }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {

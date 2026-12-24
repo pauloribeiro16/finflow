@@ -19,6 +19,9 @@ class FinancasApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = DefaultAppContainer(this)
+        if (container.autoBackupManager.state.value.isEnabled) {
+            com.financas.app.data.backup.AutoBackupJobService.schedule(this)
+        }
 
         applicationScope.launch {
             runCatching { com.financas.app.data.updater.AppUpdateManager.cleanupStaleDownloads(this@FinancasApplication) }
@@ -40,5 +43,10 @@ class FinancasApplication : Application() {
                 com.financas.app.data.seed.DemoTripSeeder.seedIfMissing(container.tripDao, container.transactionDao, container.userProfileStore)
             }
         }
+    }
+
+    fun runAutoBackupIfDue() {
+        if (!container.autoBackupManager.state.value.isEnabled) return
+        applicationScope.launch { runCatching { container.autoBackupManager.runIfDue() } }
     }
 }

@@ -109,3 +109,9 @@ Fonte: `contracts/CONTRACT-phase-22.md`.
 Os países de uma viagem são as bandeiras do campo `emoji` (`Countries.inEmoji`, até 4), por isso não houve mudança de esquema. Os marcados à mão ficam em `UserProfileStore.visitedCountriesFlow` e vão no backup (`visitedCountries`).
 Mapa: `assets/world_borders.txt`, simplificado de Natural Earth 1:50m (domínio público, nvkelso/natural-earth-vector), coordenadas em 1/20 de grau e lados partilhados entre vizinhos. Projeção em `GlobeProjection`, sem rede nem bibliotecas.
 Gotcha: o Natural Earth mostra quem controla o território, não uma posição legal (ex.: Crimeia); os testes do globo leem o ficheiro real.
+
+## 2026-12-24 — Cópia automática diária (fase 23)
+`AutoBackupManager` (puro, testado) + `AutoBackupJobService` com o `JobScheduler` do Android, sem dependências nem autorizações novas. O trabalho verifica de 8 em 8 h e só grava se passaram 20 h; a app também verifica ao abrir. Depois de reiniciar o telemóvel, volta a agendar quando o processo arranca (abrir a app ou o leitor de notificações).
+Proteções: ficheiro novo com data em cada cópia, relido e comparado; nunca grava com 0 movimentos; não apaga cópias antigas se os movimentos caírem para menos de metade; só apaga as que criou.
+Gotcha: o Google Drive já aceita `OPEN_DOCUMENT_TREE` (raiz com `FLAG_SUPPORTS_IS_CHILD`), confirmado num telemóvel com Android 17.
+Fonte: `contracts/CONTRACT-phase-23.md`.

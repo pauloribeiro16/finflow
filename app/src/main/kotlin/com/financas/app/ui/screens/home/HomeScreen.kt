@@ -108,7 +108,7 @@ fun HomeScreen(
         onOpenCategory = onOpenCategory,
         onEdit = onEdit
     )
-    when (LocalAppDesign.current) {
+    if (uiState.hasLoadedMonth) when (LocalAppDesign.current) {
         AppDesign.BLOCKS -> HomeBlocks(features)
         AppDesign.CLASSIC -> HomeClassic(features)
         AppDesign.STATEMENT -> HomeStatement(features)
