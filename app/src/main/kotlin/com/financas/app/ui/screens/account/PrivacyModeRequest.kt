@@ -45,6 +45,21 @@ fun requireAuthIfLockEnabled(context: Context, subtitle: String, action: () -> U
     )
 }
 
+fun requireDeviceAuth(context: Context, subtitle: String, action: () -> Unit) {
+    val gate = (context.applicationContext as? com.financas.app.FinancasApplication)?.container?.biometricLockGate
+    if (gate == null || !gate.canEnableLock(context)) {
+        action()
+        return
+    }
+    val activity = context.findActivityForPrompt() ?: return
+    gate.authenticate(
+        activity = activity,
+        subtitle = subtitle,
+        onSuccess = action,
+        onError = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    )
+}
+
 fun expectExternalFlow(context: Context) {
     (context.applicationContext as? com.financas.app.FinancasApplication)
         ?.container?.sessionBackgroundClock?.armExternalFlow(android.os.SystemClock.elapsedRealtime())

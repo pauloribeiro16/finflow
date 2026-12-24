@@ -30,6 +30,11 @@ fun shareText(context: Context, text: String, title: String, mimeType: String) {
     }
 }
 
+fun copySensitiveText(context: Context, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("Finflow", text).apply { markSensitive() })
+}
+
 private fun ClipData.markSensitive() {
     val extras = PersistableBundle()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

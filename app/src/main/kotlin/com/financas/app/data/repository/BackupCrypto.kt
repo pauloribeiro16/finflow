@@ -17,7 +17,7 @@ object BackupCrypto {
     const val FORMAT = "finflow-encrypted-backup"
     const val VERSION = 1
     const val MIN_PASSWORD_LENGTH = 8
-    const val DEFAULT_ITERATIONS = 600_000
+    const val DEFAULT_ITERATIONS = 2_000_000
     private const val MIN_ITERATIONS = 100_000
     private const val MAX_ITERATIONS = 5_000_000
     private const val KDF = "PBKDF2WithHmacSHA256"
@@ -56,6 +56,17 @@ object BackupCrypto {
             .put("iv", encoder.encodeToString(iv))
             .put("data", encoder.encodeToString(cipherText))
             .toString()
+    }
+
+    fun open(envelope: String, typed: String): String {
+        val code = BackupCode.canonicalOrNull(typed)
+        if (code != null && code != typed) {
+            try {
+                return decrypt(envelope, code.toCharArray())
+            } catch (_: WrongBackupPasswordException) {
+            }
+        }
+        return decrypt(envelope, typed.toCharArray())
     }
 
     fun decrypt(envelope: String, password: CharArray): String {

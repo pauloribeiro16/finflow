@@ -155,7 +155,9 @@ class AutoBackupManagerTest {
     fun `disabling forgets password and folder but leaves the copies`() = runTest {
         val manager = manager()
         manager.enable("folder", "Finflow", password)
+        assertEquals(password, manager.savedPassword())
         manager.disable()
+        assertNull(manager.savedPassword())
         assertNull(store.record)
         assertNull(passwords.value)
         assertEquals(1, folder.files.size)

@@ -115,3 +115,7 @@ Gotcha: o Natural Earth mostra quem controla o território, não uma posição l
 Proteções: ficheiro novo com data em cada cópia, relido e comparado; nunca grava com 0 movimentos; não apaga cópias antigas se os movimentos caírem para menos de metade; só apaga as que criou.
 Gotcha: o Google Drive já aceita `OPEN_DOCUMENT_TREE` (raiz com `FLAG_SUPPORTS_IS_CHILD`), confirmado num telemóvel com Android 17.
 Fonte: `contracts/CONTRACT-phase-23.md`.
+
+## 2026-12-24 — Código gerado para as cópias
+A cifra (AES-256-GCM) não era o ponto fraco; a palavra-passe era. `BackupCode` gera 26 caracteres base32 Crockford (130 bits, `SecureRandom`) e o PBKDF2 sobe para 2 milhões de repetições. Argon2id ficou de fora por exigir bibliotecas na app e no dashboard.
+O código com hífens é a própria palavra-passe do formato v1, por isso versões antigas e o dashboard abrem estas cópias se for colado tal como aparece. `BackupCrypto.open` normaliza o que se escreve à mão.

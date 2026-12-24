@@ -82,6 +82,10 @@ class AutoBackupManager(
         }
     }
 
+    suspend fun savedPassword(): String? = withContext(Dispatchers.IO) {
+        if (store.load() == null) null else runCatching { passwords.load() }.getOrNull()
+    }
+
     suspend fun runNow(): Boolean = withContext(Dispatchers.IO) { mutex.withLock { run() } }
 
     suspend fun runIfDue(): Boolean = withContext(Dispatchers.IO) {

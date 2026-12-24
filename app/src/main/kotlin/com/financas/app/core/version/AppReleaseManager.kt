@@ -17,11 +17,25 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "3.1.0"
-    const val CURRENT_BUILD = 37
+    const val CURRENT_VERSION = "3.2.0"
+    const val CURRENT_BUILD = 38
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "3.2.0",
+            buildCode = 38,
+            date = "24 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Cópias mais protegidas",
+            description = "As cópias passam a usar um código aleatório gerado pela app.",
+            changes = listOf(
+                "Ao ligar a cópia automática, a app cria um código de 26 letras e números, impossível de adivinhar na prática. Guarda-o num gestor de palavras-passe.",
+                "Podes voltar a ver o código em Conta, Cópias de segurança, com a impressão digital ou o PIN.",
+                "Ao guardar uma cópia à mão, podes usar o código ou uma palavra-passe tua.",
+                "Cada tentativa de adivinhar a palavra-passe custa mais de três vezes mais. As cópias antigas continuam a abrir."
+            )
+        ),
         AppRelease(
             version = "3.1.0",
             buildCode = 37,

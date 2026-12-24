@@ -54,6 +54,7 @@ import com.financas.app.ui.util.readTextLimited
 import com.financas.app.ui.util.writeTextToUri
 import com.financas.app.data.backup.AutoBackupJobService
 import com.financas.app.data.backup.DocumentAutoBackupFolder
+import com.financas.app.data.repository.BackupCode
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -113,7 +114,9 @@ fun AccountScreen(
     var showAddContextDialog by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
     var showBackupPasswordDialog by remember { mutableStateOf(false) }
-    var showAutoBackupPasswordDialog by remember { mutableStateOf(false) }
+    var newAutoBackupCode by remember { mutableStateOf<String?>(null) }
+    var exportCode by remember { mutableStateOf<String?>(null) }
+    var shownBackupCode by remember { mutableStateOf<String?>(null) }
     var pendingAutoBackupPassword by remember { mutableStateOf<String?>(null) }
     var pendingExportPassword by remember { mutableStateOf<String?>(null) }
     var pendingEncryptedImport by remember { mutableStateOf<String?>(null) }
@@ -348,8 +351,8 @@ fun AccountScreen(
             )
             AccountPage.BACKUP -> BackupPage(
                 onExportBackup = {
-                    requireAuthIfLockEnabled(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
-                        showBackupPasswordDialog = true
+                    requireDeviceAuth(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
+                        viewModel.loadBackupCode { saved -> exportCode = saved?.takeIf { BackupCode.canonicalOrNull(it) == it } ?: BackupCode.generate() }
                     }
                 },
                 onExportCsv = {
@@ -363,7 +366,7 @@ fun AccountScreen(
                 onToggleAutoBackup = { enabled ->
                     if (enabled) {
                         requireAuthIfLockEnabled(context, tr("Confirme para ativar a cópia automática", "Confirm to turn on automatic backup")) {
-                            showAutoBackupPasswordDialog = true
+                            newAutoBackupCode = BackupCode.generate()
                         }
                     } else {
                         AutoBackupJobService.cancel(context)
@@ -371,7 +374,15 @@ fun AccountScreen(
                         viewModel.disableAutoBackup()
                     }
                 },
-                onRunAutoBackup = { viewModel.runAutoBackupNow() }
+                onRunAutoBackup = { viewModel.runAutoBackupNow() },
+                onShowBackupCode = {
+                    requireDeviceAuth(context, tr("Confirme para ver o código das cópias", "Confirm to see the backup code")) {
+                        viewModel.loadBackupCode { saved ->
+                            if (saved != null) shownBackupCode = saved
+                            else Toast.makeText(context, tr("Não foi possível ler o código. Desliga e volta a ligar a cópia automática.", "The code could not be read. Turn automatic backup off and on again."), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
             )
             AccountPage.SECURITY -> SecurityPage(
                 uiState = uiState,
@@ -426,19 +437,40 @@ fun AccountScreen(
         )
     }
 
-    if (showAutoBackupPasswordDialog) {
-        BackupPasswordDialog(
-            confirmMode = true,
-            onDismiss = { showAutoBackupPasswordDialog = false },
-            onConfirm = { password ->
-                showAutoBackupPasswordDialog = false
-                pendingAutoBackupPassword = password
+    newAutoBackupCode?.let { code ->
+        BackupCodeDialog(
+            code = code,
+            confirmLabel = tr("Escolher pasta", "Choose folder"),
+            onDismiss = { newAutoBackupCode = null },
+            onConfirm = {
+                newAutoBackupCode = null
+                pendingAutoBackupPassword = code
                 expectExternalFlow(context)
                 autoBackupFolderLauncher.launch(null)
-            },
-            confirmLabel = tr("Escolher pasta", "Choose folder"),
-            note = tr("Fica guardada neste telemóvel, também cifrada, para as cópias se fazerem sozinhas.", "It is stored on this phone, also encrypted, so copies can run on their own.")
+            }
         )
+    }
+
+    exportCode?.let { code ->
+        BackupCodeDialog(
+            code = code,
+            confirmLabel = tr("Exportar", "Export"),
+            onDismiss = { exportCode = null },
+            onConfirm = {
+                exportCode = null
+                pendingExportPassword = code
+                expectExternalFlow(context)
+                encryptedExportLauncher.launch("backup_financas_${System.currentTimeMillis()}.finflow")
+            },
+            onUseOwnPassword = {
+                exportCode = null
+                showBackupPasswordDialog = true
+            }
+        )
+    }
+
+    shownBackupCode?.let { code ->
+        BackupCodeDialog(code = code, confirmLabel = null, onDismiss = { shownBackupCode = null })
     }
 
     pendingEncryptedImport?.let { envelope ->
@@ -450,7 +482,7 @@ fun AccountScreen(
                 coroutineScope.launch {
                     try {
                         val json = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                            com.financas.app.data.repository.BackupCrypto.decrypt(envelope, password.toCharArray())
+                            com.financas.app.data.repository.BackupCrypto.open(envelope, password)
                         }
                         viewModel.importJson(json)
                     } catch (e: Exception) {

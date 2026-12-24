@@ -9,6 +9,11 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [3.2.0] — 2026-12-24 (Minor Release)
+### Alterado
+- **Código gerado pela app** para as cópias (26 caracteres, 130 bits aleatórios), na cópia automática e, por omissão, na manual. "Ver código" pede impressão digital ou PIN. Ao abrir uma cópia aceita minúsculas, espaços e O/0, I/L/1.
+- PBKDF2 passa de 600 mil para 2 milhões de repetições nas cópias novas; o formato é o mesmo e as antigas continuam a abrir.
+
 ## [3.1.0] — 2026-12-24 (Minor Release)
 ### Adicionado
 - **Cópia automática diária** (desligada por omissão): um ficheiro `.finflow` cifrado por dia na pasta escolhida pelo utilizador, com as 7 mais recentes. A palavra-passe fica no telemóvel, cifrada com o Android Keystore. Mostra a última cópia e avisa quando falha; nunca guarda uma cópia vazia.

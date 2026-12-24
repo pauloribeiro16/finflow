@@ -127,12 +127,13 @@ internal fun BackupPage(
     onRestore: () -> Unit,
     autoBackup: AutoBackupState,
     onToggleAutoBackup: (Boolean) -> Unit,
-    onRunAutoBackup: () -> Unit
+    onRunAutoBackup: () -> Unit,
+    onShowBackupCode: () -> Unit
 ) {
-    AutoBackupCard(autoBackup, onToggleAutoBackup, onRunAutoBackup)
+    AutoBackupCard(autoBackup, onToggleAutoBackup, onRunAutoBackup, onShowBackupCode)
     ActionBlock(
         tr("Guardar uma cópia", "Save a copy"),
-        tr("Movimentos, categorias, orçamentos e metas, num ficheiro com palavra-passe.", "Transactions, categories, budgets and goals, in a password-protected file."),
+        tr("Movimentos, categorias, orçamentos e metas, num ficheiro cifrado.", "Transactions, categories, budgets and goals, in an encrypted file."),
         Icons.Outlined.FileUpload,
         BlockPalette.Mint,
         onExportBackup
@@ -154,13 +155,13 @@ internal fun BackupPage(
 }
 
 @Composable
-private fun AutoBackupCard(state: AutoBackupState, onToggle: (Boolean) -> Unit, onRunNow: () -> Unit) {
+private fun AutoBackupCard(state: AutoBackupState, onToggle: (Boolean) -> Unit, onRunNow: () -> Unit, onShowCode: () -> Unit) {
     BlockCard {
         BlockSwitchRow(
             tr("Cópia automática diária", "Daily automatic backup"),
             state.isEnabled,
             onToggle,
-            subtitle = tr("Guarda uma cópia com palavra-passe por dia na pasta que escolheres, por exemplo no Google Drive. Ficam as 7 mais recentes. Os pendentes não vão na cópia.", "Saves one password-protected copy a day in the folder you choose, for example in Google Drive. The 7 most recent are kept. Pending entries are not included.")
+            subtitle = tr("Guarda uma cópia cifrada por dia na pasta que escolheres, por exemplo no Google Drive. Ficam as 7 mais recentes. Os pendentes não vão na cópia.", "Saves one encrypted copy a day in the folder you choose, for example in Google Drive. The 7 most recent are kept. Pending entries are not included.")
         )
         if (state.isEnabled) {
             if (state.folderName.isNotBlank()) {
@@ -181,7 +182,7 @@ private fun AutoBackupCard(state: AutoBackupState, onToggle: (Boolean) -> Unit, 
                 Text(
                     when (problem) {
                         AutoBackupProblem.NO_DATA -> tr("A cópia não foi feita porque a app não tem movimentos.", "No copy was made because the app has no transactions.")
-                        AutoBackupProblem.PASSWORD -> tr("Não foi possível ler a palavra-passe. Desliga e volta a ligar a cópia automática.", "The password could not be read. Turn automatic backup off and on again.")
+                        AutoBackupProblem.PASSWORD -> tr("Não foi possível ler o código. Desliga e volta a ligar a cópia automática.", "The code could not be read. Turn automatic backup off and on again.")
                         AutoBackupProblem.SAVE -> tr("A última tentativa falhou. Vê se a pasta ainda existe e se há internet, ou desliga e escolhe outra.", "The last attempt failed. Check that the folder still exists and that you are online, or turn it off and choose another.")
                     },
                     fontSize = 14.sp,
@@ -191,6 +192,7 @@ private fun AutoBackupCard(state: AutoBackupState, onToggle: (Boolean) -> Unit, 
                 )
             }
             BlockButton(tr("Guardar agora", "Save now"), onRunNow, Modifier.fillMaxWidth().padding(top = 12.dp), BlockPalette.Mint, enabled = !state.isRunning, height = 48.dp, fontSize = 15.sp)
+            BlockButton(tr("Ver código", "Show code"), onShowCode, Modifier.fillMaxWidth().padding(top = 8.dp), BlockPalette.Neutral, height = 48.dp, fontSize = 15.sp)
         }
     }
 }

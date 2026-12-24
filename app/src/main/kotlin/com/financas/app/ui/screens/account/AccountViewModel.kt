@@ -215,6 +215,10 @@ class AccountViewModel(
         viewModelScope.launch { withContext(NonCancellable) { runCatching { manager.disable() } } }
     }
 
+    fun loadBackupCode(onResult: (String?) -> Unit) {
+        viewModelScope.launch { onResult(autoBackupManager?.savedPassword()) }
+    }
+
     fun runAutoBackupNow() {
         val manager = autoBackupManager ?: return
         viewModelScope.launch { withContext(NonCancellable) { runCatching { manager.runNow() } } }
