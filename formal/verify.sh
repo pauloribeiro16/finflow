@@ -17,6 +17,7 @@ MODELS=(
   "NotificationCaptureSecurity"
   "BackupAtomicRestore"
   "PortfolioMarketSync"
+  "FinancialLedgerConservation"
 )
 
 TLC_STATUS=0
@@ -32,9 +33,10 @@ for m in "${MODELS[@]}"; do
 done
 
 echo ""
-echo "=== 2/2: Running Kotlin Formal Security & Domain Invariant Suites ==="
+echo "=== 2/2: Running Kotlin Formal Security, Domain & Formula Invariant Suites ==="
 ./gradlew :app:testProdDebugUnitTest \
   --tests "com.financas.app.security.SecurityFormalPropertiesTest" \
-  --tests "com.financas.app.security.DomainAndSecurityInvariantsTest"
+  --tests "com.financas.app.security.DomainAndSecurityInvariantsTest" \
+  --tests "com.financas.app.domain.FinancialFormulasFormalTest"
 
 exit "$TLC_STATUS"

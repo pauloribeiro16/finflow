@@ -12,6 +12,31 @@ Repos irmãos (mesmo programa): MusicaApp, financial-adviser, macro-forecasting-
 > **Fonte única de verdade operacional para agentes de IA.**
 > Arquitetura detalhada em [`PLANO_ARQUITETURA.md`](./PLANO_ARQUITETURA.md) e contratos de execução em [`GOAL_DECOMPOSITION.md`](./GOAL_DECOMPOSITION.md) + [`contracts/`](./contracts/).
 
+## 0. Regras do utilizador (aprovadas a 2026-12-22)
+
+Vêm de correções reais. Têm prioridade sobre o resto deste ficheiro. Máximo 15: para entrar uma nova, o utilizador aprova.
+
+**Telemóvel e testes**
+1. Nunca correr testes instrumentados (`connected*AndroidTest`) nem alterar dados no telemóvel do utilizador. Só instalar versões aprovadas, abrir e ler (`uiautomator dump`).
+2. Só usar o emulador com OK do utilizador (o computador fica sem memória). Validar com testes JVM, lint e build.
+3. `UP-TO-DATE` no Gradle quer dizer que os testes não correram. Repetir com `--rerun` antes de dizer que passam.
+
+**Dados pessoais**
+4. Nenhum dado pessoal em commits, incluindo testes, documentos e nomes de ficheiros: o repositório é público. Nos exemplos, usar "Café Central".
+5. Não adivinhar a que viagem ou grupo pertence um gasto (datas, etiquetas ou comerciantes não chegam). O utilizador escolhe à mão.
+6. Ler os Excel do utilizador célula a célula e confirmar os totais com a folha. Os formatos são irregulares e um script cego perde dados.
+
+**Como a app funciona**
+7. Tudo o que é automático fica pendente. Escolher uma categoria nunca grava sem "Confirmar".
+8. Nunca criar despesas fixas automaticamente. O "plafond" foi retirado a pedido do utilizador e não volta; `isFixed` é só uma etiqueta de análise.
+9. Um reembolso abate à despesa original (`NetExpenseCalculator`), não conta como rendimento.
+10. O mês escolhido é o mesmo em todos os separadores.
+
+**Aspeto e publicação**
+11. Verificar cada ecrã em modo claro e em modo escuro.
+12. Design "Blocos": usar `Blocks.kt`, `BlockDialogs.kt`, `BlockPalette`, `FinflowTopBar`, `FinflowShapes` e ícones `Icons.Outlined`, sem emojis. Textos sempre com `tr(pt, en)`.
+13. O utilizador testa primeiro. Commit e publicação só depois do OK dele. Se aprovar a publicação, criar também a versão no GitHub.
+
 ## 1. Commands (File-Scoped First)
 
 ```bash
@@ -37,7 +62,7 @@ Repos irmãos (mesmo programa): MusicaApp, financial-adviser, macro-forecasting-
 ## 2. Testing
 
 - **Framework:** JUnit 4 + `kotlinx-coroutines-test` (testes rápidos em JVM, sem emulador para lógica de negócio).
-- **Regra de Ouro:** Toda a matemática financeira (`Recebido`, `Gasto`, `% do Rendimento`, `Poupança`, `Média Mensal`, `Gerador de Fixos`) vive em classes Kotlin puras em `domain/`, com cobertura de linhas **≥ 95%** em `domain/model` e `domain/usecase` (verificada no CI por `.github/scripts/check_domain_coverage.py`).
+- **Regra de Ouro:** Toda a matemática financeira (`Recebido`, `Gasto`, `% do Rendimento`, `Poupança`, `Média Mensal`) vive em classes Kotlin puras em `domain/`, com cobertura de linhas **≥ 95%** em `domain/model` e `domain/usecase` (verificada no CI por `.github/scripts/check_domain_coverage.py`).
 - **Migrações:** o esquema Room é exportado para `app/schemas/`. `RoomMigrationSchemaTest` aplica todas as migrações numa base SQLite real (JVM) e compara com o esquema exportado — qualquer alteração de entidade exige subir a versão, acrescentar a migração e fazer commit do novo `N.json`.
 - **Validação de Contratos:** Cada fase exige validação **Tier 3 (Behavioral)** via `./gradlew :app:testProdDebugUnitTest --tests "..."`.
 
@@ -54,12 +79,12 @@ app/src/main/kotlin/com/financas/app/
 │   └── seed/         # DefaultSeed (Categorias Pai > Subcategoria e Contextos iniciais)
 ├── domain/
 │   ├── model/        # Modelos imutáveis (MoneyCents, MonthlySummary, DimensionBreakdown)
-│   └── usecase/      # MonthlyAnalyticsCalculator, RecurringMonthGenerator, SmartPrefillEngine
+│   └── usecase/      # MonthlyAnalyticsCalculator, NetExpenseCalculator, SmartPrefillEngine
 ├── ui/
-│   ├── theme/        # Ultra-Dark Theme (Revolut/Copilot palette), Typography
-│   ├── components/   # CalculatorNumpad, InteractiveCanvasCharts, EffortBar, FilterChips
-│   ├── navigation/   # BottomBar 5 pontos: Início | Movimentos | (+) | Análise | Conta
-│   └── screens/      # home/, transactions/, addsheet/, analytics/, account/
+│   ├── theme/        # Temas claro e escuro (Color.kt), 4 designs (DesignColors, BlockColors, Shape), escolhidos por `AppDesign`
+│   ├── components/   # Blocks, BlockDialogs, CalculatorNumpad, InteractiveChartsCanvas
+│   ├── navigation/   # BottomBar: Início | Movimentos | (+) | Análise | Património (a Conta abre pelo avatar)
+│   └── screens/      # home/, transactions/, addsheet/, analytics/, budgets/, trips/, account/
 └── di/               # AppContainer (injeção manual leve sem overhead de KSP/Hilt)
 ```
 
@@ -67,7 +92,7 @@ app/src/main/kotlin/com/financas/app/
 
 - **Dinheiro sempre em Cêntimos (`Long`):** Nunca usar `Double` ou `Float` para valores monetários.
 - **Formato PT-PT:** Moeda em Euros (`1.234,56 €`), percentagens a 1 casa decimal (`24,5%`).
-- **Dark Mode Exclusivo:** Paleta escura de alto contraste (`#0B0E14` background, `#151A24` surface).
+- **Modo claro e escuro:** usar só as cores de `FinflowTheme.colors` (`LightFinflowColors` e `DarkFinflowColors` em `ui/theme/Color.kt`), nunca cores fixas nos ecrãs.
 - **Zero Comentários Desnecessários:** Não adicionar comentários inline a menos que pedidos.
 
 ```kotlin
