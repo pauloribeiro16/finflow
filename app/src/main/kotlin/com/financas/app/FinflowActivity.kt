@@ -1,5 +1,6 @@
 package com.financas.app
 
+import androidx.compose.runtime.key
 import com.financas.app.core.launcher.LauncherIconSwitcher
 import android.os.Bundle
 import android.os.SystemClock
@@ -40,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.financas.app.core.security.SessionLockPolicy
-import com.financas.app.ui.components.FinflowStartupSplash
+import com.financas.app.ui.motion.FinflowStartupSplash
 import com.financas.app.ui.navigation.MainScaffold
 import com.financas.app.ui.theme.AccentBlue
 import com.financas.app.ui.theme.DarkBackground
@@ -88,6 +89,7 @@ class FinflowActivity : ComponentActivity() {
             FinancasTheme(darkTheme = isDark, design = appDesign) {
                 val isLocked = sessionLocked.value == true
                 var showSplash by rememberSaveable { mutableStateOf(true) }
+                var openedDesign by rememberSaveable { mutableStateOf(appDesign.name) }
 
                 var lockError by remember { mutableStateOf<String?>(null) }
                 var showRecoveryNotice by remember {
@@ -131,10 +133,15 @@ class FinflowActivity : ComponentActivity() {
                         )
                     }
 
-                    if (showSplash) {
-                        FinflowStartupSplash(
-                            onAnimationComplete = { showSplash = false }
-                        )
+                    if (showSplash || openedDesign != appDesign.name) {
+                        key(appDesign) {
+                            FinflowStartupSplash(
+                                onAnimationComplete = {
+                                    showSplash = false
+                                    openedDesign = appDesign.name
+                                }
+                            )
+                        }
                     }
                 }
             }

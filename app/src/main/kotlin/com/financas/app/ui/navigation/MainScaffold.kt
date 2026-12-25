@@ -1,5 +1,9 @@
 package com.financas.app.ui.navigation
 
+import androidx.compose.ui.draw.clipToBounds
+import com.financas.app.ui.motion.overlayExit
+import com.financas.app.ui.motion.overlayEnter
+import com.financas.app.ui.motion.tabPassage
 import androidx.compose.runtime.key
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
@@ -320,69 +324,76 @@ fun MainScaffold(
                         userName = userName
                     )
 
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize()
                         ) { page ->
-                            when (pagerTabs[page]) {
-                                NavTab.HOME -> {
-                                    HomeScreen(
-                                        viewModel = homeViewModel,
-                                        onNavigateToTransactions = { ym ->
-                                            transactionsViewModel.setYearMonth(ym)
-                                            coroutineScope.launch {
-                                                pagerState.animateScrollToPage(NavTab.TRANSACTIONS.visualOrder)
-                                            }
-                                        },
-                                        onNavigateToInvestments = {
-                                            budgetsViewModel.selectTab(WealthTab.INVESTMENTS)
-                                            coroutineScope.launch {
-                                                pagerState.animateScrollToPage(NavTab.BUDGETS.visualOrder)
-                                            }
-                                        },
-                                        onOpenCategory = { categoryId ->
-                                            if (categoryId == null) {
-                                                analyticsViewModel.setActiveLens(AnalyticsLens.MES)
-                                            } else if (transactionsViewModel.uiState.value.categoryFilter != categoryId) {
-                                                transactionsViewModel.onCategoryFilterChanged(categoryId)
-                                            }
-                                            coroutineScope.launch {
-                                                pagerState.animateScrollToPage(
-                                                    if (categoryId == null) NavTab.ANALYTICS.visualOrder else NavTab.TRANSACTIONS.visualOrder
-                                                )
-                                            }
-                                        },
-                                        onEdit = startEdit,
-                                        onEditPending = startPendingEdit
-                                    )
+                            Box(Modifier.fillMaxSize().tabPassage { page - pagerState.currentPage - pagerState.currentPageOffsetFraction }) {
+                                when (pagerTabs[page]) {
+                                    NavTab.HOME -> {
+                                        HomeScreen(
+                                            viewModel = homeViewModel,
+                                            onNavigateToTransactions = { ym ->
+                                                transactionsViewModel.setYearMonth(ym)
+                                                coroutineScope.launch {
+                                                    pagerState.animateScrollToPage(NavTab.TRANSACTIONS.visualOrder)
+                                                }
+                                            },
+                                            onNavigateToInvestments = {
+                                                budgetsViewModel.selectTab(WealthTab.INVESTMENTS)
+                                                coroutineScope.launch {
+                                                    pagerState.animateScrollToPage(NavTab.BUDGETS.visualOrder)
+                                                }
+                                            },
+                                            onOpenCategory = { categoryId ->
+                                                if (categoryId == null) {
+                                                    analyticsViewModel.setActiveLens(AnalyticsLens.MES)
+                                                } else if (transactionsViewModel.uiState.value.categoryFilter != categoryId) {
+                                                    transactionsViewModel.onCategoryFilterChanged(categoryId)
+                                                }
+                                                coroutineScope.launch {
+                                                    pagerState.animateScrollToPage(
+                                                        if (categoryId == null) NavTab.ANALYTICS.visualOrder else NavTab.TRANSACTIONS.visualOrder
+                                                    )
+                                                }
+                                            },
+                                            onEdit = startEdit,
+                                            onEditPending = startPendingEdit
+                                        )
+                                    }
+                                    NavTab.TRANSACTIONS -> {
+                                        TransactionsScreen(
+                                            viewModel = transactionsViewModel,
+                                            onEdit = startEdit
+                                        )
+                                    }
+                                    NavTab.ANALYTICS -> {
+                                        AnalyticsScreen(
+                                            viewModel = analyticsViewModel,
+                                            onGlobalMonthChanged = propagateMonth,
+                                            tripsContent = { com.financas.app.ui.screens.trips.TripsView(tripsViewModel) { tripId ->
+                                                startNewEntry()
+                                                addTransactionViewModel.onTripSelected(tripId)
+                                            } }
+                                        )
+                                    }
+                                    NavTab.BUDGETS -> {
+                                        BudgetsGoalsScreen(
+                                            viewModel = budgetsViewModel
+                                        )
+                                    }
+                                    NavTab.ACCOUNT -> Unit
                                 }
-                                NavTab.TRANSACTIONS -> {
-                                    TransactionsScreen(
-                                        viewModel = transactionsViewModel,
-                                        onEdit = startEdit
-                                    )
-                                }
-                                NavTab.ANALYTICS -> {
-                                    AnalyticsScreen(
-                                        viewModel = analyticsViewModel,
-                                        onGlobalMonthChanged = propagateMonth,
-                                        tripsContent = { com.financas.app.ui.screens.trips.TripsView(tripsViewModel) { tripId ->
-                                            startNewEntry()
-                                            addTransactionViewModel.onTripSelected(tripId)
-                                        } }
-                                    )
-                                }
-                                NavTab.BUDGETS -> {
-                                    BudgetsGoalsScreen(
-                                        viewModel = budgetsViewModel
-                                    )
-                                }
-                                NavTab.ACCOUNT -> Unit
                             }
                         }
 
-                        if (showAccount) {
+                        val design = LocalAppDesign.current
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = showAccount,
+                            enter = overlayEnter(design),
+                            exit = overlayExit(design)
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()

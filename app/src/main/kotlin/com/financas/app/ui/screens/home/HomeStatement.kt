@@ -100,7 +100,7 @@ internal fun HomeStatement(features: HomeFeatures) {
 
 @Composable
 private fun SpendingLine(features: HomeFeatures, modifier: Modifier = Modifier) {
-    val yearMonth = features.uiState.selectedYearMonth
+    val yearMonth = features.uiState.monthlySummary.yearMonth
     val today = LocalDate.now()
     val daily = remember(yearMonth, features.uiState.allMonthTransactions, features.uiState.refundsMap, today) {
         CumulativeSpendingCalculator.daily(yearMonth, features.uiState.allMonthTransactions, features.uiState.refundsMap, today)

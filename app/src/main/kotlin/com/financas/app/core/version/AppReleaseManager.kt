@@ -17,11 +17,24 @@ data class AppRelease(
 )
 
 object AppReleaseManager {
-    const val CURRENT_VERSION = "3.2.0"
-    const val CURRENT_BUILD = 38
+    const val CURRENT_VERSION = "3.3.0"
+    const val CURRENT_BUILD = 39
     const val RELEASE_CHANNEL = "Feature Release"
 
     val RELEASES: List<AppRelease> = listOf(
+        AppRelease(
+            version = "3.3.0",
+            buildCode = 39,
+            date = "24 Dez 2026",
+            type = ReleaseType.MINOR,
+            title = "Aberturas e passagens",
+            description = "Cada design tem a sua abertura e a sua forma de mudar de ecrã.",
+            changes = listOf(
+                "Blocos encaixa as peças, Clássico abre a carteira, Extrato imprime e rasga um talão, Nível enche o ecrã de água.",
+                "Mudar de separador, de mês e entrar na Conta passa a ter um movimento próprio em cada design.",
+                "Ao escolheres outro design vês logo a abertura dele. Um toque salta a abertura."
+            )
+        ),
         AppRelease(
             version = "3.2.0",
             buildCode = 38,

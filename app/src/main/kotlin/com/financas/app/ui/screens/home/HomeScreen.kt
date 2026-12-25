@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.home
 
+import com.financas.app.ui.motion.monthPassage
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,11 +111,13 @@ fun HomeScreen(
         onOpenCategory = onOpenCategory,
         onEdit = onEdit
     )
-    if (uiState.hasLoadedMonth) when (LocalAppDesign.current) {
-        AppDesign.BLOCKS -> HomeBlocks(features)
-        AppDesign.CLASSIC -> HomeClassic(features)
-        AppDesign.STATEMENT -> HomeStatement(features)
-        AppDesign.LEVEL -> HomeLevel(features)
+    Box(Modifier.fillMaxSize().monthPassage(summary.yearMonth)) {
+        if (uiState.hasLoadedMonth) when (LocalAppDesign.current) {
+            AppDesign.BLOCKS -> HomeBlocks(features)
+            AppDesign.CLASSIC -> HomeClassic(features)
+            AppDesign.STATEMENT -> HomeStatement(features)
+            AppDesign.LEVEL -> HomeLevel(features)
+        }
     }
 
     // Pending review bottom sheet

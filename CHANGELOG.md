@@ -9,6 +9,11 @@ Formato de Versão: `MAJOR.MINOR.PATCH`
 
 ---
 
+## [3.3.0] — 2026-12-24 (Minor Release)
+### Adicionado
+- **Abertura própria para cada design:** blocos que se encaixam, carteira que se abre, talão que se imprime e rasga, água que sobe e escoa. Um toque salta-a; também aparece ao trocar de design.
+- **Passagens por design** entre separadores, meses, Análise (Mês, Ano, Viagens) e páginas da Conta. Respeitam a opção do Android para remover animações.
+
 ## [3.2.0] — 2026-12-24 (Minor Release)
 ### Alterado
 - **Código gerado pela app** para as cópias (26 caracteres, 130 bits aleatórios), na cópia automática e, por omissão, na manual. "Ver código" pede impressão digital ou PIN. Ao abrir uma cópia aceita minúsculas, espaços e O/0, I/L/1.

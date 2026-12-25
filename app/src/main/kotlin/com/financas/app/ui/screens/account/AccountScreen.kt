@@ -1,5 +1,8 @@
 package com.financas.app.ui.screens.account
 
+import com.financas.app.ui.theme.LocalAppDesign
+import com.financas.app.ui.motion.pagePassage
+import androidx.compose.animation.AnimatedContent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -300,106 +303,114 @@ fun AccountScreen(
             }
         }
 
-        val current = page
-        if (current == null) {
-            AccountHome(
-                uiState = uiState,
-                autoBackup = autoBackupState,
-                profileBitmap = profileBitmap,
-                initials = initials,
-                onAvatarClick = {
-                    if (hasCustomPhoto) showPhotoOptionsDialog = true else run {
-                        expectExternalFlow(context)
-                        photoPickerLauncher.launch("image/*")
+        val design = LocalAppDesign.current
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = { pagePassage(design, forward = targetState != null) },
+            label = "accountPage"
+        ) { current ->
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (current == null) {
+                    AccountHome(
+                        uiState = uiState,
+                        autoBackup = autoBackupState,
+                        profileBitmap = profileBitmap,
+                        initials = initials,
+                        onAvatarClick = {
+                            if (hasCustomPhoto) showPhotoOptionsDialog = true else run {
+                                expectExternalFlow(context)
+                                photoPickerLauncher.launch("image/*")
+                            }
+                        },
+                        onEditProfile = { showEditProfileDialog = true },
+                        onOpenPage = { page = it },
+                        onSelectDesign = { viewModel.updateAppDesign(it) },
+                        onSelectThemeMode = { viewModel.updateThemeMode(it) },
+                        onSelectLanguage = { viewModel.updateAppLanguage(it) }
+                    )
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { page = null }) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = FinflowTextPrimary)
+                        }
+                        Text(current.title(), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary, modifier = Modifier.padding(start = 4.dp))
                     }
-                },
-                onEditProfile = { showEditProfileDialog = true },
-                onOpenPage = { page = it },
-                onSelectDesign = { viewModel.updateAppDesign(it) },
-                onSelectThemeMode = { viewModel.updateThemeMode(it) },
-                onSelectLanguage = { viewModel.updateAppLanguage(it) }
-            )
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { page = null }) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Voltar", "Back"), tint = FinflowTextPrimary)
                 }
-                Text(current.title(), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = FinflowTextPrimary, modifier = Modifier.padding(start = 4.dp))
-            }
-        }
 
-        when (current) {
-            null -> Unit
-            AccountPage.CATEGORIES -> CategoriesPage(
-                uiState = uiState,
-                onAddSubcategory = { parent ->
-                    targetParentForSubcategory = parent
-                    showAddSubcategoryDialog = true
-                },
-                onDeleteSubcategory = { pendingDeleteSubcategory = it },
-                onAddContext = { showAddContextDialog = true }
-            )
-            AccountPage.PLANS -> PlansPage(
-                uiState = uiState,
-                categoriesById = categoriesById,
-                onAddBudget = { showAddBudgetDialog = true },
-                onEditBudget = { editingBudget = it },
-                onDeleteBudget = { pendingDeleteBudget = it },
-                onAddGoal = { showAddGoalDialog = true },
-                onArchiveGoal = { viewModel.archiveGoal(it) },
-                onDeleteGoal = { pendingDeleteGoal = it }
-            )
-            AccountPage.BACKUP -> BackupPage(
-                onExportBackup = {
-                    requireDeviceAuth(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
-                        viewModel.loadBackupCode { saved -> exportCode = saved?.takeIf { BackupCode.canonicalOrNull(it) == it } ?: BackupCode.generate() }
-                    }
-                },
-                onExportCsv = {
-                    requireAuthIfLockEnabled(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
-                        expectExternalFlow(context)
-                        csvExportLauncher.launch("movimentos_financas_${System.currentTimeMillis()}.csv")
-                    }
-                },
-                onRestore = { showRestoreDialog = true },
-                autoBackup = autoBackupState,
-                onToggleAutoBackup = { enabled ->
-                    if (enabled) {
-                        requireAuthIfLockEnabled(context, tr("Confirme para ativar a cópia automática", "Confirm to turn on automatic backup")) {
-                            newAutoBackupCode = BackupCode.generate()
+                when (current) {
+                    null -> Unit
+                    AccountPage.CATEGORIES -> CategoriesPage(
+                        uiState = uiState,
+                        onAddSubcategory = { parent ->
+                            targetParentForSubcategory = parent
+                            showAddSubcategoryDialog = true
+                        },
+                        onDeleteSubcategory = { pendingDeleteSubcategory = it },
+                        onAddContext = { showAddContextDialog = true }
+                    )
+                    AccountPage.PLANS -> PlansPage(
+                        uiState = uiState,
+                        categoriesById = categoriesById,
+                        onAddBudget = { showAddBudgetDialog = true },
+                        onEditBudget = { editingBudget = it },
+                        onDeleteBudget = { pendingDeleteBudget = it },
+                        onAddGoal = { showAddGoalDialog = true },
+                        onArchiveGoal = { viewModel.archiveGoal(it) },
+                        onDeleteGoal = { pendingDeleteGoal = it }
+                    )
+                    AccountPage.BACKUP -> BackupPage(
+                        onExportBackup = {
+                            requireDeviceAuth(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
+                                viewModel.loadBackupCode { saved -> exportCode = saved?.takeIf { BackupCode.canonicalOrNull(it) == it } ?: BackupCode.generate() }
+                            }
+                        },
+                        onExportCsv = {
+                            requireAuthIfLockEnabled(context, tr("Confirme para exportar os dados", "Confirm to export your data")) {
+                                expectExternalFlow(context)
+                                csvExportLauncher.launch("movimentos_financas_${System.currentTimeMillis()}.csv")
+                            }
+                        },
+                        onRestore = { showRestoreDialog = true },
+                        autoBackup = autoBackupState,
+                        onToggleAutoBackup = { enabled ->
+                            if (enabled) {
+                                requireAuthIfLockEnabled(context, tr("Confirme para ativar a cópia automática", "Confirm to turn on automatic backup")) {
+                                    newAutoBackupCode = BackupCode.generate()
+                                }
+                            } else {
+                                AutoBackupJobService.cancel(context)
+                                DocumentAutoBackupFolder.releaseAccess(context)
+                                viewModel.disableAutoBackup()
+                            }
+                        },
+                        onRunAutoBackup = { viewModel.runAutoBackupNow() },
+                        onShowBackupCode = {
+                            requireDeviceAuth(context, tr("Confirme para ver o código das cópias", "Confirm to see the backup code")) {
+                                viewModel.loadBackupCode { saved ->
+                                    if (saved != null) shownBackupCode = saved
+                                    else Toast.makeText(context, tr("Não foi possível ler o código. Desliga e volta a ligar a cópia automática.", "The code could not be read. Turn automatic backup off and on again."), Toast.LENGTH_LONG).show()
+                                }
+                            }
                         }
-                    } else {
-                        AutoBackupJobService.cancel(context)
-                        DocumentAutoBackupFolder.releaseAccess(context)
-                        viewModel.disableAutoBackup()
-                    }
-                },
-                onRunAutoBackup = { viewModel.runAutoBackupNow() },
-                onShowBackupCode = {
-                    requireDeviceAuth(context, tr("Confirme para ver o código das cópias", "Confirm to see the backup code")) {
-                        viewModel.loadBackupCode { saved ->
-                            if (saved != null) shownBackupCode = saved
-                            else Toast.makeText(context, tr("Não foi possível ler o código. Desliga e volta a ligar a cópia automática.", "The code could not be read. Turn automatic backup off and on again."), Toast.LENGTH_LONG).show()
-                        }
-                    }
+                    )
+                    AccountPage.SECURITY -> SecurityPage(
+                        uiState = uiState,
+                        onToggleBiometrics = requestBiometricToggle,
+                        onChangeLockTimeout = requestLockTimeoutChange,
+                        onTogglePrivacyMode = { enabled -> requestPrivacyModeChange(context, enabled) { viewModel.setPrivacyMode(it) } }
+                    )
+                    AccountPage.CAPTURE -> CapturePage(viewModel)
+                    AccountPage.VERSION -> VersionPage(
+                        uiState = uiState,
+                        updateState = updateState,
+                        onCheckForUpdates = { viewModel.checkForUpdates(com.financas.app.BuildConfig.VERSION_NAME) },
+                        onDownloadUpdate = { viewModel.downloadUpdate(it) },
+                        onInstallApk = { viewModel.installApk(it) },
+                        onResetDemoData = { viewModel.resetDemoData() },
+                        onOpenReleaseNotes = { showReleaseNotesDialog = true }
+                    )
                 }
-            )
-            AccountPage.SECURITY -> SecurityPage(
-                uiState = uiState,
-                onToggleBiometrics = requestBiometricToggle,
-                onChangeLockTimeout = requestLockTimeoutChange,
-                onTogglePrivacyMode = { enabled -> requestPrivacyModeChange(context, enabled) { viewModel.setPrivacyMode(it) } }
-            )
-            AccountPage.CAPTURE -> CapturePage(viewModel)
-            AccountPage.VERSION -> VersionPage(
-                uiState = uiState,
-                updateState = updateState,
-                onCheckForUpdates = { viewModel.checkForUpdates(com.financas.app.BuildConfig.VERSION_NAME) },
-                onDownloadUpdate = { viewModel.downloadUpdate(it) },
-                onInstallApk = { viewModel.installApk(it) },
-                onResetDemoData = { viewModel.resetDemoData() },
-                onOpenReleaseNotes = { showReleaseNotesDialog = true }
-            )
+            }
         }
     }
 

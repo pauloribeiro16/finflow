@@ -1,5 +1,7 @@
 package com.financas.app.ui.screens.analytics
 
+import com.financas.app.ui.motion.monthPassage
+import com.financas.app.ui.motion.tabPassage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,48 +117,51 @@ fun AnalyticsScreen(
                 state = lensPagerState,
                 modifier = Modifier.fillMaxSize()
             ) { page ->
-                when (AnalyticsLens.entries[page]) {
-                    AnalyticsLens.MES -> {
-                        MonthView(
-                            uiState = uiState,
-                            onSelectParentCategory = { viewModel.selectParentCategory(it) },
-                            onSelectBaseline = { viewModel.setComparisonBaseline(it) },
-                            onSelectDay = { viewModel.selectCalendarDay(it) },
-                            onToggleDisplay = { viewModel.toggleDisplayMode() },
-                            onShare = {
-                                shareText(
-                                    context = context,
-                                    text = viewModel.buildMonthlyReport(),
-                                    title = "relatorio_financas_${System.currentTimeMillis()}.txt",
-                                    mimeType = "text/plain"
-                                )
-                            }
-                        )
+                Box(Modifier.fillMaxSize().tabPassage { page - lensPagerState.currentPage - lensPagerState.currentPageOffsetFraction }
+                    .monthPassage(if (AnalyticsLens.entries[page] == AnalyticsLens.MES) uiState.selectedYearMonth else 0)) {
+                    when (AnalyticsLens.entries[page]) {
+                        AnalyticsLens.MES -> {
+                            MonthView(
+                                uiState = uiState,
+                                onSelectParentCategory = { viewModel.selectParentCategory(it) },
+                                onSelectBaseline = { viewModel.setComparisonBaseline(it) },
+                                onSelectDay = { viewModel.selectCalendarDay(it) },
+                                onToggleDisplay = { viewModel.toggleDisplayMode() },
+                                onShare = {
+                                    shareText(
+                                        context = context,
+                                        text = viewModel.buildMonthlyReport(),
+                                        title = "relatorio_financas_${System.currentTimeMillis()}.txt",
+                                        mimeType = "text/plain"
+                                    )
+                                }
+                            )
+                        }
+                        AnalyticsLens.ANO -> {
+                            YearView(
+                                uiState = uiState,
+                                onSelectMonth = { ym -> viewModel.selectAnnualMonth(ym) },
+                                onOpenMonthInDetail = { ym ->
+                                    onGlobalMonthChanged(ym)
+                                    viewModel.setActiveLens(AnalyticsLens.MES)
+                                },
+                                onSelectCategory = { viewModel.selectAnnualCategory(it) },
+                                onSelectSubcategory = { viewModel.selectAnnualSubcategory(it) },
+                                onSelectTrendMonth = { viewModel.selectEvolutionMonth(it) },
+                                onSelectTrendCategory = { viewModel.selectEvolutionCategory(it) },
+                                onToggleDisplay = { viewModel.toggleDisplayMode() },
+                                onShare = {
+                                    shareText(
+                                        context = context,
+                                        text = viewModel.buildMonthlyReport(),
+                                        title = "relatorio_financas_${System.currentTimeMillis()}.txt",
+                                        mimeType = "text/plain"
+                                    )
+                                }
+                            )
+                        }
+                        AnalyticsLens.VIAGENS -> tripsContent()
                     }
-                    AnalyticsLens.ANO -> {
-                        YearView(
-                            uiState = uiState,
-                            onSelectMonth = { ym -> viewModel.selectAnnualMonth(ym) },
-                            onOpenMonthInDetail = { ym ->
-                                onGlobalMonthChanged(ym)
-                                viewModel.setActiveLens(AnalyticsLens.MES)
-                            },
-                            onSelectCategory = { viewModel.selectAnnualCategory(it) },
-                            onSelectSubcategory = { viewModel.selectAnnualSubcategory(it) },
-                            onSelectTrendMonth = { viewModel.selectEvolutionMonth(it) },
-                            onSelectTrendCategory = { viewModel.selectEvolutionCategory(it) },
-                            onToggleDisplay = { viewModel.toggleDisplayMode() },
-                            onShare = {
-                                shareText(
-                                    context = context,
-                                    text = viewModel.buildMonthlyReport(),
-                                    title = "relatorio_financas_${System.currentTimeMillis()}.txt",
-                                    mimeType = "text/plain"
-                                )
-                            }
-                        )
-                    }
-                    AnalyticsLens.VIAGENS -> tripsContent()
                 }
             }
         }

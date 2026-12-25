@@ -22,8 +22,8 @@ android {
         applicationId = "com.financas.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "3.2.0"
+        versionCode = 39
+        versionName = "3.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

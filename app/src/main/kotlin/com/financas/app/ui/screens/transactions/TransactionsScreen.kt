@@ -1,5 +1,6 @@
 package com.financas.app.ui.screens.transactions
 
+import com.financas.app.ui.motion.monthPassage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,7 +102,7 @@ fun TransactionsScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 8.dp).monthPassage(uiState.currentYearMonth),
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             item(key = "summary") { TransactionsSummary(uiState, isPrivacyMode) }

@@ -119,3 +119,7 @@ Fonte: `contracts/CONTRACT-phase-23.md`.
 ## 2026-12-24 — Código gerado para as cópias
 A cifra (AES-256-GCM) não era o ponto fraco; a palavra-passe era. `BackupCode` gera 26 caracteres base32 Crockford (130 bits, `SecureRandom`) e o PBKDF2 sobe para 2 milhões de repetições. Argon2id ficou de fora por exigir bibliotecas na app e no dashboard.
 O código com hífens é a própria palavra-passe do formato v1, por isso versões antigas e o dashboard abrem estas cópias se for colado tal como aparece. `BackupCrypto.open` normaliza o que se escreve à mão.
+
+## 2026-12-24 — Aberturas e passagens por design (fase 24)
+Tudo em `ui/motion/`: `DesignOpenings.kt` (Canvas, um relógio de entrada e um de saída), `DesignPassages.kt` (separadores, meses, Conta) e `MotionStages.kt` (curvas puras, testadas). Sem bibliotecas novas. Um design novo tem de ser acrescentado aos `when` destes ficheiros.
+Os valores animados são lidos só na fase de desenho, para não recompor os ecrãs a cada fotograma. O Compose reduz a duração a zero quando o Android tem as animações desligadas.
